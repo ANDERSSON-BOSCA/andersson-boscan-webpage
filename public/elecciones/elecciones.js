@@ -265,8 +265,8 @@
           ${c.hist.length ? `<ul class="hist">${c.hist.map(h => `<li><b>${h.anio}</b> ${esc(h.dig)} de ${esc(h.terr)} · ${esc(h.siglas || "")} · ${h.pct == null ? "" : num(h.pct, 2) + " %"} ${h.electo ? "· <strong>ganó</strong>" : h.puesto ? `· ${h.puesto}.º` : ""}</li>`).join("")}</ul>` : `<p class="cargo">Primera vez en una papeleta seccional (2014-2023).</p>`}</div></article>`).join("")}</div>
         <h3 class="ba exp-sub">Así votó ${esc(p.nombre)}</h3>
         <div class="exp-hist">${x.hist.map(h => `<div class="anio"><span class="an">${h.anio}</span>
-          <div class="barras"><div style="width:${100 * h.pct / max}%;background:${col(h.b)}"><span>${esc(h.g)} · ${num(h.pct, 2)} %</span></div>
-          ${h.spct ? `<div class="seg" style="width:${100 * h.spct / max}%;background:${col(h.sb)}"><span>${esc(h.s)} · ${num(h.spct, 2)} %</span></div>` : ""}</div>
+          <div class="barras"><div style="width:${100 * h.pct / max}%;background:${col(h.b)}"><span><b>${num(h.pct, 2)}\u00a0%</b> · ${esc(h.g)}</span></div>
+          ${h.spct ? `<div class="seg" style="width:${100 * h.spct / max}%;background:${col(h.sb)}"><span><b>${num(h.spct, 2)}\u00a0%</b> · ${esc(h.s)}</span></div>` : ""}</div>
           <small>Nulo: ${num(h.nulo, 2)} %</small></div>`).join("")}</div>
         ${x.records.length ? `<h3 class="ba exp-sub">Récords que se pueden romper esta noche</h3><ul class="records">${x.records.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}`;
       el.querySelectorAll(".exp-plazas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
@@ -453,9 +453,11 @@
     if (!lista || !lista.length) return "";
     const fichas = lista.map((t, i) => {
       const m = String(t).match(/\d[\d.,]*\s?%|\d{1,3}(?:\.\d{3})+(?:\s[a-záéíóúñ]+)?|\b\d{2,4}(?:\s(?!de\b|y\b|en\b)[a-záéíóúñ]{4,})?\b/);
-      const cifra = m ? m[0].replace(/\s/g, " ") : "";
-      const txt = m ? esc(t).replace(esc(m[0]), `<mark>${esc(m[0])}</mark>`) : esc(t);
-      return `<div class="clave-ficha" style="--k:${["#8E1B1E", "#0A0A0A"][i % 2]}"><span class="an cifra">${cifra ? esc(cifra) : "→"}</span><p>${txt}</p></div>`;
+      const cifra = m ? m[0] : "";
+      const num = cifra.match(/^[\d.,]+\s?%?/)?.[0] || cifra, pal = cifra.slice(num.length).trim();   // «50» grande, «alcaldías» debajo
+      const pega = x => esc(x).replace(/(\d) %/g, "$1\u00a0%");   // el número nunca se separa de su %
+      const txt = m ? pega(t).replace(pega(m[0]), `<mark>${pega(m[0])}</mark>`) : pega(t);
+      return `<div class="clave-ficha" style="--k:${["#8E1B1E", "#0A0A0A"][i % 2]}"><span class="an cifra">${cifra ? pega(num.trim()) : "→"}</span>${pal ? `<span class="ba palabra">${esc(pal)}</span>` : ""}<p>${txt}</p></div>`;
     }).join("");
     return `<section class="claves-graf"><h2 class="an">${esc(titulo)}</h2><div class="claves-rejilla">${fichas}</div></section>`;
   }
