@@ -161,7 +161,7 @@
     // silencio electoral: antes del conteo, la principal no lleva la cara de ningún candidato
     const foto = !CONTEO ? `<div class="foto-principal hoy" aria-hidden="true"><div class="carton" style="background:#0A0A0A"></div><div class="cifra" style="color:#F4F2ED;-webkit-text-stroke:0;font-size:clamp(3rem,6vw,5.6rem);line-height:.95">Hoy<br>se vota</div></div>` : `<div class="foto-principal" style="--fondo:${col(c.b)}"><div class="carton" style="background:${col(c.b)}"></div>${c.foto ? `<img src="${c.foto}" alt="${esc(c.n)}">` : ""}
         ${CONTEO ? `<div class="cifra" data-num="${c.pct}" data-suf="%">${num(c.pct)}%</div>` : ""}</div>`;
-    const sab = `<div class="sabemos"><h2 class="an">${CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves"}</h2><ul>${R.sabemos.slice(0, corto ? 4 : 6).map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
+    const sab = clavesGraf(R.sabemos.slice(0, corto ? 4 : 6), CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves");
     const horario = corto ? `<p style="margin:18px 0 0"><a href="/elecciones/n/principal/" class="vivo" style="text-decoration:none">Leer la nota principal →</a></p>` : "";   // la cronología va aparte, a la derecha
     el.innerHTML = corto
       ? `<div class="principal"><div>${ceja}<h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1><p class="bajada">${esc(R.principal.bajada)}</p></div>${foto}</div>${sab}${horario}`
@@ -400,7 +400,7 @@
       <p class="entradilla-nota">${esc(P.bajada)}</p>
       <figure class="vin-grande"><img class="collage" src="notas/nacional.webp" alt="" onerror="this.remove()"></figure>
       <div class="cuerpo-nota">${P.texto.map(t => `<p>${esc(t)}</p>`).join("")}</div>${insertas(P.embeds)}
-      ${R.sabemos && R.sabemos.length ? `<aside class="claves-nota"><h2 class="an">${CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves"}</h2><ul>${R.sabemos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></aside>` : ""}
+      ${clavesGraf(R.sabemos, CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves")}
       <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
     </article>
     <section class="seccion"><h2>Las notas de cada plaza</h2><div id="mas-notas"></div>
@@ -447,5 +447,17 @@
     const C = D.cronologia || []; if (!el || !C.length) return;
     el.innerHTML = `<ol class="crono">${C.map(c => `<li><time class="an">${esc(c.hora)}</time><div><b class="ba">${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></li>`).join("")}</ol>`;
   }
-  window.NOCHE = { cronologia, vineta, notaPagina, corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
+
+  /* las claves como fichas gráficas: la cifra grande arriba, el texto corto abajo (Andersson, 28-nov: «pensar siempre gráficamente») */
+  function clavesGraf(lista, titulo) {
+    if (!lista || !lista.length) return "";
+    const fichas = lista.map((t, i) => {
+      const m = String(t).match(/\d[\d.,]*\s?%|\d{1,3}(?:\.\d{3})+(?:\s[a-záéíóúñ]+)?|\b\d{2,4}(?:\s(?!de\b|y\b|en\b)[a-záéíóúñ]{4,})?\b/);
+      const cifra = m ? m[0].replace(/\s/g, " ") : "";
+      const txt = m ? esc(t).replace(esc(m[0]), `<mark>${esc(m[0])}</mark>`) : esc(t);
+      return `<div class="clave-ficha" style="--k:${["#8E1B1E", "#0A0A0A"][i % 2]}"><span class="an cifra">${cifra ? esc(cifra) : "→"}</span><p>${txt}</p></div>`;
+    }).join("");
+    return `<section class="claves-graf"><h2 class="an">${esc(titulo)}</h2><div class="claves-rejilla">${fichas}</div></section>`;
+  }
+  window.NOCHE = { clavesGraf, cronologia, vineta, notaPagina, corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
 })();
