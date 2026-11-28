@@ -220,7 +220,7 @@
     el.innerHTML = `<div class="notas">${hs.map(h => { const p = D.plazas.find(x => x.id === h.plaza); const c = p?.cands[0];
       const b = CONTEO ? c?.b : p?.b23; const primer = String(h.texto).split(/\n+/)[0]; const corto = primer.length > 170 ? primer.slice(0, primer.lastIndexOf(" ", 165)) + "…" : primer;
       return `<a class="nota" href="nota.html?n=${encodeURIComponent(idNota(h))}" style="--c:${b ? col(b) : "#0A0A0A"}">
-        <span class="nota-vin">${vineta(h)}${CONTEO && c?.foto ? `<img src="${c.foto}" alt="">` : ""}</span>
+        <span class="nota-vin">${h.img ? `<img class="collage" src="${h.img}" alt="" loading="lazy">` : ""}</span>
         <span class="ba et">${esc(p ? p.dig + " de " + p.nombre : "La jornada")}</span>
         <span class="tit">${esc(h.titular)}</span><span class="txt">${esc(corto)}</span><span class="ba leer">Leer la nota →</span></a>`; }).join("")}</div>`;
   }
@@ -374,7 +374,7 @@
     el.innerHTML = `<article class="nota-sola" style="--c:${b ? col(b) : "#0A0A0A"}">
       <div class="ba ceja">${esc(p ? p.dig + " de " + p.nombre : "La jornada")} · Seccionales 2026</div>
       <h1>${esc(h.titular)}</h1>
-      <figure class="vin-grande">${vineta(h)}<figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
+      <figure class="vin-grande">${h.img ? `<img class="collage" src="${h.img}" alt="">` : ""}<figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
       <div class="cuerpo-nota">${String(h.texto).split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>
       <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
     </article>
