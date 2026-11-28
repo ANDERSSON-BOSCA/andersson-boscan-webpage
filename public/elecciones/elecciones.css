@@ -249,3 +249,43 @@ button{font:inherit;cursor:pointer}
 /* la ficha lateral cerrada no debe ensanchar la página */
 html,body{overflow-x:clip}
 .panel:not(.abierto){visibility:hidden}
+
+/* franja de marca: siempre visible al bajar */
+.banda{position:sticky;top:0;z-index:40;box-shadow:0 2px 0 rgba(10,10,10,.06)}
+.banda .envoltura{padding-block:10px}
+.marca-bym{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tinta);font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:1.55rem;letter-spacing:.01em;white-space:nowrap}
+.marca-bym img{height:42px;width:auto;display:block}
+.marca-bym b{color:#8E1B1E;font-weight:400}
+.banda-tit{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.1rem,2vw,1.7rem);flex:1;text-align:center}
+@media (max-width:720px){.banda .envoltura{gap:8px 14px}.banda-tit{order:3;flex-basis:100%;text-align:left;font-size:1.05rem}.marca-bym{font-size:1.25rem}.marca-bym img{height:34px}}
+.tema-cuerpo{padding-top:26px}
+
+/* movimiento (se apaga si la persona pidió menos animación) */
+.corre{overflow:hidden;background:#8E1B1E;color:#F4F2ED;white-space:nowrap;position:relative}
+.corre .pista-c{display:inline-flex;padding:9px 0;animation:correr var(--dur,60s) linear infinite}
+.corre:hover .pista-c{animation-play-state:paused}
+.corre span{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:1.05rem;padding:0 22px}
+.corre span::after{content:"";display:inline-block;width:8px;height:8px;background:#F4F2ED;margin-left:44px;vertical-align:middle;transform:rotate(45deg)}
+@keyframes correr{to{transform:translateX(-50%)}}
+@keyframes subir{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+@keyframes crecer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes latido{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes pinta{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .tema .ceja{animation:aparece .6s both}
+  .tema h1{animation:subir .9s .05s cubic-bezier(.2,.8,.2,1) both}
+  .tema .entradilla{animation:subir .9s .25s cubic-bezier(.2,.8,.2,1) both}
+  .pista i{transform-origin:left center;animation:crecer 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
+  .marcador .fila:nth-child(2) .pista i{animation-delay:.45s}.marcador .fila:nth-child(3) .pista i{animation-delay:.6s}
+  .marcador .fila:nth-child(4) .pista i{animation-delay:.75s}.marcador .fila:nth-child(5) .pista i{animation-delay:.9s}
+  .marcador .fila{animation:subir .7s cubic-bezier(.2,.8,.2,1) both}
+  #mapa svg{animation:pinta 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
+  .marca-bym img{animation:subir .8s cubic-bezier(.2,.8,.2,1) both}
+  .vivo i{animation:latido 1.4s ease-in-out infinite}
+  .revela{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .revela.visto{opacity:1;transform:none}
+  .nota:hover{transform:translateY(-4px)}
+}
+@media (prefers-reduced-motion:reduce){.corre{overflow-x:auto}.corre .pista-c{animation:none}}
+@media (max-width:720px){.banda .envoltura{flex-wrap:nowrap;padding-block:8px}.banda-tit{display:none}.banda .vivo{font-size:.8rem;padding:6px 10px;white-space:nowrap}}

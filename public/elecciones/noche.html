@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La noche electoral · Seccionales 2026 · Boscán &amp; La Moni</title>
-<meta name="description" content="Toda la cobertura de las seccionales del 29 de noviembre de 2026: candidatos, mapa por cantón, busca tu cantón y, desde las 18:00, resultados del CNE.">
+<meta name="description" content="Toda la cobertura de las seccionales del 29 de noviembre de 2026: candidatos, mapa por cantón, busca tu cantón y, desde las 19:00, resultados del CNE.">
 
 <style>:root{color-scheme:light}body{background:#F4F2ED}</style>
 
@@ -15,6 +15,11 @@
 <body>
 <div class="ensayo" id="aviso-ensayo">Maqueta con cifras de ensayo</div>
 <nav class="nav" aria-label="Sitio"><a class="marca" href="/" style="text-decoration:none">Boscán &amp; La Moni</a><a href="./">Elecciones 2026</a><a class="activa" href="noche.html">Toda la cobertura</a><a href="/periodismo/">Las investigaciones</a><a href="/publicidad">Publicidad</a></nav>
+<div class="banda"><div class="envoltura">
+  <a class="marca-bym" href="/"><img src="caras_bym.webp" alt="" width="70" height="34"><span>Boscán <b>&amp;</b> La Moni</span></a>
+  <h2 class="banda-tit">Cobertura especial · Seccionales 2026</h2>
+  <a class="vivo" href="./" style="text-decoration:none"><i></i>Portada especial</a>
+</div></div>
 <main class="envoltura">
   <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding-top:26px">
     <div><span class="vivo"><i></i>Seccionales 2026 · en vivo</span>
@@ -61,7 +66,7 @@ let filtro = "todas";
 const CHIPS_MAPA = () => N.CONTEO ? Object.entries(N.MODOS).map(([k, v]) => [k, v.t]) : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];
 function pintar() {
   N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"));
-  $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 18:00 esta página se actualiza sola con los datos del CNE.";
+  $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
   $("t-marcador").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
   $("b-marcador").textContent = N.CONTEO ? "Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas." : "Cuántas de las 19 plazas ganó cada movimiento en 2023. Toca uno para ver cuáles.";
   N.marcador($("marcador"), () => N.tarjetas($("tarjetas"), filtro));
@@ -70,11 +75,12 @@ function pintar() {
   const lado = N.CONTEO ? $("lado-mapa") : null;
   N.chips($("chips-mapa"), CHIPS_MAPA(), k => N.mapa($("mapa"), k, lado), "ahora");
   N.mapa($("mapa"), "ahora", lado);
-  if (!N.CONTEO) $("lado-mapa").innerHTML = '<p class="fr" style="font-size:1.3rem">Todavía no hay votos: el mapa está en gris. Pasa por un cantón para ver quién ganó ahí en 2023 y cuánto sacó Noboa en 2025. Desde las 18:00 se pinta solo, corte a corte.</p>';
+  if (!N.CONTEO) $("lado-mapa").innerHTML = '<p class="fr" style="font-size:1.3rem">Todavía no hay votos: el mapa está en gris. Pasa por un cantón para ver quién ganó ahí en 2023 y cuánto sacó Noboa en 2025. Desde las 19:00 se pinta solo, corte a corte.</p>';
   N.historias($("historias")); N.busca($("busca"), $("ficha"));
 }
 pintar();
 N.explorador($("explorador")); N.quiz($("quiz")); N.series($("series"));
+N.revelar();
 N.camara(window.SERIE, pintar);
 if (location.hash.startsWith("#plaza-")) N.abrir(location.hash.slice(7));
 </script>

@@ -25,7 +25,7 @@
   /* sello con la hora */
   let CONTEO = D.momento === "conteo";
   function sello(el) {
-    if (D.momento === "espera") { el.innerHTML = `<div class="sello" role="img" aria-label="Urnas cerradas"><span class="ba">17:00 · urnas cerradas</span><span class="an">Esperando</span><span class="ba">Datos desde 18:00</span></div>`;
+    if (D.momento === "espera") { el.innerHTML = `<div class="sello" role="img" aria-label="Urnas cerradas"><span class="ba">17:00 · urnas cerradas</span><span class="an">Esperando</span><span class="ba">Datos desde 19:00</span></div>`;
       el.querySelector(".an").style.fontSize = "2.6rem"; return; }
     if (!CONTEO) { el.innerHTML = `<div class="sello" role="img" aria-label="Hoy se vota"><span class="ba">Domingo 29 nov</span><span class="an">Hoy se vota</span><span class="ba">Urnas hasta las 17:00</span></div>`;
       el.querySelector(".an").style.fontSize = "2.6rem"; return; }
@@ -34,7 +34,7 @@
 
   /* definidas y por definir */
   function definidas(el) {
-    if (!CONTEO) { el.innerHTML = `<div class="definidas"><b>0</b><span class="ba" style="font-size:1.1rem">de ${D.plazas.length} plazas con resultados</span><div class="tira" aria-hidden="true"><span style="flex:1;background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span></div><span class="ba" style="font-size:1.1rem">0 % de actas · datos del CNE desde las 18:00</span></div>`; return; }
+    if (!CONTEO) { el.innerHTML = `<div class="definidas"><b>0</b><span class="ba" style="font-size:1.1rem">de ${D.plazas.length} plazas con resultados</span><div class="tira" aria-hidden="true"><span style="flex:1;background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span></div><span class="ba" style="font-size:1.1rem">0 % de actas · datos del CNE desde las 19:00</span></div>`; return; }
     const irr = D.plazas.filter(p => p.irreversible).length, tot = D.plazas.length;
     const tira = D.plazas.filter(p => p.irreversible).map(p => `<span style="flex:1;background:${col(p.cands[0]?.b)}"></span>`).join("") +
       `<span style="flex:${tot - irr};background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span>`;
@@ -185,7 +185,7 @@
     panel.innerHTML = `<div class="cabeza" style="background:${col(c.b)};color:${tin(c.b)}"><button class="cerrar" aria-label="Cerrar">×</button>
       <div class="ba" style="font-size:1rem;letter-spacing:.14em">${p.dig} · ${miles(p.electores)} electores · ${num(p.pct_pais)} % del país</div>
       <div class="an" style="font-size:3.6rem;margin:8px 0 4px">${esc(p.nombre)}</div>
-      <div class="ba" style="font-size:1.4rem">${CONTEO ? `${estadoDe(p)} · ${num(p.actas)} % de actas · corte de las ${D.hora}` : "Hoy se vota · resultados desde las 18:00"}</div></div>
+      <div class="ba" style="font-size:1.4rem">${CONTEO ? `${estadoDe(p)} · ${num(p.actas)} % de actas · corte de las ${D.hora}` : "Hoy se vota · resultados desde las 19:00"}</div></div>
       <div class="cuerpo">${p.cands.map(k => `<div class="barra-cand">${k.foto ? `<img src="${k.foto}" alt="">` : "<span></span>"}
         <div><div class="ba" style="font-size:1.15rem">${esc(k.n)} <small style="font-weight:600;font-family:'IBM Plex Sans';text-transform:none">${esc(k.org)}</small></div>
         <div class="b"><span style="width:${k.pct || 0}%;background:${col(k.b)}"></span></div></div><div class="an" style="font-size:1.8rem">${k.pct == null ? "" : num(k.pct) + "%"}</div></div>`).join("")}
@@ -210,8 +210,8 @@
 
   /* al minuto: notas cortas automáticas del motor */
   function minuto(el) {
-    if (!CONTEO || !D.minuto.length) { el.innerHTML = `<p class="fr" style="font-size:1.15rem;line-height:1.5">Desde las 18:00, aquí aparece cada novedad apenas llega del CNE: quién pasa adelante, qué plaza ya tiene tendencia irreversible, dónde se dispara el nulo.</p>`; return; }
-    el.innerHTML = `<ol class="minuto">${D.minuto.map(m => `<li><time>${esc(m.hora)}</time><span><i style="background:${col(m.b)}"></i>${esc(m.texto)}</span></li>`).join("")}</ol>`;
+    if (!D.minuto || !D.minuto.length) { el.innerHTML = `<p class="fr" style="font-size:1.15rem;line-height:1.5">Desde las 8:00, aquí van notas cortas de lo que pasa en la jornada. Desde las 19:00, cada novedad del CNE apenas llega: quién pasa adelante, qué plaza ya tiene tendencia irreversible, dónde se dispara el nulo.</p>`; return; }
+    el.innerHTML = `<ol class="minuto">${D.minuto.map(m => `<li><time>${esc(m.hora)}</time><span><i style="background:${m.b ? col(m.b) : "#0A0A0A"}"></i>${esc(m.texto)}</span></li>`).join("")}</ol>`;
   }
   /* notas: cada historia del relato es una nota corta que lleva a la cobertura */
   function notas(el, enlace) {
@@ -227,16 +227,18 @@
   }
 
   /* el gran tema de la portada: titular a lo ancho, entradilla y texto que lo presenta */
-  function tema(el, enlace) {
+  function tema(el, enlace, cuerpoEl) {   // con cuerpoEl: titular arriba, texto abajo (el gráfico va en medio)
     const R = D.relato;
     if (!R) { el.innerHTML = `<div class="tema"><div class="ba ceja">Corte de las ${esc(D.hora)} · ${num(D.actas_promedio)} % de actas</div><h1>El conteo avanza</h1>
       <p class="entradilla">El relato de la noche se escribe cada media hora. Mientras tanto, el mapa, las plazas y «al minuto» se actualizan solos con cada corte del CNE.</p></div>`; return; }
     const ceja = CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
     const txt = R.principal.texto.slice(0, 3);
-    el.innerHTML = `<div class="tema"><div class="ba ceja">${ceja}</div><h1>${esc(R.principal.titular)}</h1>
-      <p class="entradilla">${esc(R.principal.bajada)}</p>
-      <div class="cuerpo-tema">${txt.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"} · <a href="${enlace}">Toda la cobertura →</a></p></div>`;
+    const cabeza = `<div class="ba ceja">${ceja}</div><h1>${esc(R.principal.titular)}</h1>
+      <p class="entradilla">${esc(R.principal.bajada)}</p>`;
+    const cuerpo = `<div class="cuerpo-tema">${txt.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"} · <a href="${enlace}">Toda la cobertura →</a></p>`;
+    if (cuerpoEl) { el.innerHTML = `<div class="tema">${cabeza}</div>`; cuerpoEl.innerHTML = `<div class="tema tema-cuerpo">${cuerpo}</div>`; }
+    else el.innerHTML = `<div class="tema">${cabeza}${cuerpo}</div>`;
   }
 
   /* conoce a los candidatos: una plaza a la vez, con su historia y la de la plaza */
@@ -321,5 +323,22 @@
     return ir;
   }
 
-  window.NOCHE = { tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
+
+  /* movimiento: cinta que corre con las claves (o con «al minuto» en el conteo) y aparición al bajar */
+  function corre(el) {
+    if (!el) return;
+    const mins = (D.minuto || []).slice(0, CONTEO ? 10 : 5).map(m => `${m.hora} · ${m.texto}`);
+    const items = CONTEO ? mins : mins.concat((D.relato && D.relato.sabemos) || []);
+    if (!items.length) { el.hidden = true; return; }
+    const una = items.map(t => `<span>${esc(t)}</span>`).join("");
+    el.innerHTML = `<div class="pista-c" style="--dur:${Math.max(40, items.length * 9)}s">${una}${una}</div>`;
+  }
+  let obs;
+  function revelar(root) {
+    const els = (root || document).querySelectorAll(".nota, .seccion, .tema-cuerpo, .tira > *");
+    if (!("IntersectionObserver" in window)) return;
+    obs = obs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); obs.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((x, i) => { if (x.classList.contains("visto")) return; x.classList.add("revela"); x.style.transitionDelay = `${(i % 4) * 70}ms`; obs.observe(x); });
+  }
+  window.NOCHE = { corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
 })();
