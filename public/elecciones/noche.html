@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La noche electoral · Seccionales 2026 · Boscán &amp; La Moni</title>
+<meta name="description" content="Toda la cobertura de las seccionales del 29 de noviembre de 2026: candidatos, mapa por cantón, busca tu cantón y, desde las 18:00, resultados del CNE.">
+
+<style>:root{color-scheme:light}body{background:#F4F2ED}</style>
+
+
+<link rel="stylesheet" href="elecciones.css">
+
+</head>
+<body>
+<div class="ensayo" id="aviso-ensayo">Maqueta con cifras de ensayo</div>
+<nav class="nav" aria-label="Sitio"><a class="marca" href="/" style="text-decoration:none">Boscán &amp; La Moni</a><a href="./">Elecciones 2026</a><a class="activa" href="noche.html">Toda la cobertura</a><a href="/periodismo/">Las investigaciones</a><a href="/publicidad">Publicidad</a></nav>
+<main class="envoltura">
+  <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding-top:26px">
+    <div><span class="vivo"><i></i>Seccionales 2026 · en vivo</span>
+      <p class="fr" id="lema" style="font-size:1.4rem;margin:16px 0 0">Domingo 29 de noviembre. Se actualiza solo cada 5 % de actas; el relato, cada media hora.</p></div>
+    <div id="sello"></div>
+  </header>
+  <div id="definidas" style="margin-top:22px"></div>
+  <section id="relato"></section>
+
+  <section class="seccion"><h2>Conoce a los candidatos</h2><p class="fr">Elige una plaza: quiénes compiten, de dónde vienen y cómo votó esa ciudad en las tres últimas elecciones.</p><div id="explorador"></div></section>
+  <section class="seccion"><h2 id="t-marcador">¿Quién va ganando?</h2><p class="fr" id="b-marcador">Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas.</p>
+    <div id="marcador"></div></section>
+
+  <section class="seccion"><h2>Las 19 plazas</h2><p class="fr">Trece ciudades y seis prefecturas: ahí vota la mitad del país. Toca una para ver cómo se movió la noche.</p>
+    <div id="chips-plazas"></div><div id="tarjetas"></div></section>
+
+  <section class="seccion"><h2>El mapa</h2><p class="fr">Cantón por cantón. Pasa el dedo o el cursor por encima.</p>
+    <div id="chips-mapa"></div><div class="bloque-mapa"><div id="mapa"></div><div id="lado-mapa" class="lado-mapa"></div></div></section>
+
+  <section class="seccion"><h2>¿Cuánto sabes de elecciones?</h2><p class="fr">Ocho preguntas con datos del CNE de 2014 a 2023.</p><div id="quiz"></div></section>
+  <section class="seccion"><h2>Cómo le fue a cada movimiento</h2><p class="fr">Elección por elección, medido de tres formas: no es lo mismo ganar cantones que gobernar gente.</p><div id="series"></div></section>
+  <section class="seccion"><h2>Las otras historias de la noche</h2><div id="historias"></div></section>
+
+  <section class="seccion"><h2>Busca tu cantón</h2><div class="busca"><div id="busca"></div><div id="ficha" class="ficha-canton"></div></div></section>
+
+  <section class="seccion"><h2>Por qué no decimos “ganó”</h2>
+    <p class="fr">Usamos las mismas palabras toda la noche. Salen de cómo se movieron los conteos de 2023 y 2025.</p>
+    <div class="reglas">
+      <div><b>Muy temprano</b>Menos de 10 % de actas. No decimos quién va primero: en Loja 2023, el que iba adelante al 2 % ni quedó entre los cuatro.</div>
+      <div><b>Tendencia</b>25 % de actas o más y 5 puntos de ventaja.</div>
+      <div><b>Reñido</b>Menos de 3 puntos entre los dos primeros.</div>
+      <div><b>Tendencia irreversible</b>70 % de actas y 3 puntos, o 90 % y 1,5. Desde 2023 nadie remontó después del 70 %. Con menos de un punto, esperamos al CNE.</div>
+    </div></section>
+
+  <footer class="pie"><span>Fuente: CNE, resultados parciales · historia: bases oficiales del CNE 2014-2025</span><span>Boscán &amp; La Moni</span></footer>
+</main>
+<div class="velo" id="velo"></div><aside class="panel" id="panel" aria-label="Ficha de la plaza"></aside>
+<script src="datos.js"></script>
+<script src="elecciones.js"></script>
+<script>
+const N = window.NOCHE, $ = id => document.getElementById(id);
+if (!N.D.ensayo) $("aviso-ensayo").remove();
+let filtro = "todas";
+const CHIPS_MAPA = () => N.CONTEO ? Object.entries(N.MODOS).map(([k, v]) => [k, v.t]) : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];
+function pintar() {
+  N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"));
+  $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 18:00 esta página se actualiza sola con los datos del CNE.";
+  $("t-marcador").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
+  $("b-marcador").textContent = N.CONTEO ? "Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas." : "Cuántas de las 19 plazas ganó cada movimiento en 2023. Toca uno para ver cuáles.";
+  N.marcador($("marcador"), () => N.tarjetas($("tarjetas"), filtro));
+  N.chips($("chips-plazas"), N.CONTEO ? [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"],["renidas","Reñidas"],["irreversibles","Irreversibles"],["cambian","Cambian de manos"]] : [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"]], k => { filtro = k; N.tarjetas($("tarjetas"), k); }, "todas");
+  filtro = "todas"; N.tarjetas($("tarjetas"));
+  const lado = N.CONTEO ? $("lado-mapa") : null;
+  N.chips($("chips-mapa"), CHIPS_MAPA(), k => N.mapa($("mapa"), k, lado), "ahora");
+  N.mapa($("mapa"), "ahora", lado);
+  if (!N.CONTEO) $("lado-mapa").innerHTML = '<p class="fr" style="font-size:1.3rem">Todavía no hay votos: el mapa está en gris. Pasa por un cantón para ver quién ganó ahí en 2023 y cuánto sacó Noboa en 2025. Desde las 18:00 se pinta solo, corte a corte.</p>';
+  N.historias($("historias")); N.busca($("busca"), $("ficha"));
+}
+pintar();
+N.explorador($("explorador")); N.quiz($("quiz")); N.series($("series"));
+N.camara(window.SERIE, pintar);
+if (location.hash.startsWith("#plaza-")) N.abrir(location.hash.slice(7));
+</script>
+
+</body>
+</html>
