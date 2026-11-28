@@ -61,6 +61,8 @@
     animar(el);
   }
 
+  // partido o alianza, corto: va SIEMPRE debajo del nombre (Andersson, 28-nov)
+  const orgCorto = (o, n = 24) => { let t = String(o || "").split(",")[0].trim(); if (/^alianza /i.test(t)) t = t.slice(8); return t.length <= n ? t : t.slice(0, n - 1) + "…"; };
   /* tarjetas de las 19 plazas */
   const FILTROS = { todas: () => true, alcaldias: p => p.dig === "Alcaldía", prefecturas: p => p.dig === "Prefectura",
     renidas: p => p.estado === "renido", irreversibles: p => p.irreversible, cambian: p => p.cands[0] && p.cands[0].b !== p.b23 };
@@ -79,12 +81,12 @@
         return `<button class="tarjeta renida${ok ? "" : " apagada"}" style="background:linear-gradient(100deg,${fondo} 50%,${col(c2.b)} 50%);color:#F4F2ED" data-id="${p.id}" aria-label="${esc(p.dig)} de ${esc(p.nombre)}, reñido: ${esc(c.ap)} ${num(c.pct)} %, ${esc(c2.ap)} ${num(c2.pct)} %">
           <span class="dos">${[c, c2].map(k => k.foto ? `<img src="${k.foto}" alt="">` : "<i></i>").join("")}</span>
           <span class="dig ba">${p.dig} · reñido</span><span class="nom an">${esc(p.nombre)}</span>
-          <span class="par ba"><span>${esc(c.ap)} ${num(c.pct)}%</span><span>${esc(c2.ap)} ${num(c2.pct)}%</span></span></button>`;
+          <span class="par ba"><span>${esc(c.ap)} ${num(c.pct)}%<small>${esc(orgCorto(c.org, 16))}</small></span><span>${esc(c2.ap)} ${num(c2.pct)}%<small>${esc(orgCorto(c2.org, 16))}</small></span></span></button>`;
       }
       return `<button class="tarjeta${ok ? "" : " apagada"}" style="background:${fondo};color:${t}" data-id="${p.id}" aria-label="${esc(p.dig)} de ${esc(p.nombre)}: ${esc(c.ap)} ${num(c.pct)} %">
         ${c.foto ? `<img src="${c.foto}" alt="">` : ""}<span class="dig ba">${p.dig}</span><span class="nom an">${esc(p.nombre)}</span>
         <span class="pct an" data-num="${c.pct}" data-suf="%" style="-webkit-text-stroke:7px ${fondo}">${num(c.pct)}%</span>
-        <span class="ap ba">${esc(c.ap)}</span><span class="estado">${estadoDe(p)}</span></button>`; }).join("")}</div>`;
+        <span class="ap ba">${esc(c.ap)}<small class="org">${esc(orgCorto(c.org, 20))}</small></span><span class="estado">${estadoDe(p)}</span></button>`; }).join("")}</div>`;
     el.querySelectorAll(".tarjeta").forEach(b => b.addEventListener("click", () => abrir(b.dataset.id)));
     animar(el);
   }

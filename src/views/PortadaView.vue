@@ -3,6 +3,7 @@
     <a class="elecc__cinta" href="/elecciones/">
       <img src="/elecciones/caras_bym.webp" alt="" width="70" height="34" />
       <span class="elecc__marca">Boscán <b>&amp;</b> La Moni</span>
+      <img class="elecc__cadena" src="/elecciones/cadena_electoral.webp" alt="Cadena Electoral" width="180" height="52" />
       <span class="elecc__tit">Cobertura especial · Seccionales 2026</span>
       <span class="elecc__vivo"><i></i>Domingo 29 de noviembre</span>
     </a>
@@ -360,6 +361,7 @@ onBeforeUnmount(() => {
   img { height: 42px; width: auto; display: block; animation: eleccSube .8s cubic-bezier(.2,.8,.2,1) both; }
 }
 .elecc__marca { font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: 1.55rem; white-space: nowrap; b { color: #8E1B1E; font-weight: 400; } }
+.elecc__cadena { height: 3.2rem; width: auto; display: block; padding-left: 0.75rem; border-left: 2px solid rgba(10, 10, 10, 0.25); }
 .elecc__tit { flex: 1; text-align: center; font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: clamp(1.1rem, 2vw, 1.7rem); }
 .elecc__vivo {
   display: inline-flex; align-items: center; gap: 8px; background: #0A0A0A; color: #F4F2ED; padding: 8px 14px;
@@ -373,6 +375,8 @@ onBeforeUnmount(() => {
   .elecc__cinta { gap: 10px; padding-block: 8px; img { height: 34px; } }
   .elecc__marca { font-size: 1.25rem; }
   .elecc__tit { display: none; }
+  .elecc__cadena { height: 1.8rem; padding-left: 0.5rem; }
+  .elecc__vivo { display: none; }
   .elecc__vivo { margin-left: auto; font-size: .8rem; padding: 6px 10px; }
 }
 .elecc__marco { display: block; width: 100%; border: 0; min-height: 600px; }
