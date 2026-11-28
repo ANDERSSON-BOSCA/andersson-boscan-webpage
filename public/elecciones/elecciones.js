@@ -44,11 +44,11 @@
   /* marcador por movimiento */
   let filtroBloque = null;
   function marcador(el, alAlternar) {
-    const val = m => CONTEO ? m.n : m.antes, filas = D.marcador.filter(m => m.n || m.antes).sort((a, b) => val(b) - val(a)), tope = Math.max(1, ...filas.map(val));
+    const val = m => CONTEO ? m.n : m.antes, filas = D.marcador.filter(m => m.n || m.antes || m.b === "oficialismo").sort((a, b) => val(b) - val(a)), tope = Math.max(1, ...filas.map(val));
     // barras horizontales de verdad: el largo de la barra es proporcional al valor (la que más gana, la más larga)
     el.innerHTML = `<div class="marcador">${filas.map(m => {
       const v = val(m), w = (100 * v / tope).toFixed(1), dif = m.n - m.antes, txt = dif ? (dif > 0 ? "+" : "") + dif : "=";
-      const det = CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón` : "de las 19 plazas ganó en 2023";
+      const det = CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón` : m.b === "oficialismo" && !m.antes ? "primera vez en seccionales" : "de las 19 plazas ganó en 2023";
       return `<button class="fila" data-b="${m.b}" aria-pressed="false" aria-label="${esc(m.et)}: ${v} plazas">
         <span class="cara" style="background:${col(m.b)}">${m.cara ? `<img src="${m.cara}" alt="">` : ""}</span>
         <span class="fila-der"><span class="fila-txt"><span class="ba">${esc(m.et)}</span><small>${det}</small>${CONTEO ? `<span class="dif" title="contra 2023">${txt}</span>` : ""}</span>
@@ -96,7 +96,7 @@
     const et = ETQ(modo);
     const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por cantón: ${MODOS[modo].t}">${D.mapa.map(m => {
       const b = MODOS[modo].f(m), sinDato = modo === "cambios" ? (D.ahora[m.k] ? "#B9B3A8" : "#DCD8CF") : "#DCD8CF";
-      return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}<g class="provs" aria-hidden="true">${(D.provincias || []).map(d => `<path d="${d}"></path>`).join("")}</g></svg>`;
+      return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}<g class="provs" aria-hidden="true">${(D.provincias || []).map(v => `<path d="${v.d || v}"></path>`).join("")}</g></svg>`;
     el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
       <div class="leyenda">${Object.keys(D.colores).filter(b => modo !== "n25" || b === "oficialismo" || b === "correismo").map(b => `<span><i style="background:${col(b)}"></i>${et[b]}</span>`).join("")}<span><i style="background:#DCD8CF"></i>Sin datos aún</span></div>`;
     const globo = $(".globo", el), caja = $(".mapa", el), por = Object.fromEntries(D.mapa.map(m => [m.k, m]));
@@ -214,13 +214,15 @@
     el.innerHTML = `<ol class="minuto">${D.minuto.map(m => `<li><time>${esc(m.hora)}</time><span><i style="background:${m.b ? col(m.b) : "#0A0A0A"}"></i>${esc(m.texto)}</span></li>`).join("")}</ol>`;
   }
   /* notas: cada historia del relato es una nota corta que lleva a la cobertura */
-  function notas(el, enlace) {
+  function notas(el, enlace, lista) {
     const R = D.relato; if (!R) { el.innerHTML = ""; return; }
-    el.innerHTML = `<div class="notas">${R.historias.map((h, i) => { const p = D.plazas.find(x => x.id === h.plaza); const c = p?.cands[0];
-      const b = CONTEO ? c?.b : p?.b23; const primer = String(h.texto).split(/\n+/)[0]; const corto = primer.length > 190 ? primer.slice(0, primer.lastIndexOf(" ", 185)) + "…" : primer;
-      return `<a class="nota" href="${enlace}#nota-${i}" style="--c:${b ? col(b) : "#0A0A0A"}">
-        ${CONTEO && c?.foto ? `<img src="${c.foto}" alt="">` : ""}<span class="ba et">${esc(p ? p.dig + " de " + p.nombre : "La noche")}</span>
-        <span class="tit">${esc(h.titular)}</span><span class="txt">${esc(corto)}</span><span class="ba leer">Leer →</span></a>`; }).join("")}</div>`;
+    const hs = lista || R.historias;
+    el.innerHTML = `<div class="notas">${hs.map(h => { const p = D.plazas.find(x => x.id === h.plaza); const c = p?.cands[0];
+      const b = CONTEO ? c?.b : p?.b23; const primer = String(h.texto).split(/\n+/)[0]; const corto = primer.length > 170 ? primer.slice(0, primer.lastIndexOf(" ", 165)) + "…" : primer;
+      return `<a class="nota" href="nota.html?n=${encodeURIComponent(idNota(h))}" style="--c:${b ? col(b) : "#0A0A0A"}">
+        <span class="nota-vin">${vineta(h)}${CONTEO && c?.foto ? `<img src="${c.foto}" alt="">` : ""}</span>
+        <span class="ba et">${esc(p ? p.dig + " de " + p.nombre : "La jornada")}</span>
+        <span class="tit">${esc(h.titular)}</span><span class="txt">${esc(corto)}</span><span class="ba leer">Leer la nota →</span></a>`; }).join("")}</div>`;
   }
   function claves(el) {
     el.innerHTML = `<div class="claves">${D.claves.map(k => `<div><span class="an">${esc(k.cifra)}</span><span>${esc(k.texto)}</span></div>`).join("")}</div>`;
@@ -340,5 +342,45 @@
     obs = obs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); obs.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
     els.forEach((x, i) => { if (x.classList.contains("visto")) return; x.classList.add("revela"); x.style.transitionDelay = `${(i % 4) * 70}ms`; obs.observe(x); });
   }
-  window.NOCHE = { corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
+
+  /* viñeta de una nota: el recorte de su plaza en el mapa, con su color */
+  const idNota = h => h.id || h.plaza || "nota";
+  function caja(ds) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ds.forEach(d => (d.match(/-?\d+,-?\d+/g) || []).forEach(par => { const [x, y] = par.split(",").map(Number);
+      if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }));
+    const pad = Math.max(x1 - x0, y1 - y0) * .12 + 4;
+    return `${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`;
+  }
+  function vineta(h) {
+    const p = D.plazas.find(x => x.id === h.plaza), provs = D.provincias || [];
+    const b = p ? (CONTEO && p.cands[0] ? p.cands[0].b : p.b23) : null, c = b ? col(b) : "#0A0A0A";
+    if (!p) return `<svg class="vin" viewBox="0 0 900 640" aria-hidden="true">${provs.map(v => `<path d="${v.d}" fill="#DCD8CF" stroke="#0A0A0A" stroke-width="1.2"/>`).join("")}</svg>`;
+    const norm = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    const pv = provs.filter(v => norm(v.n) === norm(p.prov) || (p.prov === "Santo Domingo" && norm(v.n).startsWith("SANTO DOMINGO")));
+    const ks = new Set(p.ks || []), cs = D.mapa.filter(m => ks.has(m.k));
+    const marco = pv.length ? pv.map(v => v.d) : cs.map(m => m.d);
+    return `<svg class="vin" viewBox="${caja(marco)}" aria-hidden="true">
+      ${pv.map(v => `<path d="${v.d}" fill="#EDEAE3"/>`).join("")}
+      ${cs.map(m => `<path d="${m.d}" fill="${c}"/>`).join("")}
+      ${pv.map(v => `<path d="${v.d}" fill="none" stroke="#0A0A0A" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("")}</svg>`;
+  }
+  function notaPagina(el, id) {
+    const R = D.relato; if (!R) return;
+    const hs = R.historias, h = hs.find(x => idNota(x) === id) || hs[0]; if (!h) return;
+    const p = D.plazas.find(x => x.id === h.plaza), b = p ? (CONTEO && p.cands[0] ? p.cands[0].b : p.b23) : null;
+    document.title = h.titular + " · Seccionales 2026 · Boscán & La Moni";
+    const otras = hs.filter(x => x !== h);
+    el.innerHTML = `<article class="nota-sola" style="--c:${b ? col(b) : "#0A0A0A"}">
+      <div class="ba ceja">${esc(p ? p.dig + " de " + p.nombre : "La jornada")} · Seccionales 2026</div>
+      <h1>${esc(h.titular)}</h1>
+      <figure class="vin-grande">${vineta(h)}<figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
+      <div class="cuerpo-nota">${String(h.texto).split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>
+      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
+    </article>
+    <section class="seccion"><h2>Más notas de la jornada</h2><div id="mas-notas"></div>
+      <p><a href="./" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Volver a la portada especial →</a></p></section>`;
+    notas(document.getElementById("mas-notas"), "nota.html", otras);
+  }
+  window.NOCHE = { vineta, notaPagina, corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
 })();

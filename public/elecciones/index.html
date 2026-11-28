@@ -35,7 +35,7 @@
     <aside class="rail" aria-label="Al minuto"><h2><span class="vivo" style="padding:4px 8px"><i></i></span>Al minuto</h2><div id="minuto"></div></aside>
   </div>
 
-  <section class="seccion"><h2>Las 19 plazas</h2><p class="fr">Trece ciudades y seis prefecturas: ahí vota la mitad del país. Toca una.</p><div class="tira" id="tarjetas"></div>
+  <section class="seccion"><h2>Las 19 plazas</h2><p class="fr">Trece ciudades y seis prefecturas: ahí vota la mitad del país. Toca una.</p><div class="carrusel"><button class="flecha izq" id="tira-izq" aria-label="Plazas anteriores">‹</button><div class="tira" id="tarjetas"></div><button class="flecha der" id="tira-der" aria-label="Más plazas">›</button></div>
     <p><a href="noche.html" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Toda la cobertura: mapa, busca tu cantón, candidatos y más →</a></p></section>
 
   <section class="seccion solo-pagina"><h2>Conoce a los candidatos</h2><p class="fr">Elige una plaza: quiénes compiten, de dónde vienen y cómo votó en las tres últimas elecciones.</p><div id="explorador"></div></section>
@@ -62,7 +62,13 @@ function pintar() {
   N.busca(document.createElement("div"), $("ficha"));
   N.notas($("notas"), "noche.html"); N.tarjetas($("tarjetas"));
   if (!window.EMBED) N.claves($("claves"));
-  N.corre($("corre")); N.revelar();
+  N.corre($("corre")); N.revelar(); flechas();
+}
+function flechas() {
+  const t = $("tarjetas"), i = $("tira-izq"), d = $("tira-der");
+  const ver = () => { i.disabled = t.scrollLeft < 8; d.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 8; };
+  i.onclick = () => t.scrollBy({ left: -t.clientWidth * .8 }); d.onclick = () => t.scrollBy({ left: t.clientWidth * .8 });
+  t.onscroll = ver; ver();
 }
 pintar();
 if (!window.EMBED) { N.explorador($("explorador")); N.quiz($("quiz")); }
