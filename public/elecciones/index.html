@@ -42,14 +42,15 @@
 
   <div class="especial" style="margin-top:36px">
     <section><h2 class="an" style="font-size:2.4rem;margin:0 0 6px">Las notas</h2><p class="fr" style="margin:0 0 16px">Lo que va pasando en cada plaza, en notas cortas.</p><div id="notas"></div></section>
-    <aside class="rail" aria-label="Al minuto"><h2><span class="vivo" style="padding:4px 8px"><i></i></span>Al minuto</h2><div id="minuto"></div></aside>
+    <aside class="rail" aria-label="Al minuto y la noche hora por hora"><h2><span class="vivo" style="padding:4px 8px"><i></i></span>Al minuto</h2><div id="minuto"></div>
+      <h2 style="margin-top:28px">La noche, hora por hora</h2><p class="fr" style="margin:-4px 0 10px;font-size:.98rem">Cómo se contó en 2023. Desliza.</p><div id="crono"></div></aside>
   </div>
 
+  <section class="quiz-destacado"><div class="qd-cab"><span class="ba">Juega mientras esperas los resultados</span><h2 class="an">¿Cuánto sabes de elecciones?</h2><p class="fr">Ocho preguntas con datos del CNE de 2014 a 2023.</p></div><div id="quiz"></div></section>
   <section class="seccion"><h2>Las 19 plazas</h2><p class="fr">Trece ciudades y seis prefecturas: ahí vota la mitad del país. Toca una.</p><div class="carrusel"><button class="flecha izq" id="tira-izq" aria-label="Plazas anteriores">‹</button><div class="tira" id="tarjetas"></div><button class="flecha der" id="tira-der" aria-label="Más plazas">›</button></div>
     <p><a href="noche.html" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Toda la cobertura: mapa, busca tu cantón, candidatos y más →</a></p></section>
 
   <section class="seccion solo-pagina"><h2>Conoce a los candidatos</h2><p class="fr">Elige una plaza: quiénes compiten, de dónde vienen y cómo votó en las tres últimas elecciones.</p><div id="explorador"></div></section>
-  <section class="seccion solo-pagina"><h2>¿Cuánto sabes de elecciones?</h2><p class="fr">Ocho preguntas con datos del CNE de 2014 a 2023.</p><div id="quiz"></div></section>
   <section class="seccion solo-pagina"><h2>Para entender la noche</h2><div id="claves"></div></section>
   <footer class="pie solo-pagina"><span>Fuente: CNE · historia: bases oficiales del CNE 2014-2025</span><span><a href="/">Boscán &amp; La Moni</a></span></footer>
 </main>
@@ -72,7 +73,7 @@ function pintar() {
   N.busca(document.createElement("div"), $("ficha"));
   N.notas($("notas"), "noche.html"); N.tarjetas($("tarjetas"));
   if (!window.EMBED) N.claves($("claves"));
-  N.corre($("corre")); N.revelar(); flechas();
+  N.corre($("corre")); N.cronologia($("crono")); N.revelar(); flechas();
 }
 function flechas() {
   const t = $("tarjetas"), i = $("tira-izq"), d = $("tira-der");
@@ -81,7 +82,7 @@ function flechas() {
   t.onscroll = ver; ver();
 }
 pintar();
-if (!window.EMBED) { N.explorador($("explorador")); N.quiz($("quiz")); }
+N.quiz($("quiz")); if (!window.EMBED) N.explorador($("explorador"));
 N.camara(window.SERIE, pintar);
 // dentro de la portada del sitio: avisa su alto para que no haya doble barra
 if (window.EMBED) { const av = () => parent.postMessage({ eleccionesAlto: document.documentElement.scrollHeight }, "*"); new ResizeObserver(av).observe(document.body); av(); }

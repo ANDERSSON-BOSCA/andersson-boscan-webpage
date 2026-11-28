@@ -37,7 +37,7 @@
     <div id="sello"></div>
   </header>
   <div id="definidas" style="margin-top:22px"></div>
-  <section id="relato"></section>
+  <div class="especial"><section id="relato"></section><aside class="rail" aria-label="La noche, hora por hora"><h2>La noche, hora por hora</h2><p class="fr" style="margin:-4px 0 10px;font-size:.98rem">Cómo se contó en 2023. Desliza.</p><div id="crono"></div></aside></div>
 
   <section class="seccion"><h2>Conoce a los candidatos</h2><p class="fr">Elige una plaza: quiénes compiten, de dónde vienen y cómo votó esa ciudad en las tres últimas elecciones.</p><div id="explorador"></div></section>
   <section class="seccion"><h2 id="t-marcador">¿Quién va ganando?</h2><p class="fr" id="b-marcador">Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas.</p>
@@ -51,7 +51,7 @@
 
   <section class="seccion"><h2>¿Cuánto sabes de elecciones?</h2><p class="fr">Ocho preguntas con datos del CNE de 2014 a 2023.</p><div id="quiz"></div></section>
   <section class="seccion"><h2>Cómo le fue a cada movimiento</h2><p class="fr">Elección por elección, medido de tres formas: no es lo mismo ganar cantones que gobernar gente.</p><div id="series"></div></section>
-  <section class="seccion"><h2>Las otras historias de la noche</h2><div id="historias"></div></section>
+  <section class="seccion"><h2>Las notas de cada plaza</h2><div id="historias"></div></section>
 
   <section class="seccion"><h2>Busca tu cantón</h2><div class="busca"><div id="busca"></div><div id="ficha" class="ficha-canton"></div></div></section>
 
@@ -75,7 +75,7 @@ if (!N.D.ensayo) $("aviso-ensayo").remove();
 let filtro = "todas";
 const CHIPS_MAPA = () => N.CONTEO ? Object.entries(N.MODOS).map(([k, v]) => [k, v.t]) : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];
 function pintar() {
-  N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"));
+  N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"), true); N.cronologia($("crono"));
   $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
   $("t-marcador").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
   $("b-marcador").textContent = N.CONTEO ? "Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas." : "Cuántas de las 19 plazas ganó cada movimiento en 2023. Toca uno para ver cuáles.";
@@ -86,7 +86,7 @@ function pintar() {
   N.chips($("chips-mapa"), CHIPS_MAPA(), k => N.mapa($("mapa"), k, lado), "ahora");
   N.mapa($("mapa"), "ahora", lado);
   if (!N.CONTEO) $("lado-mapa").innerHTML = '<p class="fr" style="font-size:1.3rem">Todavía no hay votos: el mapa está en gris. Pasa por un cantón para ver quién ganó ahí en 2023 y cuánto sacó Noboa en 2025. Desde las 19:00 se pinta solo, corte a corte.</p>';
-  N.historias($("historias")); N.busca($("busca"), $("ficha"));
+  N.notas($("historias")); N.busca($("busca"), $("ficha"));
 }
 pintar();
 N.explorador($("explorador")); N.quiz($("quiz")); N.series($("series"));
