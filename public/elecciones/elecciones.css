@@ -245,3 +245,7 @@ button{font:inherit;cursor:pointer}
   .cuerpo-tema{columns:1}
   .tema h1{font-size:clamp(2.4rem,11vw,3.4rem)}
 }
+
+/* la ficha lateral cerrada no debe ensanchar la página */
+html,body{overflow-x:clip}
+.panel:not(.abierto){visibility:hidden}
