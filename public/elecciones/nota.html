@@ -36,7 +36,7 @@
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
 if (!N.D.ensayo && $("aviso-ensayo")) $("aviso-ensayo").remove();
-const id = new URLSearchParams(location.search).get("n");
+const id = window.NOTA_ID || new URLSearchParams(location.search).get("n");
 function pintar() {
   $("vivo-txt").textContent = N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
   N.notaPagina($("nota"), id); N.corre($("corre")); N.revelar();

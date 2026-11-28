@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/elecciones/">
+<title>Pichincha decide si sigue siendo correísta después de tres elecciones · Boscán &amp; La Moni</title>
+<meta name="description" content="Pichincha eligió prefecto del correísmo en 2014, 2019 y 2023. En 2014 ganó Gustavo Baroja Narváez (Alianza PAIS), con 60,98 %; en 2019 y en 2023, Paola Pabón Caranqui, con 22,13 % y 27,96…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Boscán &amp; La Moni">
+<meta property="og:title" content="Pichincha decide si sigue siendo correísta después de tres elecciones">
+<meta property="og:description" content="Pichincha eligió prefecto del correísmo en 2014, 2019 y 2023. En 2014 ganó Gustavo Baroja Narváez (Alianza PAIS), con 60,98 %; en 2019 y en 2023, Paola Pabón Caranqui, con 22,13 % y 27,96…">
+<meta property="og:image" content="https://boscanymoni.com/elecciones/notas/pichincha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="750">
+<meta property="og:url" content="https://boscanymoni.com/elecciones/n/pichincha/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pichincha decide si sigue siendo correísta después de tres elecciones">
+<meta name="twitter:description" content="Pichincha eligió prefecto del correísmo en 2014, 2019 y 2023. En 2014 ganó Gustavo Baroja Narváez (Alianza PAIS), con 60,98 %; en 2019 y en 2023, Paola Pabón Caranqui, con 22,13 % y 27,96…">
+<meta name="twitter:image" content="https://boscanymoni.com/elecciones/notas/pichincha.jpg">
+<link rel="canonical" href="https://boscanymoni.com/elecciones/n/pichincha/">
+<link rel="stylesheet" href="elecciones.css">
+<script>window.EMBED = new URLSearchParams(location.search).has("embed"); if (window.EMBED) document.documentElement.classList.add("embed");</script>
+<style>.embed .solo-pagina{display:none!important}.embed body{background:transparent}.embed .banda{display:none}</style>
+</head>
+<body>
+<div class="ensayo solo-pagina" id="aviso-ensayo">Maqueta con cifras de ensayo</div>
+<nav class="nav solo-pagina" aria-label="Sitio"><a class="marca" href="/" style="text-decoration:none">Boscán &amp; La Moni</a><a class="activa" href="./">Elecciones 2026</a><a href="noche.html">Toda la cobertura</a><a href="/periodismo/">Las investigaciones</a><a href="/publicidad">Publicidad</a></nav>
+<div class="banda"><div class="envoltura">
+  <a class="marca-bym" href="/"><img src="caras_bym.webp" alt="" width="70" height="34"><span>Boscán <b>&amp;</b> La Moni</span></a>
+  <h2 class="banda-tit">Cobertura especial · Seccionales 2026</h2>
+  <span class="vivo"><i></i><span id="vivo-txt">En vivo</span></span>
+</div></div>
+<div class="corre" id="corre" aria-label="Las claves de la noche"></div>
+<main class="envoltura"><div id="nota"></div>
+  <footer class="pie"><span>Fuente: CNE · historia: bases oficiales del CNE 2014-2025</span><span><a href="/">Boscán &amp; La Moni</a></span></footer>
+</main>
+<script>window.NOTA_ID = "pichincha";</script>
+<script src="datos.js"></script>
+<script src="elecciones.js"></script>
+<script>
+const N = window.NOCHE, $ = id => document.getElementById(id);
+if (!N.D.ensayo && $("aviso-ensayo")) $("aviso-ensayo").remove();
+const id = window.NOTA_ID || new URLSearchParams(location.search).get("n");
+function pintar() {
+  $("vivo-txt").textContent = N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
+  N.notaPagina($("nota"), id); N.corre($("corre")); N.revelar();
+}
+pintar();
+N.camara(window.SERIE, pintar);
+</script>
+</body>
+</html>

@@ -74,6 +74,13 @@
           <span class="ap" style="font-weight:600;font-size:.85rem">En 2023: ${esc(p.gano23)} · ${D.etiquetas[p.b23]}</span></button>`; }
       const fondo = col(c.b), t = tin(c.b);
       const ok = FILTROS[filtro](p) && (!filtroBloque || c.b === filtroBloque);
+      const c2 = p.cands[1];
+      if (p.estado === "renido" && c2) {   // reñido: los dos, mismo tamaño, fondo partido (Andersson, 28-nov)
+        return `<button class="tarjeta renida${ok ? "" : " apagada"}" style="background:linear-gradient(100deg,${fondo} 50%,${col(c2.b)} 50%);color:#F4F2ED" data-id="${p.id}" aria-label="${esc(p.dig)} de ${esc(p.nombre)}, reñido: ${esc(c.ap)} ${num(c.pct)} %, ${esc(c2.ap)} ${num(c2.pct)} %">
+          <span class="dos">${[c, c2].map(k => k.foto ? `<img src="${k.foto}" alt="">` : "<i></i>").join("")}</span>
+          <span class="dig ba">${p.dig} · reñido</span><span class="nom an">${esc(p.nombre)}</span>
+          <span class="par ba"><span>${esc(c.ap)} ${num(c.pct)}%</span><span>${esc(c2.ap)} ${num(c2.pct)}%</span></span></button>`;
+      }
       return `<button class="tarjeta${ok ? "" : " apagada"}" style="background:${fondo};color:${t}" data-id="${p.id}" aria-label="${esc(p.dig)} de ${esc(p.nombre)}: ${esc(c.ap)} ${num(c.pct)} %">
         ${c.foto ? `<img src="${c.foto}" alt="">` : ""}<span class="dig ba">${p.dig}</span><span class="nom an">${esc(p.nombre)}</span>
         <span class="pct an" data-num="${c.pct}" data-suf="%" style="-webkit-text-stroke:7px ${fondo}">${num(c.pct)}%</span>
@@ -178,7 +185,8 @@
     return `<div class="curva"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Cómo se movió ${esc(p.nombre)} a medida que entraban las actas">${ejes}<line x1="${x(70)}" x2="${x(70)}" y1="14" y2="${Hh - 30}" stroke="#0A0A0A" stroke-dasharray="4 4"/><text x="${x(70) + 4}" y="26" font-size="11" fill="#0A0A0A">70 %: desde 2023 nadie remontó</text>${lineas}</svg></div>`;
   }
   function abrir(id) {
-    if (window.EMBED) { window.top.location.href = "/elecciones/noche.html#plaza-" + id; return; }   // dentro de la portada del sitio: abre la cobertura
+    // cada ciudad y provincia tiene su página propia (Andersson, 28-nov: «que se me abran notas independientes»)
+    (window.EMBED ? window.top : window).location.href = "/elecciones/n/" + encodeURIComponent(id) + "/"; return;
     const p = D.plazas.find(x => x.id === id); if (!p) return;
     const c = p.cands[0] || { b: "local" }; const panel = $("#panel"), velo = $("#velo");
     const falta = D.relato?.falta?.find(f => f.plaza === id)?.texto;
@@ -219,7 +227,7 @@
     const hs = lista || R.historias;
     el.innerHTML = `<div class="notas">${hs.map(h => { const p = D.plazas.find(x => x.id === h.plaza); const c = p?.cands[0];
       const b = CONTEO ? c?.b : p?.b23; const primer = String(h.texto).split(/\n+/)[0]; const corto = primer.length > 170 ? primer.slice(0, primer.lastIndexOf(" ", 165)) + "…" : primer;
-      return `<a class="nota" href="nota.html?n=${encodeURIComponent(idNota(h))}" style="--c:${b ? col(b) : "#0A0A0A"}">
+      return `<a class="nota" href="/elecciones/n/${encodeURIComponent(idNota(h))}/" style="--c:${b ? col(b) : "#0A0A0A"}">
         <span class="nota-vin">${h.img ? `<img class="collage" src="${h.img}" alt="" loading="lazy">` : ""}</span>
         <span class="ba et">${esc(p ? p.dig + " de " + p.nombre : "La jornada")}</span>
         <span class="tit">${esc(h.titular)}</span><span class="txt">${esc(corto)}</span><span class="ba leer">Leer la nota →</span></a>`; }).join("")}</div>`;
@@ -365,22 +373,53 @@
       ${cs.map(m => `<path d="${m.d}" fill="${c}"/>`).join("")}
       ${pv.map(v => `<path d="${v.d}" fill="none" stroke="#0A0A0A" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("")}</svg>`;
   }
+  /* publicaciones de X e Instagram insertas en una nota: {"red": "x"|"instagram", "url": "…"} */
+  function insertas(lista) {
+    return (lista || []).map(m => m.red === "instagram"
+      ? `<blockquote class="instagram-media inserta" data-instgrm-permalink="${esc(m.url)}" data-instgrm-version="14"><a href="${esc(m.url)}">Ver esta publicación en Instagram</a></blockquote>`
+      : `<blockquote class="twitter-tweet inserta" data-lang="es" data-dnt="true"><a href="${esc(m.url)}">Ver la publicación en X</a></blockquote>`).join("");
+  }
+  function cargarInsertas() {
+    const pon = (src, listo) => { if (document.querySelector(`script[src="${src}"]`)) { listo(); return; } const s = document.createElement("script"); s.src = src; s.async = true; document.body.appendChild(s); };
+    if (document.querySelector(".twitter-tweet")) pon("https://platform.twitter.com/widgets.js", () => window.twttr?.widgets?.load());
+    if (document.querySelector(".instagram-media")) pon("https://www.instagram.com/embed.js", () => window.instgrm?.Embeds?.process());
+  }
+  function candidatosPlaza(p) {
+    return `<div class="cands-plaza">${p.cands.map(k => `<div class="cand-fila" style="--c:${col(k.b)}">
+      ${k.foto ? `<img src="${k.foto}" alt="">` : "<span></span>"}
+      <div><div class="ba">${esc(k.n)}</div><small>${esc(k.org)}</small>${CONTEO ? `<div class="b"><span style="width:${k.pct || 0}%;background:${col(k.b)}"></span></div>` : ""}</div>
+      <div class="an">${k.pct == null ? "" : num(k.pct) + "%"}</div></div>`).join("")}</div>`;
+  }
   function notaPagina(el, id) {
-    const R = D.relato; if (!R) return;
-    const hs = R.historias, h = hs.find(x => idNota(x) === id) || hs[0]; if (!h) return;
-    const p = D.plazas.find(x => x.id === h.plaza), b = p ? (CONTEO && p.cands[0] ? p.cands[0].b : p.b23) : null;
-    document.title = h.titular + " · Seccionales 2026 · Boscán & La Moni";
-    const otras = hs.filter(x => x !== h);
+    const R = D.relato || { historias: [] }, hs = R.historias;
+    const pPorId = D.plazas.find(x => x.id === id);
+    const h = hs.find(x => idNota(x) === id) || (pPorId ? hs.find(x => x.plaza === id) : null) || (pPorId ? null : hs[0]);
+    const p = pPorId || D.plazas.find(x => x.id === h?.plaza);
+    if (!h && !p) return;
+    const b = p ? (CONTEO && p.cands[0] ? p.cands[0].b : p.b23) : null;
+    const titular = h ? h.titular : `${p.dig} de ${p.nombre}`;
+    document.title = titular + " · Seccionales 2026 · Boscán & La Moni";
+    const img = h?.img || (p ? `notas/${p.id}.webp` : "notas/nacional.webp");
+    const misma = p ? hs.filter(x => x !== h && x.plaza === p.id) : [];
+    const otras = hs.filter(x => x !== h && !misma.includes(x));
+    const falta = p && R.falta ? (R.falta.find(f => f.plaza === p.id) || {}).texto : "";
     el.innerHTML = `<article class="nota-sola" style="--c:${b ? col(b) : "#0A0A0A"}">
-      <div class="ba ceja">${esc(p ? p.dig + " de " + p.nombre : "La jornada")} · Seccionales 2026</div>
-      <h1>${esc(h.titular)}</h1>
-      <figure class="vin-grande">${h.img ? `<img class="collage" src="${h.img}" alt="">` : ""}<figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
-      <div class="cuerpo-nota">${String(h.texto).split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>
+      <div class="ba ceja">${esc(p ? p.dig + " de " + p.nombre : "La jornada")} · Seccionales 2026${CONTEO && p ? ` · ${esc(estadoDe(p))} · ${num(p.actas)} % de actas` : ""}</div>
+      <h1>${esc(titular)}</h1>
+      <figure class="vin-grande"><img class="collage" src="${img}" alt="" onerror="this.remove()"><figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
+      ${h ? `<div class="cuerpo-nota">${String(h.texto).split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>${insertas(h.embeds)}` : ""}
+      ${p ? `<h2 class="sub-nota">${CONTEO ? `Así va · corte de las ${esc(D.hora)}` : "Quiénes compiten"}</h2>${candidatosPlaza(p)}
+        ${CONTEO && p.hist && p.hist.length ? `<h2 class="sub-nota">Cómo se movió la noche</h2>${curva(p)}` : ""}
+        ${falta ? `<h2 class="sub-nota">${CONTEO ? "Qué falta por contar" : "La noche, hora por hora"}</h2><p class="cuerpo-nota-p">${esc(falta)}</p>` : ""}` : ""}
       <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
     </article>
+    ${misma.length ? `<section class="seccion"><h2>Más de ${esc(p.nombre)}</h2><div id="misma-plaza"></div></section>` : ""}
     <section class="seccion"><h2>Más notas de la jornada</h2><div id="mas-notas"></div>
-      <p><a href="./" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Volver a la portada especial →</a></p></section>`;
+      <h2 style="margin-top:34px">Las 19 plazas</h2><div class="chips">${D.plazas.map(x => `<a class="chip" href="/elecciones/n/${x.id}/" aria-pressed="${p && x.id === p.id}">${esc(x.nombre)}</a>`).join("")}</div>
+      <p style="margin-top:24px"><a href="./" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Volver a la portada especial →</a></p></section>`;
+    if (misma.length) notas(document.getElementById("misma-plaza"), "nota.html", misma);
     notas(document.getElementById("mas-notas"), "nota.html", otras);
+    cargarInsertas();
   }
   window.NOCHE = { vineta, notaPagina, corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
 })();
