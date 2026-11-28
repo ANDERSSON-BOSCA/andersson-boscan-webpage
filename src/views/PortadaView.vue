@@ -361,7 +361,7 @@ onBeforeUnmount(() => {
   img { height: 42px; width: auto; display: block; animation: eleccSube .8s cubic-bezier(.2,.8,.2,1) both; }
 }
 .elecc__marca { font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: 1.55rem; white-space: nowrap; b { color: #8E1B1E; font-weight: 400; } }
-.elecc__cadena { height: 3.2rem; width: auto; display: block; padding-left: 0.75rem; border-left: 2px solid rgba(10, 10, 10, 0.25); }
+.elecc__cadena { height: 3rem; width: auto; display: block; background: #0E1F3D; border-radius: 0.5rem; padding: 0.3rem 0.5rem; box-sizing: content-box; }
 .elecc__tit { flex: 1; text-align: center; font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: clamp(1.1rem, 2vw, 1.7rem); }
 .elecc__vivo {
   display: inline-flex; align-items: center; gap: 8px; background: #0A0A0A; color: #F4F2ED; padding: 8px 14px;
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
   .elecc__cinta { gap: 10px; padding-block: 8px; img { height: 34px; } }
   .elecc__marca { font-size: 1.25rem; }
   .elecc__tit { display: none; }
-  .elecc__cadena { height: 1.8rem; padding-left: 0.5rem; }
+  .elecc__cadena { height: 1.7rem; padding: 0.2rem 0.35rem; }
   .elecc__vivo { display: none; }
   .elecc__vivo { margin-left: auto; font-size: .8rem; padding: 6px 10px; }
 }
