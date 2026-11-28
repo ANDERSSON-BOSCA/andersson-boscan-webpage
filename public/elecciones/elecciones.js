@@ -96,7 +96,7 @@
     const et = ETQ(modo);
     const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por cantón: ${MODOS[modo].t}">${D.mapa.map(m => {
       const b = MODOS[modo].f(m), sinDato = modo === "cambios" ? (D.ahora[m.k] ? "#B9B3A8" : "#DCD8CF") : "#DCD8CF";
-      return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}</svg>`;
+      return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}<g class="provs" aria-hidden="true">${(D.provincias || []).map(d => `<path d="${d}"></path>`).join("")}</g></svg>`;
     el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
       <div class="leyenda">${Object.keys(D.colores).filter(b => modo !== "n25" || b === "oficialismo" || b === "correismo").map(b => `<span><i style="background:${col(b)}"></i>${et[b]}</span>`).join("")}<span><i style="background:#DCD8CF"></i>Sin datos aún</span></div>`;
     const globo = $(".globo", el), caja = $(".mapa", el), por = Object.fromEntries(D.mapa.map(m => [m.k, m]));
@@ -106,7 +106,7 @@
       const r = caja.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
       if (x > r.width - 230) x -= 250; globo.style.left = x + "px"; globo.style.top = y + "px"; globo.style.display = "block";
     };
-    el.querySelectorAll("path").forEach(p => {
+    el.querySelectorAll("path[data-k]").forEach(p => {
       const m = por[p.dataset.k];
       p.addEventListener("mousemove", ev => mostrar(ev, m));
       p.addEventListener("click", ev => { mostrar(ev, m); ficha(m); });
