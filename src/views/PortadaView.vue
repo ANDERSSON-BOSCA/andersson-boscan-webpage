@@ -1,4 +1,12 @@
 <template>
+  <section class="elecc" aria-label="Cobertura especial: seccionales 2026">
+    <iframe
+      class="elecc__marco"
+      src="/elecciones/?embed=1"
+      title="Cobertura especial de las seccionales 2026"
+      :style="{ height: eleccAlto + 'px' }"
+    ></iframe>
+  </section>
   <main
     class="pt"
     ref="rootEl"
@@ -139,6 +147,14 @@ const setPar    = (id: string, el: HTMLElement | null)     => { if (el) pars.set
 const setFolder = (id: string, el: HTMLElement | null)     => { if (el) fEls.set(id, el) }
 const setLine   = (id: string, el: SVGLineElement | null)  => { if (el) lines.set(id, el) }
 const setDot    = (id: string, el: SVGCircleElement | null) => { if (el) dots.set(id, el) }
+
+// Cobertura especial de elecciones (arriba de la portada): el marco avisa su alto para no tener doble barra
+const eleccAlto = ref(2400)
+function onElecc(e: MessageEvent) {
+  if (e.origin !== window.location.origin) return
+  const alto = e.data && (e.data as { eleccionesAlto?: number }).eleccionesAlto
+  if (typeof alto === 'number' && alto > 300) eleccAlto.value = Math.ceil(alto)
+}
 
 const revealed = ref(false)
 const dragId   = ref<string | null>(null)
@@ -312,6 +328,7 @@ onMounted(() => {
   if (coarse) tl.call(reveal, [], '+=0.2')
 
   window.addEventListener('resize', updateThreads)
+  window.addEventListener('message', onElecc)
 })
 
 onBeforeUnmount(() => {
@@ -319,6 +336,7 @@ onBeforeUnmount(() => {
   clearTimeout(hideTimer)
   floats.forEach(t => t.kill())
   window.removeEventListener('resize', updateThreads)
+  window.removeEventListener('message', onElecc)
 })
 </script>
 
@@ -327,6 +345,9 @@ onBeforeUnmount(() => {
 </style>
 
 <style lang="scss" scoped>
+.elecc { background: #FAF8F4; border-bottom: 3px solid #0A0A0A; }
+.elecc__marco { display: block; width: 100%; border: 0; min-height: 600px; }
+
 $red: #c8392b;
 $ink: #0b0b0b;
 
