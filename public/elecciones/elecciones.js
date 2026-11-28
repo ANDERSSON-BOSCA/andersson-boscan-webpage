@@ -72,7 +72,7 @@
       if (!CONTEO) { const ok = FILTROS[filtro](p) && (!filtroBloque || p.b23 === filtroBloque);
         return `<button class="tarjeta previa${ok ? "" : " apagada"}" data-id="${p.id}" style="background:#FFFFFF;color:#0A0A0A;border-top:10px solid ${col(p.b23)}">
           <span class="dig ba">${p.dig}</span><span class="nom an">${esc(p.nombre)}</span>
-          <span class="caras">${p.cands.map(k => k.foto ? `<img src="${k.foto}" alt="${esc(k.n)}" style="border-bottom:6px solid ${col(k.b)}">` : "").join("")}</span>
+          <span class="caras">${p.cands.slice(0, 3).map(k => k.foto ? `<img src="${k.foto}" alt="${esc(k.n)}" style="border-bottom:6px solid ${col(k.b)}">` : "").join("")}</span>
           <span class="ap" style="font-weight:600;font-size:.85rem">En 2023: ${esc(p.gano23)} · ${D.etiquetas[p.b23]}</span></button>`; }
       const fondo = col(c.b), t = tin(c.b);
       const ok = FILTROS[filtro](p) && (!filtroBloque || c.b === filtroBloque);
