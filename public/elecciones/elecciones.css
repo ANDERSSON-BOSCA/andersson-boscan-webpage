@@ -435,3 +435,6 @@ blockquote.twitter-tweet,blockquote.instagram-media{background:var(--papel);bord
 @media (max-width:430px){.con-cadena img{height:24px}.banda .vivo{display:none}}
 .con-cadena img{height:52px}@media (max-width:720px){.con-cadena img{height:34px}}@media (max-width:430px){.con-cadena img{height:28px}.marca-bym span{font-size:1rem}}
 .con-cadena{border-left:0;padding-left:0}.con-cadena img{background:#0E1F3D;border-radius:8px;padding:5px 8px;box-sizing:content-box}
+
+/* filas de «Cómo llegan»: crecen si el detalle salta de línea (28-nov, totales de todo el país) */
+.marcador .fila{height:auto!important;min-height:58px}

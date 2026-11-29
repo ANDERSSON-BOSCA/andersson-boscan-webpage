@@ -44,16 +44,23 @@
   /* marcador por movimiento */
   let filtroBloque = null;
   function marcador(el, alAlternar) {
-    const val = m => CONTEO ? m.n : m.antes, filas = D.marcador.filter(m => m.n || m.antes || m.b === "oficialismo").sort((a, b) => val(b) - val(a)), tope = Math.max(1, ...filas.map(val));
+    // antes del conteo: todo el país en 2023 (221 alcaldías + 23 prefecturas); en el conteo: las 19 plazas que se leen del CNE
+    const nac = m => (m.nac_a || 0) + (m.nac_p || 0), hayNac = D.marcador.some(m => m.nac_a != null);
+    const val = m => CONTEO ? m.n : hayNac ? nac(m) : m.antes;
+    const filas = D.marcador.filter(m => CONTEO ? !m.solo_antes && (m.n || m.antes || m.b === "oficialismo") : (val(m) || m.b === "oficialismo")).sort((a, b) => val(b) - val(a)), tope = Math.max(1, ...filas.map(val));
+    const colM = m => m.b === "creo" ? "#9A958B" : col(m.b);
     // barras horizontales de verdad: el largo de la barra es proporcional al valor (la que más gana, la más larga)
     el.innerHTML = `<div class="marcador">${filas.map(m => {
       const v = val(m), w = (100 * v / tope).toFixed(1), dif = m.n - m.antes, txt = dif ? (dif > 0 ? "+" : "") + dif : "=";
-      const det = CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón` : m.b === "oficialismo" && !m.antes ? "primera vez en seccionales" : "de las 19 plazas ganó en 2023";
-      return `<button class="fila" data-b="${m.b}" aria-pressed="false" aria-label="${esc(m.et)}: ${v} plazas">
-        <span class="cara" style="background:${col(m.b)}">${m.cara ? `<img src="${m.cara}" alt="">` : ""}</span>
+      const det = CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón`
+        : m.b === "oficialismo" && !v ? "primera vez en seccionales"
+        : !hayNac ? "de las 19 plazas ganó en 2023"
+        : `${m.nac_a} ${m.nac_a === 1 ? "alcaldía" : "alcaldías"}` + (m.nac_p ? ` · ${m.nac_p} ${m.nac_p === 1 ? "prefectura" : "prefecturas"}` : "") + (m.b === "creo" ? " · gobierno de Lasso" : "");
+      return `<button class="fila" data-b="${m.b}" aria-pressed="false" aria-label="${esc(m.et)}: ${v} ${CONTEO ? "plazas" : "alcaldías y prefecturas"}">
+        <span class="cara" style="background:${colM(m)}">${m.cara ? `<img src="${m.cara}" alt="">` : ""}</span>
         <span class="fila-der"><span class="fila-txt"><span class="ba">${esc(m.et)}</span><small>${det}</small>${CONTEO ? `<span class="dif" title="contra 2023">${txt}</span>` : ""}</span>
-        <span class="pista"><i style="width:${w}%;background:${col(m.b)}"></i><b class="an">${v}</b></span></span></button>`; }).join("")}</div>`;
-    el.querySelectorAll(".fila").forEach(b => b.addEventListener("click", () => {
+        <span class="pista"><i style="width:${w}%;background:${colM(m)}"></i><b class="an">${v}</b></span></span></button>`; }).join("")}</div>`;
+    el.querySelectorAll(".fila").forEach(b => b.dataset.b !== "creo" && b.addEventListener("click", () => {
       filtroBloque = filtroBloque === b.dataset.b ? null : b.dataset.b;
       el.querySelectorAll(".fila").forEach(x => x.setAttribute("aria-pressed", x.dataset.b === filtroBloque));
       alAlternar && alAlternar(filtroBloque);

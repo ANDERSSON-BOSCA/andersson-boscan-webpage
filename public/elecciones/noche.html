@@ -81,7 +81,7 @@ function pintar() {
   N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"), true); N.cronologia($("crono"));
   $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
   $("t-marcador").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
-  $("b-marcador").textContent = N.CONTEO ? "Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas." : "Cuántas de las 19 plazas ganó cada movimiento en 2023. Toca uno para ver cuáles.";
+  $("b-marcador").textContent = N.CONTEO ? "Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias. Toca uno para ver cuáles de las 19 plazas.";
   N.marcador($("marcador"), () => N.tarjetas($("tarjetas"), filtro));
   N.chips($("chips-plazas"), N.CONTEO ? [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"],["renidas","Reñidas"],["irreversibles","Irreversibles"],["cambian","Cambian de manos"]] : [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"]], k => { filtro = k; N.tarjetas($("tarjetas"), k); }, "todas");
   filtro = "todas"; N.tarjetas($("tarjetas"));
