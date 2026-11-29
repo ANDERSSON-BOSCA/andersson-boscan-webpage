@@ -227,7 +227,7 @@
 
   /* al minuto: notas cortas automáticas del motor */
   function minuto(el) {
-    if (!D.minuto || !D.minuto.length) { el.innerHTML = `<p class="fr" style="font-size:1.15rem;line-height:1.5">Desde las 8:00, aquí van notas cortas de lo que pasa en la jornada. Desde las 19:00, cada novedad del CNE apenas llega: quién pasa adelante, qué plaza ya tiene tendencia irreversible, dónde se dispara el nulo.</p>`; return; }
+    if (!D.minuto || !D.minuto.length) { el.innerHTML = `<p class="fr" style="font-size:1.15rem;line-height:1.5">La jornada electoral, minuto a minuto: lo que pasa en las juntas y en las plazas durante el día y, desde las 19:00, cada resultado del CNE apenas se publica.</p>`; return; }
     el.innerHTML = `<ol class="minuto">${D.minuto.map(m => `<li><time>${esc(m.hora)}</time><span><i style="background:${m.b ? col(m.b) : "#0A0A0A"}"></i>${esc(m.texto)}</span></li>`).join("")}</ol>`;
   }
   /* notas: cada historia del relato es una nota corta que lleva a la cobertura */
@@ -452,9 +452,15 @@
   }
 
   /* la noche, hora por hora: cronología deslizable (Andersson, 28-nov: «en rollo diseñado… que no sea parte de la nota») */
+  // la jornada de HOY, hora por hora: arranca en cero y se llena sola con lo que entra al minuto
+  // (Andersson, 28-nov: la de 2023 parecía «texto falso»; nada de relleno ni de otro año)
   function cronologia(el) {
-    const C = D.cronologia || []; if (!el || !C.length) return;
-    el.innerHTML = `<ol class="crono">${C.map(c => `<li><time class="an">${esc(c.hora)}</time><div><b class="ba">${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></li>`).join("")}</ol>`;
+    if (!el) return;
+    const porHora = {};
+    (D.minuto || []).forEach(m => { const h = String(m.hora || "").slice(0, 2); if (/^\d\d$/.test(h) && (!porHora[h] || m.hora > porHora[h].hora)) porHora[h] = m; });
+    const horas = Object.keys(porHora).sort();
+    if (!horas.length) { el.innerHTML = `<p class="fr" style="font-size:1.05rem;line-height:1.5">Las juntas abren a las 7:00 y cierran a las 17:00. El CNE publica resultados desde las 19:00. Aquí queda, hora por hora, lo más importante de la jornada.</p>`; return; }
+    el.innerHTML = `<ol class="crono">${horas.map(h => { const m = porHora[h]; return `<li><time class="an">${esc(h)}:00</time><div><p>${esc(m.texto)}</p></div></li>`; }).join("")}</ol>`;
   }
 
   /* las claves como fichas gráficas: la cifra grande arriba, el texto corto abajo (Andersson, 28-nov: «pensar siempre gráficamente») */
