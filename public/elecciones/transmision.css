@@ -45,3 +45,17 @@ a.con-cadena.al-aire::after{content:"EN VIVO";position:absolute;right:-6px;top:-
 .ce-medio a{margin:0 14px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.9rem;color:var(--tinta,#0A0A0A)}
 @media (max-width:1000px){.ce-grilla{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ce-grilla{grid-template-columns:1fr}.ce-placa img{height:40px}}
+
+/* MAQUETA: la transmisión se ve dentro de la página */
+.tx-abre{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;cursor:pointer}
+div.tx{padding:8px 14px 8px 8px}
+.tx-sala{margin:0 0 10px;border:2px solid var(--tinta,#0A0A0A);border-top:0;background:#0E1F3D}
+.tx-marco{max-width:700px;margin:0 auto}
+.tx-video{aspect-ratio:16/9;background:#000 url(/elecciones/compartir-29n.jpg) center/cover}
+.tx-video iframe{width:100%;height:100%;border:0;display:block}
+.tx-pie{display:flex;align-items:center;gap:14px;padding:8px 12px;color:#F4F2ED;font:800 .9rem/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tx-pie-t{flex:1;display:flex;align-items:center;gap:8px}.tx-pie-t i{width:8px;height:8px;border-radius:50%;background:#D7262F;animation:tx-punto 1s infinite}
+.tx-pie a{color:#F4F2ED}.tx-cierra{all:unset;cursor:pointer;padding:4px 8px;font-size:1rem}
+/* al bajar: mini reproductor en la esquina, no tapa el contenido */
+.tx-sala.mini .tx-marco{position:fixed;right:16px;bottom:16px;width:360px;z-index:60;background:#0E1F3D;border:2px solid #0A0A0A;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+@media (max-width:640px){.tx-sala.mini .tx-marco{right:8px;left:auto;bottom:8px;width:56vw}.tx-sala.mini .tx-pie a,.tx-sala.mini .tx-pie-t{display:none}.tx-sala.mini .tx-pie{justify-content:flex-end;padding:2px 6px}.tx-abre{gap:10px}}

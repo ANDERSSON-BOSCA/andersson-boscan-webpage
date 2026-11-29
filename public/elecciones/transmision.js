@@ -16,15 +16,45 @@
     return { k: "antes", est: (hoy ? "Hoy" : "Domingo") + " · 16:00" + (hoy ? " · " + falta : ""), boton: "Ver en YouTube" };
   }
 
+  var abierto = null, cerrado = false;
   function pinta() {
-    var e = estado(Date.now()), vivo = e.k === "vivo";
+    var e = estado(Date.now()), vivo = e.k === "vivo" || /[?&]tv=vivo/.test(location.search);
+    if (vivo) e = { k: "vivo", est: '<span class="tx-punto"></span>En vivo', boton: "" };
     var caja = document.getElementById("transmision");
-    if (caja) {
+    if (caja && !caja.dataset.listo) {
+      caja.dataset.listo = 1;
       caja.innerHTML =
-        '<a class="tx' + (vivo ? " al-aire" : "") + '" href="' + URL_VIVO + '" target="_blank" rel="noopener" aria-label="Ver la transmisión de Cadena Electoral en YouTube">' +
+        '<div class="tx"><button class="tx-abre" type="button" aria-expanded="false">' +
         '<span class="tx-logo"><img src="/elecciones/cadena_electoral.webp" alt="Cadena Electoral" width="118" height="34"></span>' +
-        '<span class="tx-txt"><span class="tx-est">' + e.est + '</span><span class="tx-tit">16 horas de noche electoral</span></span>' +
-        '<span class="tx-boton">' + YT + '<span>' + e.boton + '</span><b>→</b></span></a>';
+        '<span class="tx-txt"><span class="tx-est"></span><span class="tx-tit">16 horas de noche electoral</span></span>' +
+        '<span class="tx-boton">' + YT + '<span class="tx-accion"></span><b>▾</b></span></button></div>' +
+        '<div class="tx-sala" hidden><div class="tx-marco"><div class="tx-video"></div>' +
+        '<div class="tx-pie"><span class="tx-pie-t"><i></i>Cadena Electoral</span><a href="' + URL_VIVO + '" target="_blank" rel="noopener">Abrir en YouTube ↗</a><button class="tx-cierra" type="button" aria-label="Cerrar el video">✕</button></div></div></div>';
+      var sala = caja.querySelector(".tx-sala"), btn = caja.querySelector(".tx-abre");
+      function abre(si) {
+        abierto = si; sala.hidden = !si; btn.setAttribute("aria-expanded", si);
+        var v = caja.querySelector(".tx-video");
+        if (si && !v.firstChild) v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/u8YBXddv1NE?rel=0&playsinline=1" title="Cadena Electoral en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
+        if (!si) { v.innerHTML = ""; sala.classList.remove("mini"); }
+        pinta();
+      }
+      btn.onclick = function () { cerrado = !!abierto; abre(!abierto); };
+      caja.querySelector(".tx-cierra").onclick = function () { cerrado = true; abre(false); };
+      // al bajar por la página, el video se queda chico en la esquina
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (x) {
+        var m = !!abierto && !x[0].isIntersecting && x[0].boundingClientRect.top < 0;
+        if (m && !sala.classList.contains("mini")) sala.style.minHeight = sala.offsetHeight + "px";
+        if (!m) sala.style.minHeight = "";
+        sala.classList.toggle("mini", m);
+      }, { threshold: 0 }).observe(caja);
+      caja._abre = abre;
+    }
+    if (caja) {
+      caja.querySelector(".tx").classList.toggle("al-aire", vivo);
+      caja.querySelector(".tx-est").innerHTML = e.est;
+      caja.querySelector(".tx-accion").textContent = abierto ? "Ocultar" : "Ver aquí";
+      caja.querySelector(".tx-boton b").textContent = abierto ? "▴" : "▾";
+      if (vivo && abierto === null && !cerrado) caja._abre(true);   // a las 16:00 se abre solo, sin sonido hasta que le den play
     }
     var logo = document.querySelector(".banda .con-cadena");
     if (logo) {

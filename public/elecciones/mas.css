@@ -1,0 +1,76 @@
+/* Secciones extra del especial (mas.js). Mismo lenguaje de la página: papel, tinta, Anton / Barlow / Fraunces. */
+.mas-kick{display:block;font-size:.9rem;letter-spacing:.14em;color:#8E1B1E;margin-bottom:4px}
+.mas-fuente{font-size:.8rem;color:var(--gris,#6B665E);margin:10px 0 0;font-weight:600}
+.mas-ver{all:unset;cursor:pointer;margin-top:14px;font:900 1rem/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;border-bottom:3px solid var(--tinta,#0A0A0A);padding-bottom:3px}
+
+/* participación */
+.mas-part{border-top:2px solid var(--tinta);margin-top:34px;padding-top:26px}
+.mas-part h2{font-size:clamp(1.9rem,3.6vw,3.2rem);margin:0 0 6px}.mas-part h2 em{font-style:normal;color:#8E1B1E}
+.mas-part .fr{font-size:1.1rem;margin:0 0 30px;color:#2a2723}
+.mp-hoy,.mp-fila{display:grid;grid-template-columns:64px 1fr 96px;gap:14px;align-items:center;margin-bottom:10px}
+.mp-hoy{margin-bottom:38px}
+.mp-hoy>.ba,.mp-fila>.ba{font-size:1.2rem;letter-spacing:.06em}
+.mp-fila .an{font-size:1.6rem;text-align:right;color:var(--gris);white-space:nowrap}
+.mp-riel{position:relative;height:26px;background:#E7E3DA}
+.mp-riel i{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.mp-riel.fin{height:14px}.mp-riel.fin i{background:#B9B3A8}
+.mp-hoy .mp-riel{height:34px;border:2px solid var(--tinta);background:var(--papel);grid-column:2/4}
+.mp-hoy .mp-riel i{background:#8E1B1E}
+.mp-hoy .mp-riel b{position:absolute;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding-top:6px;font-weight:400;white-space:nowrap}
+.mp-hoy .mp-riel b::before{content:"";position:absolute;top:-36px;height:38px;width:2px;background:var(--papel);mix-blend-mode:difference}
+.mp-hoy .mp-riel b span{font:900 .78rem/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--gris)}
+.mp-hoy .mp-riel b strong{font:400 1.05rem/1.1 Anton,sans-serif}
+@media (max-width:640px){.mp-hoy,.mp-fila{grid-template-columns:46px 1fr 84px;gap:10px}.mp-fila .an{font-size:1.25rem}}
+
+/* así votaron */
+.mv-grilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.mv-grilla[data-corto] .mv:nth-child(n+7){display:none}
+.mv{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--linea,#CFCAC0)}
+.mv-caras{flex:none;display:flex;width:64px}
+.mv-caras img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:3px solid;background:#E7E3DA}
+.mv-caras img+img{margin-left:-30px}
+.mv-sin{width:56px;height:56px;border-radius:50%;background:#E7E3DA url(/elecciones/cadena_electoral.webp) center/0 no-repeat;border:3px solid var(--linea,#CFCAC0);display:block;position:relative}
+.mv-sin::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:400 1.5rem Anton,sans-serif;color:#8E877B}
+.mv .ba{font-size:.85rem;letter-spacing:.1em;color:#8E1B1E}
+.mv p{margin:3px 0 0;font-size:.95rem;line-height:1.42}
+@media (max-width:1000px){.mv-grilla{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.mv-grilla{grid-template-columns:1fr}.mv-grilla[data-corto] .mv:nth-child(n+5){display:none}}
+
+/* postales */
+.mpo-tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;padding:8px 4px 4px}
+.mpo{background:var(--papel);padding:18px 18px 20px;box-shadow:var(--sombra,0 3px 12px rgba(0,0,0,.14));transform:rotate(var(--g,0deg));border-top:10px solid #EDE6D6;position:relative}
+.mpo::before{content:"";position:absolute;top:-18px;left:50%;width:74px;height:20px;transform:translateX(-50%) rotate(-2deg);background:rgba(142,27,30,.78)}
+.mpo .ba{font-size:.85rem;letter-spacing:.1em;color:var(--gris)}
+.mpo p{margin:8px 0 0;font-family:Fraunces,Georgia,serif;font-size:1.02rem;line-height:1.4}
+@media (max-width:1000px){.mpo-tira{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.mpo-tira{grid-template-columns:1fr}.mpo{transform:none}}
+
+/* comparador antes / después */
+.mc-caja{position:relative;max-width:820px;margin:0 auto;background:var(--papel);border:2px solid var(--tinta);overflow:hidden;user-select:none;touch-action:pan-y}
+.mc-capa svg{display:block;width:100%;height:auto}
+.mc-capa .provs path{fill:none;stroke:#0A0A0A;stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mc-capa path{stroke:#fff;stroke-width:.4;vector-effect:non-scaling-stroke}
+.mc-izq{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--c)) 0 0);background:var(--papel)}
+.mc-barra{position:absolute;top:0;bottom:0;left:var(--c);width:4px;margin-left:-2px;background:var(--tinta);pointer-events:none}
+.mc-barra i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--tinta);color:#F4F2ED;display:grid;place-items:center;font:400 1.4rem/1 Anton,sans-serif;font-style:normal;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.35);border:3px solid #F4F2ED}
+.mc-rango{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.mc-et{position:absolute;top:12px;display:flex;flex-direction:column;background:var(--tinta);color:#F4F2ED;padding:7px 12px;pointer-events:none;max-width:42%}
+.mc-et b{font-size:1.15rem;letter-spacing:.06em;line-height:1}.mc-et small{font-size:.74rem;opacity:.85;margin-top:3px;line-height:1.2}
+.mc-et-i{left:12px}.mc-et-d{right:12px;text-align:right;background:#8E1B1E}
+.mas-comp .leyenda{max-width:820px;margin:10px auto 0}
+@media (max-width:560px){.mc-et b{font-size:.95rem}.mc-et small{display:none}.mc-barra i{width:44px;height:44px;font-size:1.1rem}}
+
+/* guía de la noche */
+.mg-caja{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px;align-items:start}
+.mg-graf{margin:0;background:var(--papel);border:2px solid var(--tinta);padding:16px 14px 12px}
+.mg-graf svg{display:block;width:100%;height:auto}
+.mg-eje{stroke:#DCD8CF;stroke-width:1}
+.mg-num{font:600 11px 'IBM Plex Sans',sans-serif;fill:#6B665E}
+.mg-h{font:900 14px 'Barlow Condensed',sans-serif;letter-spacing:.04em;fill:#0A0A0A}
+.mg-sub{font:600 9.5px 'IBM Plex Sans',sans-serif;fill:#6B665E}
+.mg-nom{font:900 14px 'Barlow Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.mg-nota{font:italic 13px Fraunces,Georgia,serif;fill:#0A0A0A}
+.mg-h1{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--linea,#CFCAC0)}
+.mg-h1 .an{font-size:1.9rem}.mg-h1 p{margin:0;font-size:.98rem;line-height:1.42}
+@media (max-width:860px){.mg-caja{grid-template-columns:1fr;gap:22px}}
+@media (max-width:640px){.mg-graf{overflow-x:auto}.mg-graf svg{min-width:560px}}
