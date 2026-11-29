@@ -118,7 +118,7 @@
   function pintar() {
     var a = document.getElementById("mas-1"), b = document.getElementById("mas-2");
     if (a) a.innerHTML = participacion();
-    if (!b) return;
+    if (!b || window.EMBED) return;   // dentro de la portada del sitio solo va la participación
     var abierto = b.querySelector(".mv-grilla") && !b.querySelector(".mv-grilla").dataset.corto;
     b.innerHTML = votaron() + postales() + comparador() + guia();
     var gr = b.querySelector(".mv-grilla"), ver = b.querySelector(".mas-ver");
