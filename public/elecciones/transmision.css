@@ -1,0 +1,52 @@
+/* Transmisión de Cadena Electoral (Andersson, 28-nov): neón alrededor del logo, «EN VIVO» desde las 16:00 del 29N,
+   todo lleva al vivo de YouTube. Lo enciende transmision.js. */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.tx{--azul:#0E1F3D;--am:#FFD100;--az:#2E6BFF;--ro:#FF2A3D;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,40px);
+  margin:22px 0 8px;padding:clamp(18px,2.6vw,30px) clamp(18px,3vw,40px);background:radial-gradient(120% 140% at 18% 50%,#1B3566 0%,var(--azul) 55%,#060D1C 100%);
+  color:#fff;text-decoration:none;border-radius:18px;overflow:hidden;isolation:isolate;box-shadow:0 10px 40px rgba(14,31,61,.35)}
+.tx::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:
+  repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px)}
+.tx:hover{transform:translateY(-2px)}.tx{transition:transform .2s}
+/* el logo dentro de un marco de neón que gira con los colores de la cadena */
+.tx-logo{position:relative;padding:14px 18px;border-radius:14px;background:#081226}
+.tx-logo::before{content:"";position:absolute;inset:-4px;border-radius:17px;padding:4px;z-index:-1;
+  background:conic-gradient(from var(--ang),var(--am),var(--az),var(--ro),var(--am));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:tx-gira 3s linear infinite}
+.tx-logo::after{content:"";position:absolute;inset:-14px;border-radius:24px;z-index:-2;filter:blur(18px);opacity:.75;
+  background:conic-gradient(from var(--ang),var(--am),var(--az),var(--ro),var(--am));animation:tx-gira 3s linear infinite}
+.tx-logo img{display:block;width:clamp(170px,17vw,240px);height:auto}
+@keyframes tx-gira{to{--ang:360deg}}
+/* texto */
+.tx-txt{min-width:0}
+.tx-est{display:inline-flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(1.1rem,1.8vw,1.4rem);letter-spacing:.14em;text-transform:uppercase;color:var(--am);
+  text-shadow:0 0 8px rgba(255,209,0,.7)}
+.tx-tit{display:block;margin:4px 0 2px;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(1.9rem,3.3vw,3.1rem);line-height:1.02;text-transform:uppercase;letter-spacing:.01em}
+.tx-sub{display:block;margin:0;font-size:clamp(.95rem,1.3vw,1.1rem);color:#C9D4EA}
+/* botón con flechas de luz que lo empujan */
+.tx-ir{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tx-flechas{display:flex}
+.tx-flechas i{width:18px;height:18px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(-45deg);margin-left:-4px;opacity:.15;
+  filter:drop-shadow(0 0 6px #fff);animation:tx-flecha 1.2s infinite}
+.tx-flechas i:nth-child(2){animation-delay:.15s}.tx-flechas i:nth-child(3){animation-delay:.3s}
+@keyframes tx-flecha{0%,100%{opacity:.15}40%{opacity:1}}
+.tx-boton{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--azul);font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(1.05rem,1.6vw,1.3rem);
+  letter-spacing:.08em;text-transform:uppercase;padding:14px 20px;border-radius:999px;box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:tx-late 2s infinite}
+.tx-boton{--tri:#0E1F3D}.tx.al-aire .tx-boton{--tri:#FF2A3D}
+.tx-boton svg{width:26px;height:18px;flex:none}
+@keyframes tx-late{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+/* EN VIVO: letrero de neón rojo que parpadea */
+.tx.al-aire .tx-est{color:#fff;font-size:clamp(1.3rem,2.2vw,1.8rem)}
+.tx-punto{width:14px;height:14px;border-radius:50%;background:var(--ro);box-shadow:0 0 10px 3px var(--ro);animation:tx-punto 1s infinite}
+@keyframes tx-punto{50%{opacity:.25}}
+.tx-neon{padding:2px 12px;border:3px solid var(--ro);border-radius:8px;color:#fff;
+  text-shadow:0 0 6px #fff,0 0 14px var(--ro),0 0 28px var(--ro);box-shadow:0 0 12px var(--ro),inset 0 0 12px var(--ro);animation:tx-parpadeo 3.4s infinite}
+@keyframes tx-parpadeo{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.35}}
+.tx.al-aire{box-shadow:0 0 0 3px var(--ro),0 0 40px rgba(255,42,61,.55)}
+.tx.al-aire .tx-boton{background:var(--ro);color:#fff;animation:tx-late-r 1.6s infinite}
+@keyframes tx-late-r{0%{box-shadow:0 0 0 0 rgba(255,42,61,.7)}70%{box-shadow:0 0 0 18px rgba(255,42,61,0)}100%{box-shadow:0 0 0 0 rgba(255,42,61,0)}}
+@media (max-width:860px){.tx{grid-template-columns:1fr;justify-items:center;text-align:center}.tx-ir{justify-content:center}.tx-flechas{display:none}}
+/* el logo de la banda de arriba también lleva al vivo, con su brillo */
+a.con-cadena{position:relative;border-radius:6px}
+a.con-cadena.al-aire{animation:tx-halo 1.6s infinite}
+@keyframes tx-halo{0%,100%{box-shadow:0 0 0 2px #FF2A3D,0 0 6px #FF2A3D}50%{box-shadow:0 0 0 2px #FF2A3D,0 0 22px #FF2A3D}}
+.con-cadena .tx-chapa{position:absolute;right:-8px;top:-12px;background:#FF2A3D;color:#fff;font:900 .62rem/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;padding:3px 6px;border-radius:4px;box-shadow:0 0 8px #FF2A3D}

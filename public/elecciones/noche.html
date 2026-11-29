@@ -20,6 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/compartir-29n.jpg">
 <link rel="stylesheet" href="elecciones.css">
+<link rel="stylesheet" href="/elecciones/transmision.css">
 
 </head>
 <body>
@@ -31,6 +32,7 @@
   <a class="vivo" href="./" style="text-decoration:none"><i></i>Portada especial</a>
 </div></div>
 <main class="envoltura">
+  <div id="transmision"></div>
   <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding-top:26px">
     <div><span class="vivo"><i></i>Seccionales 2026 · en vivo</span>
       <p class="fr" id="lema" style="font-size:1.4rem;margin:16px 0 0">Domingo 29 de noviembre. Se actualiza solo cada 5 % de actas; el relato, cada media hora.</p></div>
@@ -69,6 +71,7 @@
 <div class="velo" id="velo"></div><aside class="panel" id="panel" aria-label="Ficha de la plaza"></aside>
 <script src="datos.js"></script>
 <script src="elecciones.js"></script>
+<script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
 if (!N.D.ensayo) $("aviso-ensayo").remove();
