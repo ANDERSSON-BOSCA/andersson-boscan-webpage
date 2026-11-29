@@ -2,7 +2,7 @@
    YouTube; antes de las 16:00 del 29N dice «Hoy, 16:00» con cuenta regresiva; desde las 16:00 dice «EN VIVO».
    Va en #transmision (portada) y convierte el logo de la banda en enlace en todas las páginas. */
 (function () {
-  var URL_VIVO = "https://www.youtube.com/live/u8YBXddv1NE";
+  var URL_VIVO = "https://www.youtube.com/live/F-jKbKZkqi4";
   var INICIO = Date.parse("2026-11-29T16:00:00-05:00");   // hora de Ecuador
   var FIN = Date.parse("2026-11-30T08:00:00-05:00");      // 16 horas
   var YT = '<svg viewBox="0 0 26 18" aria-hidden="true"><rect width="26" height="18" rx="5" fill="currentColor"/><path d="M10.5 5v8l7-4z" fill="#fff"/></svg>';
@@ -34,7 +34,7 @@
       function abre(si) {
         abierto = si; sala.hidden = !si; btn.setAttribute("aria-expanded", si);
         var v = caja.querySelector(".tx-video");
-        if (si && !v.firstChild) v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/u8YBXddv1NE?rel=0&playsinline=1" title="Cadena Electoral en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
+        if (si && !v.firstChild) v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/F-jKbKZkqi4?rel=0&playsinline=1" title="Cadena Electoral en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
         if (!si) { v.innerHTML = ""; sala.classList.remove("mini"); }
         pinta();
       }
