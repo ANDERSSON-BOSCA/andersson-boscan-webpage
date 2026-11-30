@@ -187,3 +187,43 @@ export function parseBody(body: unknown): Record<string, unknown> {
   }
   return (body as Record<string, unknown>) ?? {}
 }
+
+// Sube un video a los BORRADORES de la cuenta (inbox). Es lo único que TikTok permite a una app sin
+// auditar en cuentas públicas: a la persona le llega una notificación y lo publica desde la app.
+export async function enviarBorrador(openId: string, bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const token = await freshAccessToken(openId)
+  const api = async (path: string, body: unknown) => {
+    const r = await fetch(`https://open.tiktokapis.com/v2/post/publish/${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify(body),
+    })
+    const d = (await r.json().catch(() => ({}))) as { data?: any; error?: { code?: string; message?: string } }
+    // TikTok manda error.code = "ok" también cuando todo sale bien.
+    if (!r.ok || (d.error?.code && d.error.code !== 'ok')) throw new Error(`TikTok: ${d.error?.code ?? r.status} ${d.error?.message ?? ''}`.trim())
+    return d.data
+  }
+  const size = bytes.length
+  const chunk = size <= 64e6 ? size : 10_000_000 // un trozo hasta 64 MB; si no, de 10 MB y el último con el resto
+  const count = Math.floor(size / chunk)
+  const { publish_id, upload_url } = await api('inbox/video/init/', {
+    source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: chunk, total_chunk_count: count },
+  })
+  for (let i = 0; i < count; i++) {
+    const start = i * chunk
+    const end = i === count - 1 ? size : start + chunk
+    const r = await fetch(upload_url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${start}-${end - 1}/${size}` },
+      body: bytes.subarray(start, end),
+    })
+    if (!r.ok) throw new Error(`TikTok rechazó la subida (${r.status})`)
+  }
+  for (let i = 0; i < 10; i++) {
+    const { status, fail_reason } = await api('status/fetch/', { publish_id })
+    if (status === 'SEND_TO_USER_INBOX' || status === 'PUBLISH_COMPLETE') return status
+    if (status === 'FAILED') throw new Error(`TikTok no lo aceptó: ${fail_reason}`)
+    await new Promise((res) => setTimeout(res, 4000))
+  }
+  return 'PROCESSING'
+}

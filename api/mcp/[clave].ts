@@ -14,6 +14,7 @@
 // entran por api/subir.ts (página /mcp o sandbox de Claude) o por URL, y aquí
 // solo se enlaza su blob de git en el commit.
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { enviarBorrador, tiktokColl } from '../tiktok/_lib.js'
 
 type Req = {
   method?: string
@@ -80,6 +81,7 @@ Reglas del resto del sitio (Vue 3 + TypeScript + SCSS, en src/):
 - No uses "ad", "ads", "publicidad", "banner" ni "sponsor" en nombres de archivo ni clases CSS (los bloqueadores de anuncios los cortan).
 - Marca: "Boscán & La Moni" o "Andersson Boscán y Mónica Velásquez". Nunca "Andersson y Moni Boscán".
 - Página nueva: crea la vista en src/views/ y su ruta en src/router/index.ts (con meta title y description) con publicar_cambios, y en el mismo pedido llama a habilitar_pagina con la ruta. Sin habilitar_pagina la página da 404 en producción.
+- TikTok: para mandar un video a TikTok usa enviar_a_tiktok (llega a borradores; avísale que lo publique desde la app con la descripción que le das). Las cuentas salen de ver_cuentas_tiktok.
 - Mira CLAUDE.md (leer_archivo) si dudas de cómo está armado algo.`
 
 const HERRAMIENTAS = [
@@ -166,6 +168,27 @@ const HERRAMIENTAS = [
     description: 'Registra una ruta nueva del sitio en el hosting (vercel.json y public/_redirects) para que no dé 404. Úsala al crear una página nueva. Solo una palabra en minúsculas con guiones, sin barra: p. ej. "eventos".',
     inputSchema: { type: 'object', properties: { ruta: { type: 'string' } }, required: ['ruta'] },
     annotations: { destructiveHint: false },
+  },
+  {
+    name: 'ver_cuentas_tiktok',
+    description: 'Las cuentas de TikTok conectadas en boscanymoni.com/integraciones.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'enviar_a_tiktok',
+    description:
+      'Sube un video a los BORRADORES de una cuenta de TikTok. A la persona le llega una notificación en la app de TikTok: lo abre, pega la descripción y lo publica en «Todos» (TikTok aún no deja publicar directo desde apps sin aprobar). El video es un link directo a un .mp4 (p. ej. un clip del clipper) o un link de Google Drive compartido con «cualquier persona con el enlace».',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        cuenta: { type: 'string', description: 'usuario de TikTok, con o sin @ (ver ver_cuentas_tiktok)' },
+        video: { type: 'string', description: 'link al video .mp4 o de Google Drive' },
+        descripcion: { type: 'string', description: 'texto para pegar al publicar (opcional)' },
+      },
+      required: ['cuenta', 'video'],
+    },
+    annotations: { destructiveHint: false, openWorldHint: true },
   },
   {
     name: 'deshacer_ultima_publicacion',
@@ -541,6 +564,25 @@ async function ejecutar(nombre: string, a: Record<string, any>): Promise<string>
         { path: 'public/_redirects', content: lineaMcp ? redirects.replace(lineaMcp, `${lineaMcp}\n${nuevaLinea}`) : `${redirects.trimEnd()}\n${nuevaLinea}\n` },
       ])
       return `Ruta /${ruta} habilitada (${sha.slice(0, 7)}). Ya puede publicarse la página.`
+    }
+    case 'ver_cuentas_tiktok': {
+      const cuentas = await (await tiktokColl()).find({}).toArray()
+      return cuentas.map((c) => `@${c.handle ?? c.display_name}`).join('\n') || 'No hay cuentas conectadas. Se conectan en https://boscanymoni.com/integraciones'
+    }
+    case 'enviar_a_tiktok': {
+      const handle = String(a.cuenta ?? '').replace(/^@/, '').trim().toLowerCase()
+      const cuenta = await (await tiktokColl()).findOne({ handle })
+      if (!cuenta) throw new ErrorAmable(`@${handle} no está conectada. Conéctala en https://boscanymoni.com/integraciones`)
+      let url = String(a.video ?? '')
+      const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/)
+      if (drive) url = `https://drive.google.com/uc?export=download&id=${drive[1]}`
+      if (!/^https:\/\//.test(url)) throw new ErrorAmable('Necesito un link https al video.')
+      const r = await fetch(url)
+      if (!r.ok || /text\/html/.test(r.headers.get('content-type') ?? ''))
+        throw new ErrorAmable('No pude bajar el video: tiene que ser un link directo al .mp4 o un Drive compartido con «cualquier persona con el enlace».')
+      const estado = await enviarBorrador(cuenta.open_id, new Uint8Array(await r.arrayBuffer()))
+      const aviso = estado === 'PROCESSING' ? 'TikTok lo está procesando; en unos minutos llega' : 'Listo: ya llegó'
+      return `${aviso} a los borradores de @${handle}. Abre la notificación en la app de TikTok, pega la descripción y publícalo en «Todos».${a.descripcion ? `\n\nDescripción para pegar:\n${a.descripcion}` : ''}`
     }
     case 'deshacer_ultima_publicacion': {
       const ref = await gh(`/repos/${REPO}/git/ref/heads/${RAMA}`)
