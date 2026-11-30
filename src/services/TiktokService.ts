@@ -38,6 +38,16 @@ class TiktokService extends APIBase {
     return response.data.access_token
   }
 
+  // Enlace de 1 año: cada vez que se abre devuelve un token fresco de esa cuenta.
+  public async getEnlace(openId: string): Promise<{ enlace: string; vence: number }> {
+    const key = localStorage.getItem('tiktok_panel_key') ?? ''
+    const response = await this.get<{ enlace: string; vence: number }>(
+      `tiktok/access-token?open_id=${encodeURIComponent(openId)}&enlace=1`,
+      { Authorization: `Bearer ${key}` },
+    )
+    return response.data
+  }
+
   public async deleteAccount(openId: string): Promise<void> {
     await this.delete(`tiktok/accounts/${openId}`)
   }

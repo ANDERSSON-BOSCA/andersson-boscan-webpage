@@ -154,6 +154,18 @@ export function sesionPanel(email: string, password: string): string | null {
   return `${vence}.${firma(vence)}`
 }
 
+// Enlace de 1 año por cuenta: `<vence>.<hmac>` atado al open_id. Cambiar TIKTOK_API_SECRET los anula todos.
+const firmaCuenta = (openId: string, vence: string) =>
+  createHmac('sha256', process.env.TIKTOK_API_SECRET ?? '').update(`cuenta:${openId}:${vence}`).digest('hex')
+export function llaveCuenta(openId: string) {
+  const vence = String(Date.now() + 365 * 864e5)
+  return { llave: `${vence}.${firmaCuenta(openId, vence)}`, vence: Number(vence) }
+}
+export function llaveValida(openId: string, llave: string): boolean {
+  const [vence, mac] = llave.split('.')
+  return !!process.env.TIKTOK_API_SECRET && !!mac && Number(vence) > Date.now() && iguales(mac, firmaCuenta(openId, vence))
+}
+
 // Vale el secreto de la automatización o una sesión del panel vigente.
 export function authorized(req: VReq): boolean {
   const secret = process.env.TIKTOK_API_SECRET ?? ''

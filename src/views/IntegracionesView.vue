@@ -88,16 +88,17 @@ const marcar = (id: string, texto: string) => {
   estado.value[id] = texto
   timers.set(id, setTimeout(() => (estado.value[id] = ''), 3000))
 }
-const copiar = async (id: string) => {
+// "token": el token del momento (24 h). "enlace": URL de 1 año que devuelve un token fresco cada vez que se abre.
+const copiar = async (id: string, tipo: 'token' | 'enlace' = 'token') => {
   let token: string
   try {
-    token = await tiktokService.getAccessToken(id)
+    token = tipo === 'token' ? await tiktokService.getAccessToken(id) : (await tiktokService.getEnlace(id)).enlace
   } catch (e: any) {
     return e?.status === 401 ? salir(true) : marcar(id, 'No se pudo obtener')
   }
   try {
     await navigator.clipboard.writeText(token)
-    marcar(id, '✓ Copiado (sirve 24 h)')
+    marcar(id, tipo === 'token' ? '✓ Token copiado (sirve 24 h)' : '✓ Enlace copiado (dura 1 año)')
   } catch {
     tokenManual.value[id] = token
     marcar(id, 'Cópialo del recuadro')
@@ -205,6 +206,9 @@ onMounted(async () => {
                 <button type="button" class="btn primario" :aria-label="`Copiar token de @${handle}`" @click="copiar(account.open_id)">
                   <i class="fa-regular fa-copy" aria-hidden="true"></i> Copiar token
                 </button>
+                <button type="button" class="btn secundario" :aria-label="`Copiar enlace de 1 año de @${handle}`" @click="copiar(account.open_id, 'enlace')">
+                  <i class="fa-solid fa-link" aria-hidden="true"></i> Enlace 1 año
+                </button>
                 <span class="estado" role="status">{{ estado[account.open_id] }}</span>
               </span>
               <button type="button" class="btn icono" :aria-label="`Desconectar @${handle}`" @click="desconectar(account.open_id, handle)">
@@ -228,7 +232,7 @@ onMounted(async () => {
             <li>En TikTok toca <strong>Switch account</strong> y entra con <em>esa</em> cuenta (con el QR desde el celular es lo más rápido).</li>
             <li>Pulsa <strong>Continue</strong>. Vuelves aquí y la cuenta sale <strong>Conectada</strong>.</li>
           </ol>
-          <p>La conexión dura <strong>1 año</strong> y se renueva sola. El token que copias sirve <strong>24 h</strong>: cuando venza, pulsa <strong>Copiar token</strong> otra vez.</p>
+          <p>El <strong>token</strong> sirve <strong>24 h</strong> (límite de TikTok). Para automatizar usa el <strong>Enlace 1 año</strong>: cada vez que tu automatización lo abre, recibe un token nuevo. Funciona 365 días sin tocar nada.</p>
         </aside>
       </section>
 
@@ -335,8 +339,8 @@ $suave: #9a9aa3;
   strong { font-size: 1.05rem; overflow-wrap: anywhere; }
   small { font-size: 0.85rem; color: $suave; &.ok { color: #4ade80; } }
 }
-.acciones { display: flex; align-items: center; gap: 0.5rem; }
-.copia { position: relative; display: inline-flex; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.copia { position: relative; display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
 .estado { position: absolute; inset-block-start: 100%; inset-inline-end: 0; margin-block-start: 0.3rem; font-size: 0.8rem; color: $cian; white-space: nowrap; }
 .manual {
   display: flex; flex-direction: column; gap: 0.4rem; inline-size: 100%; font-size: 0.85rem; color: $suave;
