@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://boscanymoni.com/elecciones/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/compartir-todo.jpg">
-<link rel="stylesheet" href="elecciones.css?v=1130f">
+<link rel="stylesheet" href="elecciones.css?v=1130g">
 <link rel="stylesheet" href="/elecciones/transmision.css">
 <script>window.EMBED = new URLSearchParams(location.search).has("embed"); if (window.EMBED) document.documentElement.classList.add("embed");</script>
 <style>.embed .solo-pagina{display:none!important}.embed body{background:transparent}.embed .banda{display:none}</style>
@@ -62,8 +62,8 @@
 </main>
 <div class="velo" id="velo"></div><aside class="panel" id="panel" aria-label="Ficha de la plaza"></aside>
 <script src="datos.js"></script>
-<script src="/elecciones/datos-mas2.js?v=1530b"></script>
-<script src="elecciones.js?v=1130f"></script>
+<script src="/elecciones/datos-mas2.js?v=1625"></script>
+<script src="elecciones.js?v=1130g"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
@@ -72,7 +72,7 @@ if (!N.D.ensayo && $("aviso-ensayo")) $("aviso-ensayo").remove();
 function pintar() {
   $("vivo-txt").textContent = N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
   $("t-res").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
-  $("b-res").textContent = N.CONTEO ? "Plazas que lidera cada movimiento y el cambio contra 2023." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias.";
+  $("b-res").textContent = N.CONTEO ? "Las 244 plazas en juego (221 alcaldías y 23 prefecturas): cuántas lidera cada movimiento y el cambio contra 2023. El correísmo cuenta la RC con sus alianzas." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias.";
   N.tema($("tema"), "noche.html", $("tema-cuerpo")); N.sello($("sello")); N.minuto($("minuto")); N.definidas($("definidas"));
   N.marcador($("marcador"), () => N.tarjetas($("tarjetas")));
   const modos = N.CONTEO ? [["ahora","Alcaldías"],["pref","Prefecturas"],["cambios","Aquí cambian de manos"]] : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];

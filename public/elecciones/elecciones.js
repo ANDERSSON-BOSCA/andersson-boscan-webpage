@@ -46,13 +46,24 @@
   function marcador(el, alAlternar) {
     // antes del conteo: todo el país en 2023 (221 alcaldías + 23 prefecturas); en el conteo: las 19 plazas que se leen del CNE
     const nac = m => (m.nac_a || 0) + (m.nac_p || 0), hayNac = D.marcador.some(m => m.nac_a != null);
+    // 30-nov (Andersson): en el conteo, «¿Quién va ganando?» cuenta TODAS las plazas en juego (221 alcaldías + 23 prefecturas),
+    // con la RC y sus alianzas. Sale de datos-mas2.js; lo de 2023 es el total nacional (nac_a + nac_p).
+    const M2 = window.MAS2, TODAS = CONTEO && M2 && M2.alcaldias;
+    let totPlazas = 0;
+    if (TODAS) {
+      const cu = {}, elecK = Object.fromEntries(D.mapa.map(m => [String(m.k), m.e || 0])), elecT = D.mapa.reduce((t, m) => t + (m.e || 0), 0) || 1;
+      Object.entries(M2.alcaldias).forEach(([k, x]) => { if (!x.b || !elecK[k]) return; const c = cu[x.b] = cu[x.b] || { a: 0, p: 0, e: 0 }; c.a++; c.e += elecK[k]; totPlazas++; });
+      Object.values(M2.prefecturas || {}).forEach(x => { if (!x.b) return; const c = cu[x.b] = cu[x.b] || { a: 0, p: 0, e: 0 }; c.p++; totPlazas++; });
+      D.marcador.forEach(m => { const c = cu[m.b] || { a: 0, p: 0, e: 0 }; m.n = c.a + c.p; m.ciu = c.a; m.pre = c.p; m.padron = Math.round(1000 * c.e / elecT) / 10; m.antes = nac(m); });
+    }
     const val = m => CONTEO ? m.n : hayNac ? nac(m) : m.antes;
     const filas = D.marcador.filter(m => CONTEO ? !m.solo_antes && (m.n || m.antes || m.b === "oficialismo") : (val(m) || m.b === "oficialismo")).sort((a, b) => val(b) - val(a)), tope = Math.max(1, ...filas.map(val));
     const colM = m => m.b === "creo" ? "#9A958B" : col(m.b);
     // barras horizontales de verdad: el largo de la barra es proporcional al valor (la que más gana, la más larga)
     el.innerHTML = `<div class="marcador">${filas.map(m => {
       const v = val(m), w = (100 * v / tope).toFixed(1), dif = m.n - m.antes, txt = dif ? (dif > 0 ? "+" : "") + dif : "=";
-      const det = CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón`
+      const det = CONTEO && TODAS ? `${m.ciu} ${m.ciu === 1 ? "alcaldía" : "alcaldías"} · ${m.pre} ${m.pre === 1 ? "prefectura" : "prefecturas"} · ${num(m.padron)} % de los electores`
+        : CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón`
         : m.b === "oficialismo" && !v ? "primera vez en seccionales"
         : !hayNac ? "de las 19 plazas ganó en 2023"
         : `${m.nac_a} ${m.nac_a === 1 ? "alcaldía" : "alcaldías"}` + (m.nac_p ? ` · ${m.nac_p} ${m.nac_p === 1 ? "prefectura" : "prefecturas"}` : "") + (m.b === "creo" ? " · gobierno de Lasso" : "");

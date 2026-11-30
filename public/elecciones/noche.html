@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://boscanymoni.com/elecciones/noche.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/compartir-29n.jpg">
-<link rel="stylesheet" href="elecciones.css?v=1130f">
+<link rel="stylesheet" href="elecciones.css?v=1130g">
 <link rel="stylesheet" href="/elecciones/transmision.css">
 
 </head>
@@ -70,8 +70,8 @@
 </main>
 <div class="velo" id="velo"></div><aside class="panel" id="panel" aria-label="Ficha de la plaza"></aside>
 <script src="datos.js"></script>
-<script src="/elecciones/datos-mas2.js?v=1530b"></script>
-<script src="elecciones.js?v=1130f"></script>
+<script src="/elecciones/datos-mas2.js?v=1625"></script>
+<script src="elecciones.js?v=1130g"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
@@ -82,7 +82,7 @@ function pintar() {
   N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"), true); N.cronologia($("crono"));
   $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
   $("t-marcador").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
-  $("b-marcador").textContent = N.CONTEO ? "Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias. Toca uno para ver cuáles de las 19 plazas.";
+  $("b-marcador").textContent = N.CONTEO ? "Las 244 plazas en juego (221 alcaldías y 23 prefecturas): cuántas lidera cada movimiento y el cambio contra 2023. El correísmo cuenta la RC con sus alianzas." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias. Toca uno para ver cuáles de las 19 plazas.";
   N.marcador($("marcador"), () => N.tarjetas($("tarjetas"), filtro));
   N.chips($("chips-plazas"), N.CONTEO ? [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"],["renidas","Reñidas"],["irreversibles","Irreversibles"],["cambian","Cambian de manos"]] : [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"]], k => { filtro = k; N.tarjetas($("tarjetas"), k); }, "todas");
   filtro = "todas"; N.tarjetas($("tarjetas"));
