@@ -361,7 +361,7 @@ $suave: #9a9aa3;
 }
 
 .modal {
-  inline-size: min(26rem, calc(100% - 2rem)); padding: 1.75rem;
+  inline-size: min(26rem, calc(100% - 2rem)); margin: auto; padding: 1.75rem; // el reset global quita el margin que centra el <dialog>
   border: 1px solid $borde; border-radius: 1rem; background: $panel; color: #f5f5f7;
   h3 { margin: 0 0 0.5rem; font-size: 1.25rem; }
   p { margin: 0 0 1.5rem; color: $suave; line-height: 1.5; }
