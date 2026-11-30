@@ -111,6 +111,41 @@
   // en 2023 el gobierno era de Lasso (CREO): el morado de ese año no es ADN
   const ETQ = modo => modo === "b23" ? Object.assign({}, D.etiquetas, { oficialismo: "CREO (gobierno en 2023)", correismo: "RC (correísmo)" })
     : modo === "n25" ? { oficialismo: "Noboa", correismo: "Luisa González (correísmo)" } : D.etiquetas;
+  // 30-nov (Andersson): «que se pueda ver en formato lista también, no solo en formato mapa»
+  let verLista = false;
+  const pill = (b, t) => b ? `<span class="pastilla" style="background:${col(b)};color:${tin(b)}">${esc(t || D.etiquetas[b])}</span>` : `<span class="pastilla" style="background:#DCD8CF;color:#0A0A0A">Sin datos</span>`;
+  function listaHTML(modo) {
+    const A = ((window.MAS2 || {}).alcaldias) || {}, P = ((window.MAS2 || {}).prefecturas) || {};
+    let filas = [], cab = "";
+    if (modo === "pref") {
+      cab = "<th>Provincia</th><th>Va primero</th><th>Movimiento</th>";
+      filas = (D.provincias || []).map((v, i) => [String(i + 1), v.n || ""]).filter(([c]) => c !== "20").sort((a, b) => a[1].localeCompare(b[1], "es"))
+        .map(([c, n]) => { const x = P[c] || {}; return `<tr><td>${esc(n)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
+    } else if (modo === "cambios") {
+      cab = "<th>Cantón</th><th>2023</th><th></th><th>Hoy va primero</th>";
+      filas = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e)
+        .map(m => `<tr><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${pill(m.b23, ETQ("b23")[m.b23])}</td><td class="an">→</td><td>${pill(D.ahora[m.k])}${(A[m.k] || {}).lider ? ` <small>${esc(A[m.k].lider)}</small>` : ""}</td></tr>`);
+    } else {
+      cab = "<th>Cantón</th><th>Va primero</th><th>Movimiento</th>";
+      filas = D.mapa.slice().sort((a, b) => a.p.localeCompare(b.p, "es") || a.n.localeCompare(b.n, "es"))
+        .map(m => { const x = A[m.k] || {}; return `<tr><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
+    }
+    return `<input class="lm-busca" type="search" placeholder="Buscar cantón, provincia o nombre" aria-label="Buscar en la lista">
+      <div class="lm-caja"><table class="lista-mapa"><thead><tr>${cab}</tr></thead><tbody>${filas.join("")}</tbody></table></div>
+      <p class="mas-fuente" style="margin-top:8px">${filas.length} filas · quién va primero según el CNE; los ganadores los proclama el CNE.</p>`;
+  }
+  function conLista(el, modo) {
+    const bot = document.createElement("button");
+    bot.className = "chip lm-boton"; bot.type = "button";
+    const caja = document.createElement("div"); caja.className = "lm"; caja.innerHTML = listaHTML(modo);
+    el.prepend(bot); el.appendChild(caja);
+    const pon = () => { bot.textContent = verLista ? "Ver como mapa" : "Ver como lista"; bot.setAttribute("aria-pressed", verLista);
+      el.querySelectorAll(".mapa, .leyenda").forEach(x => (x.style.display = verLista ? "none" : "")); caja.style.display = verLista ? "" : "none"; };
+    bot.onclick = () => { verLista = !verLista; pon(); };
+    const q = $(".lm-busca", caja);
+    q.oninput = () => { const v = q.value.trim().toLowerCase(); caja.querySelectorAll("tbody tr").forEach(tr => (tr.style.display = !v || tr.textContent.toLowerCase().includes(v) ? "" : "none")); };
+    pon();
+  }
   function mapaProv(el) {
     const P = (window.MAS2 || {}).prefecturas || {};
     const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por provincia: quién va primero para prefecto">${(D.provincias || []).map((v, i) => {
@@ -123,7 +158,7 @@
       const c = p.dataset.c, x = P[c], n = (D.provincias[+c - 1] || {}).n || "";
       const ver = ev => { globo.innerHTML = `<b>Prefectura de ${esc(n)}</b>` + (x && x.lider ? `Va primero: ${esc(x.lider)} (${esc(D.etiquetas[x.b] || "")})` : "Sin datos"); const r = caja.getBoundingClientRect(); let px = ev.clientX - r.left + 14; if (px > r.width - 230) px -= 250; globo.style.left = px + "px"; globo.style.top = (ev.clientY - r.top + 14) + "px"; globo.style.display = "block"; };
       p.addEventListener("mousemove", ver); p.addEventListener("click", ver); p.addEventListener("mouseleave", () => (globo.style.display = "none"));
-    });
+    });    conLista(el, "pref");
   }
   function mapa(el, modo = "ahora", lado) {
     if (MODOS[modo] && MODOS[modo].prov) return mapaProv(el);
@@ -146,6 +181,7 @@
       p.addEventListener("click", ev => { mostrar(ev, m); ficha(m); });
       p.addEventListener("mouseleave", () => (globo.style.display = "none"));
     });
+    if (modo === "ahora" || modo === "cambios") conLista(el, modo);
     if (lado) {
       const cambian = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e);
       const con = D.mapa.filter(m => D.ahora[m.k]).length;
