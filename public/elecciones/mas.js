@@ -180,9 +180,12 @@
   function pintar() {
     var a = document.getElementById("mas-1"), b = document.getElementById("mas-2");
     if (a) a.innerHTML = participacion();
-    if (!b || window.EMBED) return;   // dentro de la portada del sitio solo va la participación
+    // 30-nov (Andersson): «La noche en mapas» va también en la portada del sitio (embed)
     var mm = document.getElementById("mas-mapas"), hayMapas = false;
     if (mm) { var h = mapas(); mm.innerHTML = h ? h + comparador() : ""; hayMapas = !!h; }
+    if (hayMapas) { var c0 = mm.querySelector(".mc-caja"), r0 = mm.querySelector(".mc-rango");
+      if (r0) r0.oninput = function () { corte = +r0.value; c0.style.setProperty("--c", corte + "%"); }; }
+    if (!b || window.EMBED) return;   // en la portada del sitio, del resto solo va la participación
     var abierto = b.querySelector(".mv-grilla") && !b.querySelector(".mv-grilla").dataset.corto;
     b.innerHTML = votaron() + postales() + (hayMapas ? "" : comparador()) + guia();
     var gr = b.querySelector(".mv-grilla"), ver = b.querySelector(".mas-ver");
