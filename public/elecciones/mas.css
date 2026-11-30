@@ -74,3 +74,27 @@
 .mg-h1 .an{font-size:1.9rem}.mg-h1 p{margin:0;font-size:.98rem;line-height:1.42}
 @media (max-width:860px){.mg-caja{grid-template-columns:1fr;gap:22px}}
 @media (max-width:640px){.mg-graf{overflow-x:auto}.mg-graf svg{min-width:560px}}
+
+/* la noche en mapas */
+.mas-mapas{border-top:2px solid var(--tinta);margin-top:34px;padding-top:26px}
+.mas-mapas>h2{margin:0 0 6px}
+.mas-mapas svg{display:block;width:100%;height:auto}
+.mas-mapas use{stroke:#fff;stroke-width:.5;vector-effect:non-scaling-stroke}
+.mas-mapas use.mm-provs{fill:none;stroke:#0A0A0A;stroke-width:1.1;stroke-linejoin:round}
+.mm-multi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:22px 0 30px}
+.mm-uno{margin:0;background:var(--papel);border:2px solid var(--tinta);padding:10px 10px 12px}
+.mm-tit{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.mm-tit b{font-size:1rem;letter-spacing:.08em;text-transform:uppercase}
+.mm-pun{width:14px;height:14px;border-radius:50%;flex:none}
+.mm-uno figcaption{font-size:.85rem;line-height:1.25;margin-top:4px}
+.mm-uno figcaption .an{font-size:1.9rem;line-height:1}
+.mm-uno figcaption small{color:var(--gris,#6B665E);font-weight:600}
+.mm-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:34px}
+.mm-grande{margin:0;background:var(--papel);border:2px solid var(--tinta);padding:16px 16px 14px;box-shadow:var(--sombra,0 3px 12px rgba(0,0,0,.14))}
+.mm-grande h3{font-size:clamp(1.3rem,2vw,1.7rem);line-height:1.05;margin:4px 0 10px}
+.mm-grande figcaption{font-size:.95rem;margin-top:8px;line-height:1.35}
+.mm-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;font-weight:700;margin-top:8px}
+.mm-ley span{display:inline-flex;align-items:center;gap:6px}
+.mm-ley i{width:14px;height:14px;display:inline-block}
+@media (max-width:1000px){.mm-multi{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-tres{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.mm-multi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-tres{grid-template-columns:1fr}}

@@ -115,21 +115,85 @@
       '<div class="mg-horas"><span class="ba mas-kick">¿A qué hora se sabe?</span>' + horas.map(function (h) { return '<div class="mg-h1"><span class="an">' + h[0] + '</span><p>' + h[1] + '</p></div>'; }).join("") + '</div></div></section>';
   }
 
+
+  /* 6. LA NOCHE EN MAPAS (Andersson, 29-nov 21:00: «ahora que empieza a ver resultados, con muchos mapas»).
+     Los trazos de los cantones van una sola vez en <defs>; cada mapa los reusa con <use> y su propio color. */
+  var BLOQ = ["oficialismo", "correismo", "psc", "pk", "local"];
+  var GRIS = "#DCD8CF", TENUE = "#ECE8E0";
+  function defsMapa() {
+    var d = D();
+    return '<svg class="mm-defs" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>' +
+      d.mapa.map(function (m) { return '<path id="mmc-' + m.k + '" d="' + m.d + '"/>'; }).join("") +
+      '<path id="mm-provs" d="' + (d.provincias || []).map(function (v) { return v.d || v; }).join(" ") + '"/></defs></svg>';
+  }
+  function miniMapa(f, alt) {
+    var d = D();
+    return '<svg viewBox="0 0 900 640" role="img" aria-label="' + esc(alt) + '">' + d.mapa.map(function (m) { return '<use href="#mmc-' + m.k + '" fill="' + f(m) + '"/>'; }).join("") +
+      '<use href="#mm-provs" class="mm-provs"/></svg>';
+  }
+  function mapas() {
+    var d = D(), A = d.ahora || {};
+    var con = d.mapa.filter(function (m) { return A[m.k]; });
+    if (!N.CONTEO || !con.length) return "";
+    var col = function (b) { return d.colores[b] || GRIS; };
+    var fmt = function (n) { return n.toLocaleString("es-EC"); };
+    var elec = function (l) { return l.reduce(function (s, m) { return s + (m.e || 0); }, 0); };
+    var eTot = elec(con) || 1;
+    // 1) dónde va primero cada uno
+    var multi = BLOQ.map(function (b) {
+      var suyos = con.filter(function (m) { return A[m.k] === b; });
+      if (!suyos.length) return "";
+      var pct = Math.round(100 * elec(suyos) / eTot);
+      return '<figure class="mm-uno"><div class="mm-tit"><span class="mm-pun" style="background:' + col(b) + '"></span><b class="ba">' + esc(d.etiquetas[b]) + '</b></div>' +
+        miniMapa(function (m) { return A[m.k] === b ? col(b) : (A[m.k] ? TENUE : "#F4F2ED"); }, "Cantones donde va primero " + d.etiquetas[b]) +
+        '<figcaption><span class="an">' + suyos.length + '</span> cantones<br><small>' + pct + ' % de los electores ya contados</small></figcaption></figure>';
+    }).join("");
+    // 2) cambia de manos frente a 2023
+    var cambia = con.filter(function (m) { return m.b23 && A[m.k] !== m.b23; });
+    var mapaCambia = miniMapa(function (m) { return !A[m.k] ? "#F4F2ED" : (m.b23 && A[m.k] !== m.b23 ? col(A[m.k]) : "#CFC9BE"); }, "Cantones que cambian de manos frente a 2023");
+    // 3) el voto de Noboa en abril, esta noche
+    var nob = con.filter(function (m) { return m.n25 === "oficialismo"; }), nobAdn = nob.filter(function (m) { return A[m.k] === "oficialismo"; });
+    var mapaNob = miniMapa(function (m) { if (!A[m.k] || m.n25 !== "oficialismo") return "#F4F2ED"; return A[m.k] === "oficialismo" ? col("oficialismo") : "#B9A6CF"; }, "Cantones donde ganó Noboa en 2025: dónde ADN va primero esta noche");
+    // 4) lo que ya se contó
+    var mapaFalta = miniMapa(function (m) { return A[m.k] ? "#0A0A0A" : GRIS; }, "Cantones que ya tienen votos");
+    var tarjeta = function (kick, tit, mapa, ley, pie) {
+      return '<figure class="mm-grande"><span class="ba mas-kick">' + kick + '</span><h3 class="an">' + tit + '</h3>' + mapa +
+        '<div class="mm-ley">' + ley + '</div><figcaption class="fr">' + pie + '</figcaption></figure>';
+    };
+    var li = function (c, t) { return '<span><i style="background:' + c + '"></i>' + t + '</span>'; };
+    return defsMapa() + '<section class="seccion mas-mapas"><span class="ba mas-kick">Corte de las ' + esc(d.hora || "") + ' · ' + num(d.actas_promedio || 0) + ' % de actas en promedio</span>' +
+      '<h2>La noche en mapas</h2><p class="fr">Cada cantón se pinta con quien va primero según el CNE. Con pocas actas el color puede cambiar: es una foto del conteo, no un resultado.</p>' +
+      '<div class="mm-multi">' + multi + '</div>' +
+      '<div class="mm-tres">' +
+      tarjeta("Frente a 2023", fmt(cambia.length) + " cantones cambian de color", mapaCambia,
+        li("#CFC9BE", "Se mantiene") + li("#F4F2ED;border:1px solid #CFC9BE", "Sin votos aún"),
+        "Con color, el bloque que va primero donde en 2023 ganó otro. En gris, donde repite. En 2023 el morado era CREO (gobierno de Lasso); esta noche es ADN.") +
+      tarjeta("El voto de Noboa", "ADN va primero en " + nobAdn.length + " de los " + nob.length, mapaNob,
+        li(col("oficialismo"), "ADN va primero") + li("#B9A6CF", "Va primero otro"),
+        "Solo los cantones donde Daniel Noboa ganó la presidencial de abril de 2025 y que ya tienen votos.") +
+      tarjeta("Lo que ya se contó", fmt(con.length) + " de " + fmt(d.mapa.length) + " cantones con votos", mapaFalta,
+        li("#0A0A0A", "Ya tiene votos") + li(GRIS, "Todavía en cero"),
+        "Lo rural y lo lejano llega tarde: el mapa se llena de a poco.") +
+      '</div></section>';
+  }
+
   function pintar() {
     var a = document.getElementById("mas-1"), b = document.getElementById("mas-2");
     if (a) a.innerHTML = participacion();
     if (!b || window.EMBED) return;   // dentro de la portada del sitio solo va la participación
+    var mm = document.getElementById("mas-mapas"), hayMapas = false;
+    if (mm) { var h = mapas(); mm.innerHTML = h ? h + comparador() : ""; hayMapas = !!h; }
     var abierto = b.querySelector(".mv-grilla") && !b.querySelector(".mv-grilla").dataset.corto;
-    b.innerHTML = votaron() + postales() + comparador() + guia();
+    b.innerHTML = votaron() + postales() + (hayMapas ? "" : comparador()) + guia();
     var gr = b.querySelector(".mv-grilla"), ver = b.querySelector(".mas-ver");
     if (gr && abierto) { delete gr.dataset.corto; if (ver) ver.remove(); }
     if (ver) ver.onclick = function () { delete gr.dataset.corto; ver.remove(); };
-    var caja = b.querySelector(".mc-caja"), r = b.querySelector(".mc-rango");
+    var raiz = hayMapas ? mm : b, caja = raiz.querySelector(".mc-caja"), r = raiz.querySelector(".mc-rango");
     if (r) r.oninput = function () { corte = +r.value; caja.style.setProperty("--c", corte + "%"); };
   }
   var firma = "";
   function revisar() {   // solo repinta si cambió algo (así no se pierde lo que el lector está tocando)
-    var d = D(), f = (d.minuto || []).length + "|" + d.momento + "|" + Object.keys(d.ahora || {}).length + "|" + Object.values(d.ahora || {}).join("");
+    var d = D(), f = (d.minuto || []).length + "|" + d.hora + "|" + d.momento + "|" + Object.keys(d.ahora || {}).length + "|" + Object.values(d.ahora || {}).join("");
     if (f !== firma) { firma = f; pintar(); }
   }
   revisar(); setInterval(revisar, 20000);
