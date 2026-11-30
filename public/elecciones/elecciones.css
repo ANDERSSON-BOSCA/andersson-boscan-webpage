@@ -438,3 +438,5 @@ blockquote.twitter-tweet,blockquote.instagram-media{background:var(--papel);bord
 
 /* filas de «Cómo llegan»: crecen si el detalle salta de línea (28-nov, totales de todo el país) */
 .marcador .fila{height:auto!important;min-height:58px}
+/* 30-nov (Andersson): ya no va el logo de Cadena Electoral, solo Boscán y La Moni */
+.con-cadena,.ce-placa{display:none!important}
