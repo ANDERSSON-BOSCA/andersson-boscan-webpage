@@ -10,6 +10,8 @@ const email = ref('')
 const password = ref('')
 const loading = ref(false)
 const errorMsg = ref<string | null>(null)
+// El panel manda aquí con ?renovar cuando falta la sesión que habilita "Copiar token".
+const renovar = new URLSearchParams(window.location.search).has('renovar')
 
 const handleLogin = async () => {
   loading.value = true
@@ -36,6 +38,7 @@ const handleLogin = async () => {
   <main class="login-container">
     <div class="content-wrapper">
       <h1 class="title">Iniciar Sesión</h1>
+      <p v-if="renovar" class="aviso" role="status">Entra una vez más para activar <strong>Copiar token</strong>.</p>
       
       <div class="card">
         <form @submit.prevent="handleLogin">
@@ -88,6 +91,12 @@ const handleLogin = async () => {
 .content-wrapper {
   max-width: 450px;
   width: 100%;
+}
+
+.aviso {
+  color: #fbbf24;
+  text-align: center;
+  margin: -1rem 0 1.5rem;
 }
 
 .title {
