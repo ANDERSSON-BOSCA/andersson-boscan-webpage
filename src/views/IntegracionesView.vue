@@ -123,6 +123,7 @@ const loginWithTikTok = () => {
   url += '&response_type=code'
   url += `&redirect_uri=${encodeURIComponent(redirectUri)}`
   url += `&state=${csrfState}`
+  url += '&disable_auto_auth=1' // siempre muestra "Switch account" para vincular otra cuenta
 
   // Redirigir al usuario a la página de autorización de TikTok
   window.location.href = url
