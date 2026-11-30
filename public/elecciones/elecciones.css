@@ -449,3 +449,4 @@ blockquote.twitter-tweet,blockquote.instagram-media{background:var(--papel);bord
 .lista-mapa td{padding:7px 8px;border-bottom:1px solid #E4DFD6;vertical-align:middle}
 .lista-mapa td small{color:#6B665E}
 .lista-mapa .pastilla{display:inline-block;padding:2px 8px;font-size:.8rem;font-weight:700}
+.lm-fil{margin:0 0 8px;flex-wrap:wrap}

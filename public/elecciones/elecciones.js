@@ -120,19 +120,20 @@
     if (modo === "pref") {
       cab = "<th>Provincia</th><th>Va primero</th><th>Movimiento</th>";
       filas = (D.provincias || []).map((v, i) => [String(i + 1), v.n || ""]).filter(([c]) => c !== "20").sort((a, b) => a[1].localeCompare(b[1], "es"))
-        .map(([c, n]) => { const x = P[c] || {}; return `<tr><td>${esc(n)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
+        .map(([c, n]) => { const x = P[c] || {}; return `<tr data-b="${x.b || ""}"><td>${esc(n)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
     } else if (modo === "cambios") {
       cab = "<th>Cantón</th><th>2023</th><th></th><th>Hoy va primero</th>";
       filas = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e)
-        .map(m => `<tr><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${pill(m.b23, ETQ("b23")[m.b23])}</td><td class="an">→</td><td>${pill(D.ahora[m.k])}${(A[m.k] || {}).lider ? ` <small>${esc(A[m.k].lider)}</small>` : ""}</td></tr>`);
+        .map(m => `<tr data-b="${D.ahora[m.k] || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${pill(m.b23, ETQ("b23")[m.b23])}</td><td class="an">→</td><td>${pill(D.ahora[m.k])}${(A[m.k] || {}).lider ? ` <small>${esc(A[m.k].lider)}</small>` : ""}</td></tr>`);
     } else {
       cab = "<th>Cantón</th><th>Va primero</th><th>Movimiento</th>";
       filas = D.mapa.slice().sort((a, b) => a.p.localeCompare(b.p, "es") || a.n.localeCompare(b.n, "es"))
-        .map(m => { const x = A[m.k] || {}; return `<tr><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
+        .map(m => { const x = A[m.k] || {}; return `<tr data-b="${D.ahora[m.k] || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
     }
-    return `<input class="lm-busca" type="search" placeholder="Buscar cantón, provincia o nombre" aria-label="Buscar en la lista">
+    const fil = `<div class="chips lm-fil" role="group" aria-label="Filtrar por movimiento"><button class="chip" data-f="" aria-pressed="true">Todos</button>${Object.keys(D.colores).map(b => `<button class="chip" data-f="${b}" aria-pressed="false"><i style="display:inline-block;width:.7em;height:.7em;background:${col(b)};margin-right:5px"></i>${esc(D.etiquetas[b])}</button>`).join("")}</div>`;
+    return fil + `<input class="lm-busca" type="search" placeholder="Buscar cantón, provincia o nombre" aria-label="Buscar en la lista">
       <div class="lm-caja"><table class="lista-mapa"><thead><tr>${cab}</tr></thead><tbody>${filas.join("")}</tbody></table></div>
-      <p class="mas-fuente" style="margin-top:8px">${filas.length} filas · quién va primero según el CNE; los ganadores los proclama el CNE.</p>`;
+      <p class="mas-fuente" style="margin-top:8px"><b class="lm-cuenta">${filas.length}</b> de ${filas.length} filas · quién va primero según el CNE; los ganadores los proclama el CNE.</p>`;
   }
   function conLista(el, modo) {
     const bot = document.createElement("button");
@@ -143,7 +144,12 @@
       el.querySelectorAll(".mapa, .leyenda").forEach(x => (x.style.display = verLista ? "none" : "")); caja.style.display = verLista ? "" : "none"; };
     bot.onclick = () => { verLista = !verLista; pon(); };
     const q = $(".lm-busca", caja);
-    q.oninput = () => { const v = q.value.trim().toLowerCase(); caja.querySelectorAll("tbody tr").forEach(tr => (tr.style.display = !v || tr.textContent.toLowerCase().includes(v) ? "" : "none")); };
+    let fb = "";
+    const filtra = () => { const v = q.value.trim().toLowerCase(); let n = 0;
+      caja.querySelectorAll("tbody tr").forEach(tr => { const ok = (!v || tr.textContent.toLowerCase().includes(v)) && (!fb || tr.dataset.b === fb); tr.style.display = ok ? "" : "none"; n += ok; });
+      const cu = $(".lm-cuenta", caja); if (cu) cu.textContent = n; };
+    q.oninput = filtra;
+    caja.querySelectorAll(".lm-fil .chip").forEach(b => b.onclick = () => { fb = b.dataset.f; caja.querySelectorAll(".lm-fil .chip").forEach(x => x.setAttribute("aria-pressed", x === b)); filtra(); });
     pon();
   }
   function mapaProv(el) {
