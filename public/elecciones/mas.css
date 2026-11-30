@@ -89,7 +89,7 @@
 .mm-uno figcaption{font-size:.85rem;line-height:1.25;margin-top:4px}
 .mm-uno figcaption .an{font-size:1.9rem;line-height:1}
 .mm-uno figcaption small{color:var(--gris,#6B665E);font-weight:600}
-.mm-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:34px}
+.mm-tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:34px}
 .mm-grande{margin:0;background:var(--papel);border:2px solid var(--tinta);padding:16px 16px 14px;box-shadow:var(--sombra,0 3px 12px rgba(0,0,0,.14))}
 .mm-grande h3{font-size:clamp(1.3rem,2vw,1.7rem);line-height:1.05;margin:4px 0 10px}
 .mm-grande figcaption{font-size:.95rem;margin-top:8px;line-height:1.35}
@@ -98,3 +98,5 @@
 .mm-ley i{width:14px;height:14px;display:inline-block}
 @media (max-width:1000px){.mm-multi{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-tres{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.mm-multi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-tres{grid-template-columns:1fr}}
+
+.mas-comp .leyenda .mc-ley-t{font-size:.8rem;margin-right:4px;opacity:.75}

@@ -78,7 +78,12 @@
     var izq = { t: "Alcaldías 2023", s: "quién ganó cada cantón", f: function (m) { return m.b23; } };
     var der = conteo ? { t: "Esta noche", s: "quién va primero, según el CNE", f: function (m) { return d.ahora[m.k]; } }
                      : { t: "Presidencial 2025", s: "quién ganó cada cantón en abril", f: function (m) { return m.n25; } };
-    var ley = Object.keys(d.colores).map(function (b) { return '<span><i style="background:' + d.colores[b] + '"></i>' + esc(d.etiquetas[b]) + '</span>'; }).join("");
+    // 30-nov (Andersson): en 2023 ADN no existía; el morado de 2023 es CREO. Una leyenda por lado.
+    var usados = function (f) { var u = {}; d.mapa.forEach(function (m) { var b = f(m); if (b) u[b] = 1; }); return u; };
+    var ley1 = function (f, otro) { var u = usados(f); return Object.keys(d.colores).filter(function (b) { return u[b]; }).map(function (b) {
+      var t = (otro && b === "oficialismo") ? "CREO (gobierno de Lasso)" : d.etiquetas[b];
+      return '<span><i style="background:' + d.colores[b] + '"></i>' + esc(t) + '</span>'; }).join(""); };
+    var ley = '<span class="mc-ley-t ba">' + izq.t + ':</span>' + ley1(izq.f, true) + '<br><span class="mc-ley-t ba">' + der.t + ':</span>' + ley1(der.f, false);
     return '<section class="seccion mas-comp"><h2>Antes y después</h2><p class="fr">' + (conteo ? "Mueve la barra: a la izquierda, el país que dejaron las seccionales de 2023; a la derecha, el que se va pintando esta noche." :
       "Mueve la barra: a la izquierda, quién ganó cada alcaldía en 2023; a la derecha, a quién votó ese mismo cantón para presidente en 2025. Esta noche el lado derecho será el resultado de hoy.") + '</p>' +
       '<div class="mc-caja" style="--c:' + corte + '%"><div class="mc-capa mc-der">' + svgMapa(der.f) + '</div><div class="mc-capa mc-izq">' + svgMapa(izq.f) + '</div>' +
@@ -149,13 +154,12 @@
         '<figcaption><span class="an">' + suyos.length + '</span> cantones<br><small>' + pct + ' % de los electores ya contados</small></figcaption></figure>';
     }).join("");
     // 2) cambia de manos frente a 2023
-    var cambia = con.filter(function (m) { return m.b23 && A[m.k] !== m.b23; });
-    var mapaCambia = miniMapa(function (m) { return !A[m.k] ? "#F4F2ED" : (m.b23 && A[m.k] !== m.b23 ? col(A[m.k]) : "#CFC9BE"); }, "Cantones que cambian de manos frente a 2023");
+    var camb = function (m) { return m.b23 && (A[m.k] !== m.b23 || m.b23 === "oficialismo"); };  // CREO 2023 y ADN hoy son partidos distintos
+    var cambia = con.filter(camb);
+    var mapaCambia = miniMapa(function (m) { return !A[m.k] ? "#F4F2ED" : (camb(m) ? col(A[m.k]) : "#CFC9BE"); }, "Cantones que cambian de manos frente a 2023");
     // 3) el voto de Noboa en abril, esta noche
     var nob = con.filter(function (m) { return m.n25 === "oficialismo"; }), nobAdn = nob.filter(function (m) { return A[m.k] === "oficialismo"; });
     var mapaNob = miniMapa(function (m) { if (!A[m.k] || m.n25 !== "oficialismo") return "#F4F2ED"; return A[m.k] === "oficialismo" ? col("oficialismo") : "#B9A6CF"; }, "Cantones donde ganó Noboa en 2025: dónde ADN va primero esta noche");
-    // 4) lo que ya se contó
-    var mapaFalta = miniMapa(function (m) { return A[m.k] ? "#0A0A0A" : GRIS; }, "Cantones que ya tienen votos");
     var tarjeta = function (kick, tit, mapa, ley, pie) {
       return '<figure class="mm-grande"><span class="ba mas-kick">' + kick + '</span><h3 class="an">' + tit + '</h3>' + mapa +
         '<div class="mm-ley">' + ley + '</div><figcaption class="fr">' + pie + '</figcaption></figure>';
@@ -167,13 +171,10 @@
       '<div class="mm-tres">' +
       tarjeta("Frente a 2023", fmt(cambia.length) + " cantones cambian de color", mapaCambia,
         li("#CFC9BE", "Se mantiene") + li("#F4F2ED;border:1px solid #CFC9BE", "Sin votos aún"),
-        "Con color, el bloque que va primero donde en 2023 ganó otro. En gris, donde repite. En 2023 el morado era CREO (gobierno de Lasso); esta noche es ADN.") +
+        "Con color, quien va primero donde en 2023 ganó otro. En gris, donde repite el mismo partido o alianza. Donde ganó CREO en 2023 y hoy va ADN cuenta como cambio: son partidos distintos.") +
       tarjeta("El voto de Noboa", "ADN va primero en " + nobAdn.length + " de los " + nob.length, mapaNob,
         li(col("oficialismo"), "ADN va primero") + li("#B9A6CF", "Va primero otro"),
         "Solo los cantones donde Daniel Noboa ganó la presidencial de abril de 2025 y que ya tienen votos.") +
-      tarjeta("Lo que ya se contó", fmt(con.length) + " de " + fmt(d.mapa.length) + " cantones con votos", mapaFalta,
-        li("#0A0A0A", "Ya tiene votos") + li(GRIS, "Todavía en cero"),
-        "Lo rural y lo lejano llega tarde: el mapa se llena de a poco.") +
       '</div></section>';
   }
 
