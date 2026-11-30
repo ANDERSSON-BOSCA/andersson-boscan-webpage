@@ -96,18 +96,22 @@ const deleteIgAccount = async () => {
 const loadSavedAccounts = async () => {
   loadingAccounts.value = true
   try {
-    const [tiktokAccs, igAccs] = await Promise.all([
+    // allSettled: si una API falla (Instagram hoy da 404) no vacía la otra lista
+    const [tiktokAccs, igAccs] = await Promise.allSettled([
       tiktokService.getAccounts(),
       instagramService.getAccounts()
     ])
-    savedAccounts.value = tiktokAccs
-    igAccounts.value = igAccs
+    if (tiktokAccs.status === 'fulfilled') savedAccounts.value = tiktokAccs.value
+    if (igAccs.status === 'fulfilled') igAccounts.value = igAccs.value
   } catch (err) {
     console.error('Error loading accounts:', err)
   } finally {
     loadingAccounts.value = false
   }
 }
+
+const fechaLarga = (ms?: number) =>
+  ms ? new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 
 const loginWithTikTok = () => {
   // Generar un estado aleatorio para prevenir CSRF
@@ -309,9 +313,15 @@ onMounted(() => {
           </div>
 
           <div class="card-body">
-            <p class="description" v-if="savedAccounts.length === 0 && !loading && !loadingAccounts">
-              Conecta tu cuenta de TikTok para autorizar la aplicación y obtener el token de acceso.
-            </p>
+            <div class="description" v-if="!loading && !loadingAccounts">
+              <p>Para conectar una cuenta:</p>
+              <ol>
+                <li>Pulsa <strong>{{ savedAccounts.length > 0 ? 'Conectar otra cuenta' : 'Vincular cuenta TikTok' }}</strong>.</li>
+                <li>En TikTok toca <strong>Switch account</strong> e inicia sesión con la cuenta que quieres (con el QR desde el celular es lo más rápido).</li>
+                <li>Pulsa <strong>Continue</strong>. Vuelves aquí y la cuenta aparece en la lista.</li>
+              </ol>
+              <p class="small-note">El token dura 1 año y se renueva solo: no tienes que copiar nada. Repite los pasos por cada cuenta.</p>
+            </div>
 
             <div v-if="loading || loadingAccounts" class="loading-state">
               <div class="spinner"></div>
@@ -336,13 +346,13 @@ onMounted(() => {
                     <img v-if="account.avatar_url" :src="account.avatar_url" alt="Avatar" class="avatar-img" />
                     <div v-else class="avatar-placeholder"><i class="fa-solid fa-user"></i></div>
                     <div class="account-info">
-                      <span class="username">@{{ account.username }}</span>
-                      <span class="display-name" v-if="account.display_name">{{ account.display_name }}</span>
+                      <span class="username">{{ account.display_name || account.username }}</span>
+                      <span class="display-name" v-if="account.refresh_expires_at">Conectada hasta el {{ fechaLarga(account.refresh_expires_at) }}</span>
                     </div>
                   </div>
                   <div class="account-actions">
                     <span class="token-pill" title="El token se renueva solo en el servidor; la automatización lo usa de forma segura.">
-                      <i class="fa-solid fa-shield-halved"></i> <span>Token automático</span>
+                      <i class="fa-solid fa-shield-halved"></i> <span>Token activo</span>
                     </span>
                     <button @click="confirmDeleteAccount(account.open_id)" class="delete-btn" title="Eliminar cuenta">
                       <i class="fa-solid fa-trash"></i>
@@ -682,6 +692,11 @@ onMounted(() => {
   line-height: 1.6;
   margin-bottom: 2rem;
 }
+
+.description p { margin: 0; }
+.description ol { margin: 0.5rem 0 1rem; padding-left: 1.4em; }
+.description li + li { margin-top: 0.4rem; }
+.description strong { color: var(--color-text, #fff); }
 
 .actions {
   display: flex;
