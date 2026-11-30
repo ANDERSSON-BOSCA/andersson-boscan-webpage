@@ -1019,7 +1019,11 @@ onMounted(() => {
   &:disabled { opacity: 0.6; cursor: wait; }
 }
 
-.success-state .account-row { flex-wrap: wrap; }
+.success-state .account-row {
+  flex-wrap: wrap;
+  .account-profile { flex: 1 1 12rem; }
+  .account-info .username { white-space: normal; overflow-wrap: anywhere; }
+}
 
 .actions-footer {
   padding-top: 1.5rem;
