@@ -9,7 +9,7 @@
 // viven SOLO en variables de entorno de Vercel. El access_token nunca se expone
 // a un endpoint abierto: lo entrega access-token.ts tras validar TIKTOK_API_SECRET.
 import { MongoClient, type Collection } from 'mongodb'
-import { timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 
 const OAUTH_URL = 'https://open.tiktokapis.com/v2/oauth/token/'
 // user.info.basic da open_id, display_name y avatar; `username` exige el scope
@@ -21,6 +21,7 @@ const COLL = 'tiktok_accounts'
 
 export interface TiktokDoc {
   open_id: string
+  handle?: string // @usuario elegido en el panel al conectar
   union_id?: string
   display_name?: string
   avatar_url?: string
@@ -110,13 +111,13 @@ async function getUserInfo(accessToken: string): Promise<Partial<TiktokDoc>> {
 }
 
 // Intercambia el `code` del OAuth y hace upsert de la cuenta. Devuelve metadata (sin token).
-export async function exchangeCode(code: string, redirectUri: string) {
+export async function exchangeCode(code: string, redirectUri: string, handle?: string) {
   const t = await callOAuth({ code, grant_type: 'authorization_code', redirect_uri: redirectUri })
   const profile = await getUserInfo(t.access_token)
   const col = await tiktokColl()
   await col.updateOne(
     { open_id: t.open_id },
-    { $set: { open_id: t.open_id, ...profile, ...tokenFields(t) } },
+    { $set: { open_id: t.open_id, ...(handle ? { handle } : {}), ...profile, ...tokenFields(t) } },
     { upsert: true },
   )
   return { open_id: t.open_id, display_name: profile.display_name }
@@ -137,14 +138,31 @@ export async function freshAccessToken(openId: string): Promise<string> {
 }
 
 // Guardia del secreto: solo pasa quien manda `Authorization: Bearer <TIKTOK_API_SECRET>`.
+const iguales = (x: string, y: string) => {
+  const a = Buffer.from(x)
+  const b = Buffer.from(y)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+// Sesión del panel: `<vence>.<hmac>` firmada con TIKTOK_API_SECRET (30 días).
+const firma = (vence: string) => createHmac('sha256', process.env.TIKTOK_API_SECRET ?? '').update(`panel:${vence}`).digest('hex')
+export function sesionPanel(email: string, password: string): string | null {
+  const hash = process.env.VITE_ACCESO_DIRECTO_HASH ?? ''
+  const got = createHash('sha256').update(`${email.trim().toLowerCase()}:${password}`).digest('hex')
+  if (!hash || !process.env.TIKTOK_API_SECRET || !iguales(got, hash)) return null
+  const vence = String(Date.now() + 30 * 864e5)
+  return `${vence}.${firma(vence)}`
+}
+
+// Vale el secreto de la automatización o una sesión del panel vigente.
 export function authorized(req: VReq): boolean {
   const secret = process.env.TIKTOK_API_SECRET ?? ''
   if (!secret) return false
   const raw = req.headers['authorization']
   const got = (Array.isArray(raw) ? raw[0] : raw ?? '').replace(/^Bearer\s+/i, '')
-  const a = Buffer.from(got)
-  const b = Buffer.from(secret)
-  return a.length === b.length && timingSafeEqual(a, b)
+  if (iguales(got, secret)) return true
+  const [vence, mac] = got.split('.')
+  return !!mac && Number(vence) > Date.now() && iguales(mac, firma(vence))
 }
 
 export function parseBody(body: unknown): Record<string, unknown> {

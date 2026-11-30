@@ -13,7 +13,8 @@ export default async function handler(req: VReq, res: VRes) {
   if (!code || !redirectUri) return res.status(400).json({ error: 'Faltan code o redirect_uri' })
 
   try {
-    const r = await exchangeCode(code, redirectUri)
+    const handle = String(body.handle ?? '').trim().replace(/^@/, '').slice(0, 40) || undefined
+    const r = await exchangeCode(code, redirectUri, handle)
     return res.status(200).json({ success: true, ...r })
   } catch (e) {
     return res.status(502).json({ error: (e as Error)?.message ?? 'Error al vincular la cuenta' })

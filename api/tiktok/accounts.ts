@@ -12,6 +12,7 @@ export default async function handler(req: VReq, res: VRes) {
     const docs = await col.find({}).toArray()
     const data = docs.map((d) => ({
       open_id: d.open_id,
+      handle: d.handle,
       display_name: d.display_name,
       username: d.display_name, // user.info.basic no entrega username
       avatar_url: d.avatar_url,

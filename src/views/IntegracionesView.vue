@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { tiktokService } from '../services/TiktokService'
 import { instagramService, type InstagramAccount } from '../services/InstagramService'
@@ -113,7 +113,42 @@ const loadSavedAccounts = async () => {
 const fechaLarga = (ms?: number) =>
   ms ? new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 
-const loginWithTikTok = () => {
+// Cuentas de TikTok del sandbox (Target Users). `nombre` empareja cuentas conectadas antes de guardar el @.
+const CUENTAS_TIKTOK = [
+  { handle: 'anderssonboscan' },
+  { handle: 'boscanymoni' },
+  { handle: 'monivelasquezv', nombre: 'Mónica Velásquez' },
+  { handle: 'hachiboscan' },
+  { handle: 'yeyodev' },
+]
+const filasTiktok = computed(() => {
+  const usadas = new Set<string>()
+  const filas = CUENTAS_TIKTOK.map((c) => {
+    const account = savedAccounts.value.find((a) => a.handle === c.handle || (!a.handle && c.nombre && a.display_name === c.nombre))
+    if (account) usadas.add(account.open_id)
+    return { handle: c.handle, account }
+  })
+  for (const a of savedAccounts.value) if (!usadas.has(a.open_id)) filas.push({ handle: a.handle || a.display_name, account: a })
+  return filas
+})
+
+const copiando = ref<string | null>(null)
+const copiarToken = async (openId: string) => {
+  copiando.value = openId
+  try {
+    const token = await tiktokService.getAccessToken(openId)
+    await navigator.clipboard.writeText(token)
+    showToastNotification('📋 Token copiado (sirve 24 h; vuelve a copiarlo cuando lo necesites)')
+  } catch {
+    showToastNotification('❌ No se pudo copiar: cierra sesión y vuelve a entrar')
+  } finally {
+    copiando.value = null
+  }
+}
+
+const loginWithTikTok = (handle?: string) => {
+  if (handle) localStorage.setItem('tiktok_handle', handle)
+  else localStorage.removeItem('tiktok_handle')
   // Generar un estado aleatorio para prevenir CSRF
   const csrfState = Math.random().toString(36).substring(2)
   localStorage.setItem('tiktok_csrf_state', csrfState)
@@ -140,7 +175,9 @@ const exchangeCodeForToken = async (code: string) => {
   try {
     const redirectUri = `${window.location.origin}/integraciones`
 
-    const data = await tiktokService.exchangeToken(code, redirectUri)
+    const handle = localStorage.getItem('tiktok_handle') ?? undefined
+    localStorage.removeItem('tiktok_handle')
+    const data = await tiktokService.exchangeToken(code, redirectUri, handle)
 
     if (data.error) {
       errorMsg.value = data.error_description || data.error
@@ -316,11 +353,11 @@ onMounted(() => {
             <div class="description" v-if="!loading && !loadingAccounts">
               <p>Para conectar una cuenta:</p>
               <ol>
-                <li>Pulsa <strong>{{ savedAccounts.length > 0 ? 'Conectar otra cuenta' : 'Vincular cuenta TikTok' }}</strong>.</li>
-                <li>En TikTok toca <strong>Switch account</strong> e inicia sesión con la cuenta que quieres (con el QR desde el celular es lo más rápido).</li>
-                <li>Pulsa <strong>Continue</strong>. Vuelves aquí y la cuenta aparece en la lista.</li>
+                <li>Pulsa <strong>Conectar</strong> junto a la cuenta.</li>
+                <li>En TikTok toca <strong>Switch account</strong> e inicia sesión con <em>esa</em> cuenta (con el QR desde el celular es lo más rápido).</li>
+                <li>Pulsa <strong>Continue</strong>. Vuelves aquí y la cuenta sale <strong>Conectada</strong>.</li>
               </ol>
-              <p class="small-note">El token dura 1 año y se renueva solo: no tienes que copiar nada. Repite los pasos por cada cuenta.</p>
+              <p class="small-note">La conexión dura 1 año y se renueva sola. <strong>Copiar token</strong> te da el token del momento (sirve 24 h).</p>
             </div>
 
             <div v-if="loading || loadingAccounts" class="loading-state">
@@ -333,42 +370,30 @@ onMounted(() => {
               <p class="small-note">Verifica la consola para más detalles.</p>
             </div>
 
-            <!-- Panel de éxito con Múltiples Cuentas -->
-            <div v-if="savedAccounts.length > 0 && !loadingAccounts" class="success-state">
-              <div class="success-header">
-                <div class="success-icon"><i class="fa-solid fa-check"></i></div>
-                <h4>Cuentas Vinculadas</h4>
-              </div>
-              
-              <div class="accounts-list">
-                <div v-for="account in savedAccounts" :key="account.open_id" class="account-row">
-                  <div class="account-profile">
-                    <img v-if="account.avatar_url" :src="account.avatar_url" alt="Avatar" class="avatar-img" />
-                    <div v-else class="avatar-placeholder"><i class="fa-solid fa-user"></i></div>
-                    <div class="account-info">
-                      <span class="username">{{ account.display_name || account.username }}</span>
-                      <span class="display-name" v-if="account.refresh_expires_at">Conectada hasta el {{ fechaLarga(account.refresh_expires_at) }}</span>
-                    </div>
-                  </div>
-                  <div class="account-actions">
-                    <span class="token-pill" title="El token se renueva solo en el servidor; la automatización lo usa de forma segura.">
-                      <i class="fa-solid fa-shield-halved"></i> <span>Token activo</span>
-                    </span>
-                    <button @click="confirmDeleteAccount(account.open_id)" class="delete-btn" title="Eliminar cuenta">
-                      <i class="fa-solid fa-trash"></i>
-                    </button>
+            <div v-if="!loadingAccounts" class="success-state"><div class="accounts-list">
+              <div v-for="fila in filasTiktok" :key="fila.handle" class="account-row">
+                <div class="account-profile">
+                  <img v-if="fila.account?.avatar_url" :src="fila.account.avatar_url" alt="" class="avatar-img" />
+                  <div v-else class="avatar-placeholder"><i class="fa-brands fa-tiktok"></i></div>
+                  <div class="account-info">
+                    <span class="username">@{{ fila.handle }}</span>
+                    <span class="display-name" v-if="fila.account">✅ Conectada hasta el {{ fechaLarga(fila.account.refresh_expires_at) }}</span>
+                    <span class="display-name" v-else>Sin conectar</span>
                   </div>
                 </div>
+                <div class="account-actions">
+                  <template v-if="fila.account">
+                    <button @click="copiarToken(fila.account.open_id)" class="btn-cuenta" :disabled="copiando === fila.account.open_id">
+                      <i class="fa-regular fa-copy"></i> {{ copiando === fila.account.open_id ? 'Copiando…' : 'Copiar token' }}
+                    </button>
+                    <button @click="confirmDeleteAccount(fila.account.open_id)" class="delete-btn" title="Desconectar cuenta" aria-label="Desconectar cuenta">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </template>
+                  <button v-else @click="loginWithTikTok(fila.handle)" class="btn-cuenta">Conectar</button>
+                </div>
               </div>
-            </div>
-
-            <!-- Botón de Conectar Siempre Visible al final -->
-            <div class="actions-footer">
-              <button @click="loginWithTikTok" class="btn-primary btn-large">
-                <span v-if="savedAccounts.length > 0"><i class="fa-solid fa-arrows-rotate"></i> Conectar otra cuenta</span>
-                <span v-else>Vincular Cuenta TikTok</span>
-              </button>
-            </div>
+            </div></div>
           </div>
         </div>
         
@@ -980,6 +1005,21 @@ onMounted(() => {
     span { display: none; }
   }
 }
+
+.btn-cuenta {
+  background-color: #fe2c55;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  &:hover { background-color: #e0244a; }
+  &:disabled { opacity: 0.6; cursor: wait; }
+}
+
+.success-state .account-row { flex-wrap: wrap; }
 
 .actions-footer {
   padding-top: 1.5rem;

@@ -24,6 +24,9 @@ class AuthService extends APIBase {
       try {
         const hash = await sha256Hex(`${email.trim().toLowerCase()}:${password}`)
         if (hash === ACCESO_DIRECTO_HASH) {
+          // Sesión firmada por el servidor: la necesita el botón "Copiar token" de TikTok.
+          const r = await this.post<{ clave: string }>('tiktok/sesion', { email, password }).catch(() => null)
+          if (r?.data?.clave) localStorage.setItem('tiktok_panel_key', r.data.clave)
           return { token: `local-directo-${Date.now()}` }
         }
       } catch {
