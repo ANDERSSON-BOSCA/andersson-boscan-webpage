@@ -19,6 +19,7 @@ const CUENTAS = [
 
 const seccion = ref<'tiktok' | 'sitio'>('tiktok')
 const cargando = ref(true)
+const sinClave = ref(false)
 const aviso = ref<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
 const cuentas = ref<TiktokAccount[]>([])
 const estado = ref<Record<string, string>>({}) // feedback de "Copiar token" por cuenta
@@ -127,8 +128,8 @@ const desconectar = (id: string, handle: string) =>
   })
 
 onMounted(async () => {
-  // Sin la sesión firmada (logins anteriores) "Copiar token" no funciona: se pide entrar otra vez.
-  if (!localStorage.getItem('tiktok_panel_key')) return salir(true)
+  // Sin la sesión firmada (logins anteriores) "Copiar token" no funciona. Aviso en vez de redirigir: sin bucles.
+  sinClave.value = !localStorage.getItem('tiktok_panel_key')
   const { code, state, error, error_description } = route.query as Record<string, string | undefined>
   if (code || error) router.replace({ path: '/integraciones' }) // no dejar el code en la URL
   if (error) aviso.value = { tipo: 'error', texto: error_description || error }
@@ -180,6 +181,10 @@ onMounted(async () => {
           <span class="resumen" :class="{ ok: conectadas === filas.length }">{{ conectadas }} de {{ filas.length }} conectadas</span>
         </header>
 
+        <p v-if="sinClave" class="aviso error" role="status">
+          Para usar <strong>Copiar token</strong>, entra una vez más.
+          <button type="button" class="btn primario" @click="salir(true)">Volver a entrar</button>
+        </p>
         <p v-if="aviso" class="aviso" :class="aviso.tipo" role="status">
           {{ aviso.texto }}
           <button type="button" aria-label="Cerrar aviso" @click="aviso = null">×</button>
@@ -311,7 +316,8 @@ $suave: #9a9aa3;
   display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1.25rem; padding: 0.9rem 1rem; border-radius: 0.75rem;
   &.ok { background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.35); color: #86efac; }
   &.error { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
-  button { margin-inline-start: auto; border: 0; background: none; color: inherit; font-size: 1.4rem; cursor: pointer; }
+  button { margin-inline-start: auto; }
+  button:not(.btn) { border: 0; background: none; color: inherit; font-size: 1.4rem; cursor: pointer; }
 }
 .cargando { display: flex; align-items: center; gap: 0.75rem; color: $suave; }
 .spinner { inline-size: 1.1rem; block-size: 1.1rem; border: 2px solid rgba(255, 255, 255, 0.15); border-block-start-color: $rojo; border-radius: 50%; animation: girar 0.8s linear infinite; }
