@@ -178,12 +178,89 @@
       '</div></section>';
   }
 
+  /* 7. AL ESTILO SÁNCHEZ ERAZO (Andersson, 30-nov 01:20: «róbate mucho de lo que hace y adáptalo»).
+     Datos: datos-mas2.js (web/datos_mas2.py, del txt del CNE para medios + histórico 2014-2023). */
+  function M2() { return window.MAS2; }
+  var ORDEN_B = ["oficialismo", "correismo", "psc", "pk", "local"];
+  function barras(cuenta, total, et) {
+    var d = D();
+    return ORDEN_B.filter(function (b) { return cuenta[b]; }).sort(function (a, b) { return (b === "local" ? -1 : cuenta[b]) - (a === "local" ? -1 : cuenta[a]); }).map(function (b) {
+      var p = Math.round(100 * cuenta[b] / total);
+      return '<div class="se-fila"><span class="se-nom ba">' + esc((et || d.etiquetas)[b]) + '</span><span class="se-barra"><i style="width:' + p + '%;background:' + d.colores[b] + (b === "local" ? ";background-image:repeating-linear-gradient(135deg,transparent 0 4px,rgba(255,255,255,.45) 4px 7px)" : "") + '"></i></span>' +
+        '<b class="an se-pct">' + p + ' %</b><small class="se-de">' + cuenta[b] + ' de ' + total + '</small></div>';
+    }).join("");
+  }
+  function mapaProv(f) {
+    var d = D();
+    return '<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de prefecturas">' + (d.provincias || []).map(function (v, i) {
+      return '<path d="' + (v.d || v) + '" fill="' + f(String(i + 1)) + '" stroke="#fff" stroke-width="1.5"><title>' + esc(v.n || "") + '</title></path>'; }).join("") + '</svg>';
+  }
+  function reparto() {
+    var m2 = M2(), d = D(); if (!m2) return "";
+    var P = m2.prefecturas, cp = {}, np = 0, ca = {}, na = 0, ct = {}, nt = 0;
+    Object.keys(P).forEach(function (k) { if (P[k].b) { cp[P[k].b] = (cp[P[k].b] || 0) + 1; np++; } });
+    Object.keys(m2.alcaldias).forEach(function (k) { var a = m2.alcaldias[k]; if (!a.b) return; ct[a.b] = (ct[a.b] || 0) + 1; nt++; if (a.cap) { ca[a.b] = (ca[a.b] || 0) + 1; na++; } });
+    var mapaP = mapaProv(function (c) { return P[c] && P[c].b ? d.colores[P[c].b] : "#ECE8E0"; });
+    return '<section class="seccion se-rep"><span class="ba mas-kick">Conteo del CNE · ' + esc(m2.hora) + '</span><h2>Quién va primero, contado</h2>' +
+      '<p class="fr">' + esc(d.etiquetas.oficialismo) + ' va primero en <b>' + (cp.oficialismo || 0) + ' de las ' + np + ' prefecturas</b> y en <b>' + (ca.oficialismo || 0) + ' de las ' + na + ' alcaldías de capitales</b>. El correísmo, en ' + (cp.correismo || 0) + (cp.correismo === 1 ? ' prefectura y ' : ' prefecturas y ') + (ca.correismo || 0) + (ca.correismo === 1 ? ' capital.' : ' capitales.') + ' Nadie gana todavía: es quién va primero.</p>' +
+      '<div class="se-dos"><figure class="se-mapa">' + mapaP + '<figcaption class="mas-fuente">Prefecturas: el color de quien va primero en cada provincia. Galápagos no elige prefecto.</figcaption></figure><div>' +
+      '<h3 class="ba se-sub">Prefecturas · de ' + np + '</h3>' + barras(cp, np) +
+      '<h3 class="ba se-sub">Alcaldías de capitales · de ' + na + '</h3>' + barras(ca, na) +
+      '<h3 class="ba se-sub">Todas las alcaldías · de ' + nt + '</h3>' + barras(ct, nt) +
+      '<p class="mas-fuente">«Locales» junta alianzas y movimientos de cada provincia o cantón. Fuente: CNE, resultados para medios.</p></div></div></section>';
+  }
+  function antesHoy() {
+    var d = D(), A = d.ahora || {}; if (!Object.keys(A).length) return "";
+    var con = d.mapa.filter(function (m) { return A[m.k]; });
+    var n25 = function (b) { return con.filter(function (m) { return m.n25 === b; }).length; };
+    var hoy = function (b) { return con.filter(function (m) { return A[m.k] === b; }).length; };
+    var filas = [["oficialismo", "Noboa → ADN"], ["correismo", "Luisa González → correísmo"], ["psc", "PSC"], ["pk", "Pachakutik"], ["local", "Movimientos locales"]].map(function (x) {
+      var a = n25(x[0]), h = hoy(x[0]); if (!a && !h) return "";
+      return '<div class="se-fila se-ah"><span class="se-nom ba"><i class="se-pun" style="background:' + d.colores[x[0]] + '"></i>' + x[1] + '</span><b class="an se-num">' + a + '</b><span class="an se-fle">→</span><b class="an se-num">' + h + '</b></div>';
+    }).join("");
+    var izq = mapaMini(function (m) { return m.n25 ? d.colores[m.n25] : "#ECE8E0"; }), der = mapaMini(function (m) { return A[m.k] ? d.colores[A[m.k]] : "#ECE8E0"; });
+    return '<section class="seccion se-ah-s"><span class="ba mas-kick">Abril de 2025 frente a esta noche</span><h2>Dónde ganó Noboa y quién va primero hoy</h2>' +
+      '<p class="fr">En la presidencial de abril, Noboa ganó en <b>' + n25("oficialismo") + '</b> de estos ' + con.length + ' cantones. Esta noche ADN va primero para alcalde en <b>' + hoy("oficialismo") + '</b>. El voto por presidente no se pasa solo a la alcaldía.</p>' +
+      '<div class="se-tres"><figure><span class="ba se-sub">Presidencial 2025</span>' + izq + '</figure><div class="se-tabla"><div class="se-fila se-cab"><span></span><small class="ba">2025</small><span></span><small class="ba">Hoy</small></div>' + filas + '</div>' +
+      '<figure><span class="ba se-sub">Alcaldías esta noche</span>' + der + '</figure></div>' +
+      '<p class="mas-fuente">Cantones donde ganó cada uno en abril de 2025 → cantones donde va primero esta noche. Fuente: CNE.</p></section>';
+  }
+  function mapaMini(f) {
+    var d = D();
+    return '<svg viewBox="0 0 900 640" aria-hidden="true">' + d.mapa.map(function (m) { return '<use href="#mmc-' + m.k + '" fill="' + f(m) + '"/>'; }).join("") + '<use href="#mm-provs" class="mm-provs"/></svg>';
+  }
+  function nulo() {
+    var m2 = M2(); if (!m2) return "";
+    var P = Object.keys(m2.prefecturas).map(function (k) { return m2.prefecturas[k]; }).filter(function (p) { return p.nulo["2026"] != null; })
+      .sort(function (a, b) { return b.e - a.e; });
+    if (!P.length) return "";
+    var AN = ["2014", "2019", "2023", "2026"], W = 260, H = 110, L = 26, R = 46, T = 10, B = 20, hi = 24;
+    var X = function (i) { return L + i * (W - L - R) / 3; }, Y = function (v) { return T + (hi - Math.min(v, hi)) * (H - T - B) / hi; };
+    var linea = function (p) { return AN.map(function (a, i) { return p.nulo[a] == null ? "" : X(i) + "," + Y(p.nulo[a]); }).join(" "); };
+    var fondo = P.map(function (p) { return '<polyline points="' + linea(p) + '" class="sn-gris"/>'; }).join("");
+    var sube = P.filter(function (p) { return p.nulo["2026"] > p.nulo["2023"]; }).length;
+    var porN = P.slice().sort(function (a, b) { return b.nulo["2026"] - a.nulo["2026"]; }), alto = porN[0], bajo = porN[porN.length - 1];
+    var panel = function (p) {
+      var u = p.nulo["2026"], d23 = u - p.nulo["2023"];
+      return '<figure class="sn-p"><figcaption><b class="ba">' + esc(p.n) + '</b><span class="an" style="color:' + (d23 > 0 ? "#8E1B1E" : "#0A0A0A") + '">' + num(u.toFixed(1)) + ' %</span><small>' + (d23 > 0 ? "▲ " : "▼ ") + num(Math.abs(d23).toFixed(1)) + ' frente a 2023</small></figcaption>' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Voto nulo para prefecto en ' + esc(p.n) + ', 2014 a 2026">' +
+        [0, 10, 20].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="sn-eje"/><text x="' + (L - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end" class="sn-t">' + v + '</text>'; }).join("") +
+        AN.map(function (a, i) { return '<text x="' + X(i) + '" y="' + (H - 4) + '" text-anchor="middle" class="sn-t">' + a + '</text>'; }).join("") +
+        fondo + '<polyline points="' + linea(p) + '" class="sn-l"/>' + AN.map(function (a, i) { return p.nulo[a] == null ? "" : '<circle cx="' + X(i) + '" cy="' + Y(p.nulo[a]) + '" r="' + (i === 3 ? 4.5 : 3) + '" class="sn-c"/>'; }).join("") + '</svg></figure>';
+    };
+    return '<section class="seccion se-nulo"><span class="ba mas-kick">Voto nulo para prefecto · 2014 a 2026</span><h2>Dónde se anuló más el voto</h2>' +
+      '<p class="fr">El voto nulo sube en <b>' + sube + ' de las ' + P.length + '</b> provincias frente a 2023. El más alto es el de <b>' + esc(alto.n) + '</b>, con ' + num(alto.nulo["2026"].toFixed(1)) + ' %; el más bajo, el de ' + esc(bajo.n) + ', con ' + num(bajo.nulo["2026"].toFixed(1)) + ' %.</p>' +
+      '<p class="mas-fuente">En % de los votos emitidos · de la provincia con más electores a la de menos · en gris, las demás provincias</p>' +
+      '<div class="sn-grilla">' + P.map(panel).join("") + '</div>' +
+      '<p class="mas-fuente">Fuente: CNE. 2014, 2019 y 2023: resultados oficiales. 2026: conteo para medios de las ' + esc(m2.hora) + ', todavía parcial.</p></section>';
+  }
+
   function pintar() {
     var a = document.getElementById("mas-1"), b = document.getElementById("mas-2");
     if (a) a.innerHTML = participacion();
     // 30-nov (Andersson): «La noche en mapas» va también en la portada del sitio (embed)
     var mm = document.getElementById("mas-mapas"), hayMapas = false;
-    if (mm) { var h = mapas(); mm.innerHTML = h ? h + comparador() : ""; hayMapas = !!h; }
+    if (mm) { var h = mapas(); mm.innerHTML = h ? reparto() + h + antesHoy() + comparador() + nulo() : ""; hayMapas = !!h; }
     if (hayMapas) { var c0 = mm.querySelector(".mc-caja"), r0 = mm.querySelector(".mc-rango");
       if (r0) r0.oninput = function () { corte = +r0.value; c0.style.setProperty("--c", corte + "%"); }; }
     if (!b || window.EMBED) return;   // en la portada del sitio, del resto solo va la participación

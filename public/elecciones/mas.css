@@ -80,7 +80,7 @@
 .mas-mapas>h2{margin:0 0 6px}
 .mas-mapas svg{display:block;width:100%;height:auto}
 .mas-mapas use{stroke:#fff;stroke-width:.5;vector-effect:non-scaling-stroke}
-.mas-mapas use.mm-provs{fill:none;stroke:#0A0A0A;stroke-width:1.1;stroke-linejoin:round}
+.mas-mapas use.mm-provs,.se-ah-s use.mm-provs{fill:none;stroke:#0A0A0A;stroke-width:1.1;stroke-linejoin:round}
 .mm-multi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:22px 0 30px}
 .mm-uno{margin:0;background:var(--papel);border:2px solid var(--tinta);padding:10px 10px 12px}
 .mm-tit{display:flex;align-items:center;gap:8px;margin-bottom:4px}
@@ -100,3 +100,27 @@
 @media (max-width:640px){.mm-multi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-tres{grid-template-columns:1fr}}
 
 .mas-comp .leyenda .mc-ley-t{font-size:.8rem;margin-right:4px;opacity:.75}
+/* 30-nov: secciones al estilo Sánchez Erazo */
+.se-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.se-mapa svg{width:100%;height:auto}
+.se-sub{display:block;font-size:.85rem;letter-spacing:.12em;margin:18px 0 8px;color:#0A0A0A}
+.se-fila{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 3rem 4.6rem;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #E4DFD6}
+.se-nom{font-size:.9rem}
+.se-barra{height:14px;background:#ECE8E0;border-radius:2px;overflow:hidden}.se-barra i{display:block;height:100%}
+.se-pct{font-size:1.1rem;text-align:right}.se-de{font-size:.78rem;color:#6B665E;text-align:right}
+.se-tres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center}
+.se-tres svg{width:100%;height:auto}
+.se-ah{grid-template-columns:minmax(0,1fr) 3rem 1.4rem 3rem}.se-cab{border-bottom:2px solid #0A0A0A}.se-cab small{text-align:center;font-size:.75rem}
+.se-num{font-size:1.5rem;text-align:center}.se-fle{text-align:center;color:#8E1B1E}
+.se-pun{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sn-grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 22px;margin-top:14px}
+.sn-p{margin:0}.sn-p figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.sn-p figcaption b{font-size:.9rem;flex:1 1 100%}
+.sn-p figcaption .an{font-size:1.35rem}.sn-p figcaption small{font-size:.74rem;color:#6B665E}
+.sn-p svg{width:100%;height:auto;display:block}
+.sn-eje{stroke:#E4DFD6;stroke-width:1}.sn-t{font-size:10px;fill:#8E877B;font-family:inherit}
+.sn-gris{fill:none;stroke:#D9D3C8;stroke-width:1}.sn-l{fill:none;stroke:#8E1B1E;stroke-width:3;stroke-linejoin:round}.sn-c{fill:#8E1B1E;stroke:#fff;stroke-width:1.5}
+@media (max-width:1000px){.sn-grilla{grid-template-columns:repeat(3,minmax(0,1fr))}.se-tres{grid-template-columns:1fr 1fr}.se-tabla{grid-column:1/-1;order:3}}
+@media (max-width:700px){.se-dos{grid-template-columns:1fr}.sn-grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.se-fila{grid-template-columns:6.5rem minmax(0,1fr) 2.6rem 4rem;gap:6px}}
+/* ficha del cantón: elegir */
+.ficha-escoge{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.ficha-escoge select{font:inherit;font-size:1rem;padding:8px 10px;border:2px solid #0A0A0A;background:#F4F2ED;border-radius:0;max-width:100%}

@@ -142,6 +142,23 @@
 
   /* busca tu cantón */
   let fichaEl = null;
+  // 30-nov (Andersson): la ficha abría siempre en Durán; ahora se escoge el cantón (lista o toque en el mapa)
+  function escoge(m) {
+    const ops = D.mapa.slice().sort((a, b) => a.n.localeCompare(b.n, "es"));
+    return `<div class="ficha-escoge"><label class="ba" style="font-size:.9rem;letter-spacing:.1em">${m ? "Ver otro cantón" : "Escoge un cantón"}</label>
+      <select aria-label="Escoge un cantón"><option value="">— Elegir —</option>${ops.map(x => `<option value="${x.k}"${m && x.k === m.k ? " selected" : ""}>${esc(x.n)} (${esc(x.p)})</option>`).join("")}</select></div>`;
+  }
+  function atarEscoge() {
+    const s = fichaEl && $("select", fichaEl); if (!s) return;
+    s.addEventListener("change", () => { const m = D.mapa.find(x => String(x.k) === s.value); if (m) ficha(m); });
+  }
+  function fichaVacia() {
+    if (!fichaEl) return;
+    fichaEl.style.background = "#F4F2ED"; fichaEl.style.color = "#0A0A0A";
+    fichaEl.innerHTML = `<div class="an" style="font-size:clamp(1.6rem,3vw,2.4rem)">¿Cómo va tu cantón?</div>
+      <p class="fr" style="margin:6px 0 0">Toca un cantón en el mapa o escógelo en la lista.</p>${escoge(null)}`;
+    atarEscoge();
+  }
   function ficha(m) {
     if (!fichaEl || !m) return;
     const ah = D.ahora[m.k] || "local";
@@ -150,7 +167,8 @@
       <div class="an" style="font-size:clamp(2.2rem,4vw,3.6rem);margin-top:6px">${D.ahora[m.k] ? D.etiquetas[ah] + " va primero" : "Aún sin datos"}</div>
       <div class="datos"><div><div class="an">${(ETQ("b23")[m.b23] || "–").split(" (")[0]}</div><small>ganó la alcaldía en 2023</small></div>
       <div><div class="an">${num(m.nob)} %</div><small>Noboa, abril de 2025</small></div>
-      <div><div class="an">${num(m.nulo23)} %</div><small>nulo para alcalde en 2023</small></div></div>`;
+      <div><div class="an">${num(m.nulo23)} %</div><small>nulo para alcalde en 2023</small></div></div>${escoge(m)}`;
+    atarEscoge();
   }
   function busca(el, fichaCaja) {
     fichaEl = fichaCaja;
@@ -158,7 +176,7 @@
       <input id="canton" list="cantones" placeholder="Ej. Durán" autocomplete="off"><datalist id="cantones">${D.mapa.map(m => `<option value="${esc(m.n)}">`).join("")}</datalist>`;
     const inp = $("input", el);
     inp.addEventListener("input", () => { const v = inp.value.trim().toLowerCase(); const m = D.mapa.find(x => x.n.toLowerCase() === v); if (m) ficha(m); });
-    ficha(D.mapa.find(m => m.n === "Durán") || D.mapa[0]);
+    fichaVacia();
   }
 
   /* relato (redactor cada 30 minutos) */
