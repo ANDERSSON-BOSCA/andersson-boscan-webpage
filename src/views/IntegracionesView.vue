@@ -109,12 +109,12 @@ const dlg = ref<HTMLDialogElement>()
 const pregunta = ref<{ titulo: string; texto: string; accion: string; hacer: () => unknown }>()
 const confirmar = (p: NonNullable<typeof pregunta.value>) => {
   pregunta.value = p
-  dlg.value!.returnValue = ''
   dlg.value!.showModal()
 }
-const alCerrar = () => {
-  if (dlg.value?.returnValue === 'si') pregunta.value?.hacer()
-  dlg.value!.returnValue = ''
+// La acción corre SOLO con clic en el botón de confirmar; Esc, Cancelar o clic fuera no hacen nada.
+const aceptar = () => {
+  dlg.value!.close()
+  pregunta.value?.hacer()
 }
 const desconectar = (id: string, handle: string) =>
   confirmar({
@@ -251,12 +251,12 @@ onMounted(async () => {
       </section>
     </main>
 
-    <dialog ref="dlg" class="modal" aria-labelledby="m-titulo" closedby="any" @close="alCerrar">
+    <dialog ref="dlg" class="modal" aria-labelledby="m-titulo" closedby="any">
       <h3 id="m-titulo">{{ pregunta?.titulo }}</h3>
       <p>{{ pregunta?.texto }}</p>
       <form method="dialog" class="modal-acciones">
-        <button value="no" class="btn fantasma" autofocus>Cancelar</button>
-        <button value="si" class="btn peligro">{{ pregunta?.accion }}</button>
+        <button class="btn fantasma" autofocus>Cancelar</button>
+        <button type="button" class="btn peligro" @click="aceptar">{{ pregunta?.accion }}</button>
       </form>
     </dialog>
   </div>
