@@ -100,15 +100,33 @@
 
   /* mapa por cantón */
   const MODOS = {
-    ahora: { t: "Esta noche", f: m => (D.ahora || {})[m.k] },
+    ahora: { t: "Alcaldías", f: m => (D.ahora || {})[m.k] },
+    // 30-nov (Andersson): en la portada van «Alcaldías, Prefecturas y Aquí cambian de manos»
+    pref: { t: "Prefecturas", prov: true, f: c => ((window.MAS2 || {}).prefecturas || {})[c] && window.MAS2.prefecturas[c].b },
     b23: { t: "Alcaldías 2023", f: m => m.b23 },
     n25: { t: "Presidencial 2025", f: m => m.n25 },
-    cambios: { t: "Aquí cambian de manos", f: m => (D.ahora[m.k] && m.b23 && D.ahora[m.k] !== m.b23 ? D.ahora[m.k] : null) }
+    // CREO (2023) y ADN (hoy) son partidos distintos: donde ganó CREO y hoy va ADN también cambia de manos
+    cambios: { t: "Aquí cambian de manos", f: m => (D.ahora[m.k] && m.b23 && (D.ahora[m.k] !== m.b23 || m.b23 === "oficialismo") ? D.ahora[m.k] : null) }
   };
   // en 2023 el gobierno era de Lasso (CREO): el morado de ese año no es ADN
   const ETQ = modo => modo === "b23" ? Object.assign({}, D.etiquetas, { oficialismo: "CREO (gobierno en 2023)", correismo: "RC (correísmo)" })
     : modo === "n25" ? { oficialismo: "Noboa", correismo: "Luisa González (correísmo)" } : D.etiquetas;
+  function mapaProv(el) {
+    const P = (window.MAS2 || {}).prefecturas || {};
+    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por provincia: quién va primero para prefecto">${(D.provincias || []).map((v, i) => {
+      const c = String(i + 1), b = MODOS.pref.f(c);
+      return `<path d="${v.d || v}" fill="${c === "20" ? "#ECE8E0" : b ? col(b) : "#DCD8CF"}" stroke="#fff" stroke-width="1.6" data-c="${c}"></path>`; }).join("")}</svg>`;
+    el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
+      <div class="leyenda">${Object.keys(D.colores).map(b => `<span><i style="background:${col(b)}"></i>${D.etiquetas[b]}</span>`).join("")}<span><i style="background:#ECE8E0"></i>Galápagos no elige prefecto</span></div>`;
+    const globo = $(".globo", el), caja = $(".mapa", el);
+    el.querySelectorAll("path[data-c]").forEach(p => {
+      const c = p.dataset.c, x = P[c], n = (D.provincias[+c - 1] || {}).n || "";
+      const ver = ev => { globo.innerHTML = `<b>Prefectura de ${esc(n)}</b>` + (x && x.lider ? `Va primero: ${esc(x.lider)} (${esc(D.etiquetas[x.b] || "")})` : "Sin datos"); const r = caja.getBoundingClientRect(); let px = ev.clientX - r.left + 14; if (px > r.width - 230) px -= 250; globo.style.left = px + "px"; globo.style.top = (ev.clientY - r.top + 14) + "px"; globo.style.display = "block"; };
+      p.addEventListener("mousemove", ver); p.addEventListener("click", ver); p.addEventListener("mouseleave", () => (globo.style.display = "none"));
+    });
+  }
   function mapa(el, modo = "ahora", lado) {
+    if (MODOS[modo] && MODOS[modo].prov) return mapaProv(el);
     const et = ETQ(modo);
     const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por cantón: ${MODOS[modo].t}">${D.mapa.map(m => {
       const b = MODOS[modo].f(m), sinDato = modo === "cambios" ? (D.ahora[m.k] ? "#B9B3A8" : "#DCD8CF") : "#DCD8CF";
@@ -129,7 +147,7 @@
       p.addEventListener("mouseleave", () => (globo.style.display = "none"));
     });
     if (lado) {
-      const cambian = D.mapa.filter(m => D.ahora[m.k] && m.b23 && D.ahora[m.k] !== m.b23).sort((a, b) => b.e - a.e);
+      const cambian = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e);
       const con = D.mapa.filter(m => D.ahora[m.k]).length;
       lado.innerHTML = `<div class="cifra" data-num="${cambian.length}" data-dec="0">${cambian.length}</div>
         <p class="fr" style="font-size:1.3rem;margin:4px 0 0">de ${con} cantones con datos cambian de manos contra 2023. Toca uno en el mapa.</p>

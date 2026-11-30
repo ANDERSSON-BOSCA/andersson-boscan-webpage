@@ -70,13 +70,14 @@
 </main>
 <div class="velo" id="velo"></div><aside class="panel" id="panel" aria-label="Ficha de la plaza"></aside>
 <script src="datos.js"></script>
-<script src="elecciones.js"></script>
+<script src="/elecciones/datos-mas2.js"></script>
+<script src="elecciones.js?v=1130c"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
 if (!N.D.ensayo) $("aviso-ensayo").remove();
 let filtro = "todas";
-const CHIPS_MAPA = () => N.CONTEO ? Object.entries(N.MODOS).map(([k, v]) => [k, v.t]) : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];
+const CHIPS_MAPA = () => N.CONTEO ? [["ahora","Alcaldías"],["pref","Prefecturas"],["cambios","Aquí cambian de manos"]] : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];
 function pintar() {
   N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"), true); N.cronologia($("crono"));
   $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
