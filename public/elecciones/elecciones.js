@@ -113,6 +113,12 @@
     : modo === "n25" ? { oficialismo: "Noboa", correismo: "Luisa González (correísmo)" } : D.etiquetas;
   // 30-nov (Andersson): «que se pueda ver en formato lista también, no solo en formato mapa»
   let verLista = false;
+  // marca del conteo: «gano», «irreversible» o «renida» (menos de 3 puntos), de datos-mas2.js
+  const MA = () => ((window.MAS2 || {}).alcaldias) || {}, MP = () => ((window.MAS2 || {}).prefecturas) || {};
+  const ETM = { gano: "Ganó", irreversible: "Irreversible", renida: "Reñida" };
+  const tag = (x, extra) => x && x.marca ? ` <span class="lm-m lm-${x.marca}" title="${x.marca === "renida" ? "Menos de 3 puntos entre los dos primeros" : x.marca === "gano" ? "Tendencia irreversible con 99,5 % de actas o más" : "La ventaja ya es mayor que lo que falta por contar"}">${ETM[x.marca]}${x.marca === "renida" && x.margen != null ? " · " + num(x.margen) + " pts" : ""}</span>` : "";
+  const RAYAS = `<defs><pattern id="rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="none"/><line x1="0" y1="0" x2="0" y2="7" stroke="#C8102E" stroke-width="3"/></pattern></defs>`;
+  const LEY_R = `<span><i style="background:repeating-linear-gradient(45deg,#C8102E 0 2px,#fff 2px 5px);outline:1px solid #C8102E"></i>Reñida: menos de 3 puntos</span>`;
   const pill = (b, t) => b ? `<span class="pastilla" style="background:${col(b)};color:${tin(b)}">${esc(t || D.etiquetas[b])}</span>` : `<span class="pastilla" style="background:#DCD8CF;color:#0A0A0A">Sin datos</span>`;
   function listaHTML(modo) {
     const A = ((window.MAS2 || {}).alcaldias) || {}, P = ((window.MAS2 || {}).prefecturas) || {};
@@ -120,17 +126,17 @@
     if (modo === "pref") {
       cab = "<th>Provincia</th><th>Va primero</th><th>Movimiento</th>";
       filas = (D.provincias || []).map((v, i) => [String(i + 1), v.n || ""]).filter(([c]) => c !== "20").sort((a, b) => a[1].localeCompare(b[1], "es"))
-        .map(([c, n]) => { const x = P[c] || {}; return `<tr data-b="${x.b || ""}"><td>${esc(n)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
+        .map(([c, n]) => { const x = P[c] || {}; return `<tr data-b="${x.b || ""}" data-m="${x.marca || ""}"><td>${esc(n)}${tag(x)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
     } else if (modo === "cambios") {
       cab = "<th>Cantón</th><th>2023</th><th></th><th>Hoy va primero</th>";
       filas = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e)
-        .map(m => `<tr data-b="${D.ahora[m.k] || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${pill(m.b23, ETQ("b23")[m.b23])}</td><td class="an">→</td><td>${pill(D.ahora[m.k])}${(A[m.k] || {}).lider ? ` <small>${esc(A[m.k].lider)}</small>` : ""}</td></tr>`);
+        .map(m => `<tr data-b="${D.ahora[m.k] || ""}" data-m="${(MA()[m.k] || {}).marca || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small>${tag(MA()[m.k])}</td><td>${pill(m.b23, ETQ("b23")[m.b23])}</td><td class="an">→</td><td>${pill(D.ahora[m.k])}${(A[m.k] || {}).lider ? ` <small>${esc(A[m.k].lider)}</small>` : ""}</td></tr>`);
     } else {
       cab = "<th>Cantón</th><th>Va primero</th><th>Movimiento</th>";
       filas = D.mapa.slice().sort((a, b) => a.p.localeCompare(b.p, "es") || a.n.localeCompare(b.n, "es"))
-        .map(m => { const x = A[m.k] || {}; return `<tr data-b="${D.ahora[m.k] || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small></td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
+        .map(m => { const x = A[m.k] || {}; return `<tr data-b="${D.ahora[m.k] || ""}" data-m="${x.marca || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small>${tag(x)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
     }
-    const fil = `<div class="chips lm-fil" role="group" aria-label="Filtrar por movimiento"><button class="chip" data-f="" aria-pressed="true">Todos</button>${Object.keys(D.colores).map(b => `<button class="chip" data-f="${b}" aria-pressed="false"><i style="display:inline-block;width:.7em;height:.7em;background:${col(b)};margin-right:5px"></i>${esc(D.etiquetas[b])}</button>`).join("")}</div>`;
+    const fil = `<div class="chips lm-fil" role="group" aria-label="Filtrar por movimiento"><button class="chip" data-f="" aria-pressed="true">Todos</button><button class="chip" data-f="renida" aria-pressed="false" style="border-color:#C8102E;color:#C8102E">Solo reñidas</button>${Object.keys(D.colores).map(b => `<button class="chip" data-f="${b}" aria-pressed="false"><i style="display:inline-block;width:.7em;height:.7em;background:${col(b)};margin-right:5px"></i>${esc(D.etiquetas[b])}</button>`).join("")}</div>`;
     return fil + `<input class="lm-busca" type="search" placeholder="Buscar cantón, provincia o nombre" aria-label="Buscar en la lista">
       <div class="lm-caja"><table class="lista-mapa"><thead><tr>${cab}</tr></thead><tbody>${filas.join("")}</tbody></table></div>
       <p class="mas-fuente" style="margin-top:8px"><b class="lm-cuenta">${filas.length}</b> de ${filas.length} filas · quién va primero según el CNE; los ganadores los proclama el CNE.</p>`;
@@ -146,7 +152,7 @@
     const q = $(".lm-busca", caja);
     let fb = "";
     const filtra = () => { const v = q.value.trim().toLowerCase(); let n = 0;
-      caja.querySelectorAll("tbody tr").forEach(tr => { const ok = (!v || tr.textContent.toLowerCase().includes(v)) && (!fb || tr.dataset.b === fb); tr.style.display = ok ? "" : "none"; n += ok; });
+      caja.querySelectorAll("tbody tr").forEach(tr => { const ok = (!v || tr.textContent.toLowerCase().includes(v)) && (!fb || (fb === "renida" ? tr.dataset.m === "renida" : tr.dataset.b === fb)); tr.style.display = ok ? "" : "none"; n += ok; });
       const cu = $(".lm-cuenta", caja); if (cu) cu.textContent = n; };
     q.oninput = filtra;
     caja.querySelectorAll(".lm-fil .chip").forEach(b => b.onclick = () => { fb = b.dataset.f; caja.querySelectorAll(".lm-fil .chip").forEach(x => x.setAttribute("aria-pressed", x === b)); filtra(); });
@@ -154,11 +160,11 @@
   }
   function mapaProv(el) {
     const P = (window.MAS2 || {}).prefecturas || {};
-    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por provincia: quién va primero para prefecto">${(D.provincias || []).map((v, i) => {
+    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por provincia: quién va primero para prefecto">${RAYAS}${(D.provincias || []).map((v, i) => {
       const c = String(i + 1), b = MODOS.pref.f(c);
-      return `<path d="${v.d || v}" fill="${c === "20" ? "#ECE8E0" : b ? col(b) : "#DCD8CF"}" stroke="#fff" stroke-width="1.6" data-c="${c}"></path>`; }).join("")}</svg>`;
+      return `<path d="${v.d || v}" fill="${c === "20" ? "#ECE8E0" : b ? col(b) : "#DCD8CF"}" stroke="#fff" stroke-width="1.6" data-c="${c}"></path>`; }).join("")}${(D.provincias || []).map((v, i) => (MP()[String(i + 1)] || {}).marca === "renida" ? `<path d="${v.d || v}" fill="url(#rayas)" pointer-events="none"></path>` : "").join("")}</svg>`;
     el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
-      <div class="leyenda">${Object.keys(D.colores).map(b => `<span><i style="background:${col(b)}"></i>${D.etiquetas[b]}</span>`).join("")}<span><i style="background:#ECE8E0"></i>Galápagos no elige prefecto</span></div>`;
+      <div class="leyenda">${Object.keys(D.colores).map(b => `<span><i style="background:${col(b)}"></i>${D.etiquetas[b]}</span>`).join("")}<span><i style="background:#ECE8E0"></i>Galápagos no elige prefecto</span>${LEY_R}</div>`;
     const globo = $(".globo", el), caja = $(".mapa", el);
     el.querySelectorAll("path[data-c]").forEach(p => {
       const c = p.dataset.c, x = P[c], n = (D.provincias[+c - 1] || {}).n || "";
@@ -169,11 +175,11 @@
   function mapa(el, modo = "ahora", lado) {
     if (MODOS[modo] && MODOS[modo].prov) return mapaProv(el);
     const et = ETQ(modo);
-    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por cantón: ${MODOS[modo].t}">${D.mapa.map(m => {
+    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por cantón: ${MODOS[modo].t}">${RAYAS}${D.mapa.map(m => {
       const b = MODOS[modo].f(m), sinDato = modo === "cambios" ? (D.ahora[m.k] ? "#B9B3A8" : "#DCD8CF") : "#DCD8CF";
-      return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}<g class="provs" aria-hidden="true">${(D.provincias || []).map(v => `<path d="${v.d || v}"></path>`).join("")}</g></svg>`;
+      return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}${modo === "ahora" || modo === "cambios" ? D.mapa.map(m => (MA()[m.k] || {}).marca === "renida" && (modo === "ahora" || MODOS.cambios.f(m)) ? `<path d="${m.d}" fill="url(#rayas)" pointer-events="none"></path>` : "").join("") : ""}<g class="provs" aria-hidden="true">${(D.provincias || []).map(v => `<path d="${v.d || v}"></path>`).join("")}</g></svg>`;
     el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
-      <div class="leyenda">${Object.keys(D.colores).filter(b => modo !== "n25" || b === "oficialismo" || b === "correismo").map(b => `<span><i style="background:${col(b)}"></i>${et[b]}</span>`).join("")}<span><i style="background:#DCD8CF"></i>Sin datos aún</span></div>`;
+      <div class="leyenda">${Object.keys(D.colores).filter(b => modo !== "n25" || b === "oficialismo" || b === "correismo").map(b => `<span><i style="background:${col(b)}"></i>${et[b]}</span>`).join("")}<span><i style="background:#DCD8CF"></i>Sin datos aún</span>${modo === "ahora" || modo === "cambios" ? LEY_R : ""}</div>`;
     const globo = $(".globo", el), caja = $(".mapa", el), por = Object.fromEntries(D.mapa.map(m => [m.k, m]));
     const mostrar = (ev, m) => {
       const ah = D.ahora[m.k];

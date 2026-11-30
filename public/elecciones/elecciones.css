@@ -450,3 +450,7 @@ blockquote.twitter-tweet,blockquote.instagram-media{background:var(--papel);bord
 .lista-mapa td small{color:#6B665E}
 .lista-mapa .pastilla{display:inline-block;padding:2px 8px;font-size:.8rem;font-weight:700}
 .lm-fil{margin:0 0 8px;flex-wrap:wrap}
+.lm-m{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;margin-left:4px;vertical-align:1px;border:1.5px solid}
+.lm-renida{color:#C8102E;border-color:#C8102E;background:repeating-linear-gradient(45deg,#fff 0 4px,#FBE3E6 4px 7px)}
+.lm-irreversible{color:#0A0A0A;border-color:#0A0A0A}
+.lm-gano{color:#F4F2ED;background:#0A0A0A;border-color:#0A0A0A}
