@@ -78,9 +78,10 @@
 
   /* 4. COMPARADOR: dos mapas encimados y una barra que descubre uno u otro */
   var corte = 50;
-  function svgMapa(f) {
+  var CREO = "#1F3F8F";   // 30-nov (Andersson): CREO 2023 en azul oscuro, no en el morado de ADN
+  function svgMapa(f, es23) {
     var d = D();
-    return '<svg viewBox="0 0 900 640" aria-hidden="true">' + d.mapa.map(function (m) { var b = f(m); return '<path d="' + m.d + '" fill="' + (d.colores[b] || "#DCD8CF") + '"></path>'; }).join("") +
+    return '<svg viewBox="0 0 900 640" aria-hidden="true">' + d.mapa.map(function (m) { var b = f(m); return '<path d="' + m.d + '" fill="' + ((es23 && b === "oficialismo") ? CREO : (d.colores[b] || "#DCD8CF")) + '"></path>'; }).join("") +
       '<g class="provs">' + (d.provincias || []).map(function (v) { return '<path d="' + (v.d || v) + '"></path>'; }).join("") + '</g></svg>';
   }
   function comparador() {
@@ -92,11 +93,11 @@
     var usados = function (f) { var u = {}; d.mapa.forEach(function (m) { var b = f(m); if (b) u[b] = 1; }); return u; };
     var ley1 = function (f, otro) { var u = usados(f); return Object.keys(d.colores).filter(function (b) { return u[b]; }).map(function (b) {
       var t = (otro && b === "oficialismo") ? "CREO (gobierno de Lasso)" : d.etiquetas[b];
-      return '<span><i style="background:' + d.colores[b] + '"></i>' + esc(t) + '</span>'; }).join(""); };
+      return '<span><i style="background:' + ((otro && b === "oficialismo") ? CREO : d.colores[b]) + '"></i>' + esc(t) + '</span>'; }).join(""); };
     var ley = '<span class="mc-ley-t ba">' + izq.t + ':</span>' + ley1(izq.f, true) + '<br><span class="mc-ley-t ba">' + der.t + ':</span>' + ley1(der.f, false);
     return '<section class="seccion mas-comp"><h2>Antes y después</h2><p class="fr">' + (conteo ? "Mueve la barra: a la izquierda, el país que dejaron las seccionales de 2023; a la derecha, quién va primero hoy." :
       "Mueve la barra: a la izquierda, quién ganó cada alcaldía en 2023; a la derecha, a quién votó ese mismo cantón para presidente en 2025. Esta noche el lado derecho será el resultado de hoy.") + '</p>' +
-      '<div class="mc-caja" style="--c:' + corte + '%"><div class="mc-capa mc-der">' + svgMapa(der.f) + '</div><div class="mc-capa mc-izq">' + svgMapa(izq.f) + '</div>' +
+      '<div class="mc-caja" style="--c:' + corte + '%"><div class="mc-capa mc-der">' + svgMapa(der.f) + '</div><div class="mc-capa mc-izq">' + svgMapa(izq.f, true) + '</div>' +
       '<span class="mc-et mc-et-i"><b class="ba">' + izq.t + '</b><small>' + izq.s + '</small></span><span class="mc-et mc-et-d"><b class="ba">' + der.t + '</b><small>' + der.s + '</small></span>' +
       '<div class="mc-barra" aria-hidden="true"><i>‹ ›</i></div>' +
       '<input class="mc-rango" type="range" min="0" max="100" value="' + corte + '" aria-label="Mover la barra para comparar los dos mapas"></div>' +
