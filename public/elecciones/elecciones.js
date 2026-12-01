@@ -194,7 +194,7 @@
     const globo = $(".globo", el), caja = $(".mapa", el), por = Object.fromEntries(D.mapa.map(m => [m.k, m]));
     const mostrar = (ev, m) => {
       const ah = D.ahora[m.k];
-      globo.innerHTML = `<b>${esc(m.n)}</b>${esc(m.p)} · ${miles(m.e)} electores<br>Esta noche: ${ah ? D.etiquetas[ah] : "sin datos"}<br>Alcaldía 2023: ${ETQ("b23")[m.b23] || "–"} · Noboa 2025: ${num(m.nob)} %`;
+      globo.innerHTML = `<b>${esc(m.n)}</b>${esc(m.p)} · ${miles(m.e)} electores<br>Hoy: ${ah ? D.etiquetas[ah] : "sin datos"}<br>Alcaldía 2023: ${ETQ("b23")[m.b23] || "–"} · Noboa 2025: ${num(m.nob)} %`;
       const r = caja.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
       if (x > r.width - 230) x -= 250; globo.style.left = x + "px"; globo.style.top = y + "px"; globo.style.display = "block";
     };
@@ -372,7 +372,7 @@
           <div class="barras"><div style="width:${100 * h.pct / max}%;background:${col(h.b)}"><span><b>${num(h.pct, 2)}\u00a0%</b> · ${esc(h.g)}</span></div>
           ${h.spct ? `<div class="seg" style="width:${100 * h.spct / max}%;background:${col(h.sb)}"><span><b>${num(h.spct, 2)}\u00a0%</b> · ${esc(h.s)}</span></div>` : ""}</div>
           <small>Nulo: ${num(h.nulo, 2)} %</small></div>`).join("")}</div>
-        ${x.records.length ? `<h3 class="ba exp-sub">Récords que se pueden romper esta noche</h3><ul class="records">${x.records.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}`;
+        ${x.records.length ? `<h3 class="ba exp-sub">Récords en juego</h3><ul class="records">${x.records.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}`;
       el.querySelectorAll(".exp-plazas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
     };
     el.innerHTML = `<div class="exp-plazas" role="group" aria-label="Elige una plaza">${D.plazas.map(p => `<button class="chip" data-id="${p.id}" aria-pressed="false">${esc(p.nombre)}</button>`).join("")}</div><div class="exp-cuerpo"></div>`;
@@ -441,7 +441,11 @@
   /* movimiento: cinta que corre con las claves (o con «al minuto» en el conteo) y aparición al bajar */
   function corre(el) {
     if (!el) return;
-    const mins = (D.minuto || []).slice(0, CONTEO ? 10 : 5).map(m => `${m.hora} · ${m.texto}`);
+    const pc = x => String(x).replace(".", ",");
+    const mins = CONTEO && (D.plazas || []).some(p => p.cands && p.cands.length)
+      ? D.plazas.filter(p => p.cands && p.cands.length > 1).sort((a, b) => b.electores - a.electores)
+          .map(p => `${D.hora} · ${p.dig === "Prefectura" ? "Prefectura de " : ""}${p.nombre} con ${pc(p.actas)} % de actas: ${p.cands[0].n} ${pc(p.cands[0].pct)} %, ${p.cands[1].n} ${pc(p.cands[1].pct)} %.`)
+      : (D.minuto || []).slice(0, 5).map(m => `${m.hora} · ${m.texto}`);
     const items = CONTEO ? mins : mins.concat((D.relato && D.relato.sabemos) || []);
     if (!items.length) { el.hidden = true; return; }
     const una = items.map(t => `<span>${esc(t)}</span>`).join("");

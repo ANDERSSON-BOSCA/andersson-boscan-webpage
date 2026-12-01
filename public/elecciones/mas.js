@@ -18,6 +18,16 @@
       if (r && !visto[r[1]]) { visto[r[1]] = 1; cortes.push({ h: r[1], p: parseFloat(r[2].replace(",", ".")) }); }
     });
     cortes.sort(function (a, b) { return a.h < b.h ? -1 : 1; });
+    var M2 = window.MAS2;
+    if (M2 && M2.part_nac) {
+      var fin = M2.part_nac;
+      return '<section class="seccion mas-part"><div class="mp-cab"><div><span class="ba mas-kick">Participación · dato del CNE</span>' +
+        '<h2 class="an">Votó el <em>' + num(fin) + ' %</em> de los electores</h2>' +
+        '<p class="fr">Con el conteo del CNE de las ' + M2.hora + ', casi completo. Abajo, cuánta gente votó en las tres seccionales anteriores.</p></div></div>' +
+        '<div class="mp-fila"><span class="ba">2026</span><div class="mp-riel fin"><i style="width:' + fin + '%"></i></div><span class="an">' + num(fin) + ' %</span></div>' +
+        HIST.slice().reverse().map(function (a) { return '<div class="mp-fila"><span class="ba">' + a[0] + '</span><div class="mp-riel fin"><i style="width:' + a[1] + '%"></i></div><span class="an">' + num(a[1]) + ' %</span></div>'; }).join("") +
+        '<p class="mas-fuente">Fuente: CNE. 2014, 2019 y 2023: participación final. 2026: votantes sobre electores en las 221 alcaldías, conteo para medios de las ' + M2.hora + '.</p></section>';
+    }
     if (!cortes.length) return "";
     var u = cortes[cortes.length - 1];
     return '<section class="seccion mas-part"><div class="mp-cab"><div><span class="ba mas-kick">Participación · dato del CNE</span>' +
@@ -76,7 +86,7 @@
   function comparador() {
     var d = D(), conteo = N.CONTEO && Object.keys(d.ahora || {}).length > 0;
     var izq = { t: "Alcaldías 2023", s: "quién ganó cada cantón", f: function (m) { return m.b23; } };
-    var der = conteo ? { t: "Esta noche", s: "quién va primero, según el CNE", f: function (m) { return d.ahora[m.k]; } }
+    var der = conteo ? { t: "Hoy", s: "quién va primero, según el CNE", f: function (m) { return d.ahora[m.k]; } }
                      : { t: "Presidencial 2025", s: "quién ganó cada cantón en abril", f: function (m) { return m.n25; } };
     // 30-nov (Andersson): en 2023 ADN no existía; el morado de 2023 es CREO. Una leyenda por lado.
     var usados = function (f) { var u = {}; d.mapa.forEach(function (m) { var b = f(m); if (b) u[b] = 1; }); return u; };
@@ -84,7 +94,7 @@
       var t = (otro && b === "oficialismo") ? "CREO (gobierno de Lasso)" : d.etiquetas[b];
       return '<span><i style="background:' + d.colores[b] + '"></i>' + esc(t) + '</span>'; }).join(""); };
     var ley = '<span class="mc-ley-t ba">' + izq.t + ':</span>' + ley1(izq.f, true) + '<br><span class="mc-ley-t ba">' + der.t + ':</span>' + ley1(der.f, false);
-    return '<section class="seccion mas-comp"><h2>Antes y después</h2><p class="fr">' + (conteo ? "Mueve la barra: a la izquierda, el país que dejaron las seccionales de 2023; a la derecha, el que se va pintando esta noche." :
+    return '<section class="seccion mas-comp"><h2>Antes y después</h2><p class="fr">' + (conteo ? "Mueve la barra: a la izquierda, el país que dejaron las seccionales de 2023; a la derecha, quién va primero hoy." :
       "Mueve la barra: a la izquierda, quién ganó cada alcaldía en 2023; a la derecha, a quién votó ese mismo cantón para presidente en 2025. Esta noche el lado derecho será el resultado de hoy.") + '</p>' +
       '<div class="mc-caja" style="--c:' + corte + '%"><div class="mc-capa mc-der">' + svgMapa(der.f) + '</div><div class="mc-capa mc-izq">' + svgMapa(izq.f) + '</div>' +
       '<span class="mc-et mc-et-i"><b class="ba">' + izq.t + '</b><small>' + izq.s + '</small></span><span class="mc-et mc-et-d"><b class="ba">' + der.t + '</b><small>' + der.s + '</small></span>' +
@@ -219,11 +229,11 @@
       return '<div class="se-fila se-ah"><span class="se-nom ba"><i class="se-pun" style="background:' + d.colores[x[0]] + '"></i>' + x[1] + '</span><b class="an se-num">' + a + '</b><span class="an se-fle">→</span><b class="an se-num">' + h + '</b></div>';
     }).join("");
     var izq = mapaMini(function (m) { return m.n25 ? d.colores[m.n25] : "#ECE8E0"; }), der = mapaMini(function (m) { return A[m.k] ? d.colores[A[m.k]] : "#ECE8E0"; });
-    return '<section class="seccion se-ah-s"><span class="ba mas-kick">Abril de 2025 frente a esta noche</span><h2>Dónde ganó Noboa y quién va primero hoy</h2>' +
-      '<p class="fr">En la presidencial de abril, Noboa ganó en <b>' + n25("oficialismo") + '</b> de estos ' + con.length + ' cantones. Esta noche ADN va primero para alcalde en <b>' + hoy("oficialismo") + '</b>. El voto por presidente no se pasa solo a la alcaldía.</p>' +
+    return '<section class="seccion se-ah-s"><span class="ba mas-kick">Abril de 2025 frente a hoy</span><h2>Dónde ganó Noboa y quién va primero hoy</h2>' +
+      '<p class="fr">En la presidencial de abril, Noboa ganó en <b>' + n25("oficialismo") + '</b> de estos ' + con.length + ' cantones. Hoy ADN va primero para alcalde en <b>' + hoy("oficialismo") + '</b>. El voto por presidente no se pasa solo a la alcaldía.</p>' +
       '<div class="se-tres"><figure><span class="ba se-sub">Presidencial 2025</span>' + izq + '</figure><div class="se-tabla"><div class="se-fila se-cab"><span></span><small class="ba">2025</small><span></span><small class="ba">Hoy</small></div>' + filas + '</div>' +
-      '<figure><span class="ba se-sub">Alcaldías esta noche</span>' + der + '</figure></div>' +
-      '<p class="mas-fuente">Cantones donde ganó cada uno en abril de 2025 → cantones donde va primero esta noche. Fuente: CNE.</p></section>';
+      '<figure><span class="ba se-sub">Alcaldías hoy</span>' + der + '</figure></div>' +
+      '<p class="mas-fuente">Cantones donde ganó cada uno en abril de 2025 → cantones donde va primero hoy. Fuente: CNE.</p></section>';
   }
   function mapaMini(f) {
     var d = D();
@@ -265,7 +275,7 @@
       if (r0) r0.oninput = function () { corte = +r0.value; c0.style.setProperty("--c", corte + "%"); }; }
     if (!b || window.EMBED) return;   // en la portada del sitio, del resto solo va la participación
     var abierto = b.querySelector(".mv-grilla") && !b.querySelector(".mv-grilla").dataset.corto;
-    b.innerHTML = votaron() + postales() + (hayMapas ? "" : comparador()) + guia();
+    b.innerHTML = votaron() + postales() + (hayMapas ? "" : comparador()) + (N.CONTEO ? "" : guia());
     var gr = b.querySelector(".mv-grilla"), ver = b.querySelector(".mas-ver");
     if (gr && abierto) { delete gr.dataset.corto; if (ver) ver.remove(); }
     if (ver) ver.onclick = function () { delete gr.dataset.corto; ver.remove(); };
