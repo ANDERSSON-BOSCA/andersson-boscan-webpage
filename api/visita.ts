@@ -16,7 +16,7 @@ export default async function handler(req: Req, res: Res) {
     b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body ?? {})
   } catch {}
   const p = String(b.p ?? '').slice(0, 200).replace(/index\.html$/, '')
-  if (!ua || BOT.test(ua) || !p.startsWith('/') || p.startsWith('/metricas')) return res.status(204).end()
+  if (!ua || BOT.test(ua) || !p.startsWith('/') || /^\/(metricas|acceso-eureka|mcp|integraciones)(\/|\?|$)/.test(p)) return res.status(204).end()
 
   let r = ''
   try {
