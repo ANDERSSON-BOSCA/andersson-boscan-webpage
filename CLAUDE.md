@@ -66,11 +66,16 @@ VITE_GHL_WEBHOOK_OPPORTUNITY=<GHL opportunity webhook URL>
   entrantes, no listada en robots ni sitemap). Si se cambia la ruta, actualizar
   router, `public/_redirects`, `GUIA-ANDERSSON.md` y el logout de
   `IntegracionesView`.
-- `src/services/AuthService.ts` tiene un acceso directo (correo de Andersson)
-  que entra a `/integraciones` sin backend. El repo no lleva credenciales: el
-  hash SHA-256 de `correo:contraseña` vive en `VITE_ACCESO_DIRECTO_HASH`
-  (.env local y variables de entorno del hosting). Aun así es un candado de
-  cliente: el panel no debe guardar nada sensible mientras exista.
+- **Panel interno** (desde 2026-12-01): login en `/acceso-eureka` → sidebar
+  (`src/components/PanelLayout.vue`) con `/metricas`, `/mcp` (Editar el sitio),
+  `/integraciones` (TikTok), Clipper y Cerrar sesión. Las tres rutas llevan
+  `requiresAuth`. El correo y la contraseña se validan **solo en el servidor**
+  (`api/tiktok/sesion` → `sesionPanel()` contra `PANEL_ACCESO_HASH`: SHA-256 de
+  `correo:contraseña`, varios separados por coma), que firma una sesión
+  `<vence>.<hmac>` de 30 días con `TIKTOK_API_SECRET`. `api/metricas`,
+  `api/acceso-mcp` y `api/subir` aceptan esa sesión (`authorized()`); el router
+  revisa que no esté vencida. Nunca volver a comparar el hash en el navegador:
+  con una contraseña débil se rompe en segundos.
 - `.claude/settings.json` (del repo) permite git add/commit/push/revert, pnpm
   y los dos scripts de `scripts/` sin prompts; bloquea `push --force`,
   `reset --hard` y editar `public/periodismo/` a mano. Su hook `SessionStart`
@@ -103,8 +108,8 @@ VITE_GHL_WEBHOOK_OPPORTUNITY=<GHL opportunity webhook URL>
   deshacer_ultima_publicacion, ver_subidas, enlace_de_subida. **Andersson
   empuja directo a `main`: hacer `git pull` antes de trabajar en local.**
   Bloquea `api/`, `scripts/`, `.github/`, `.claude/`, `.env*`, config de build
-  y la clave de IndexNow. La página `/mcp` (noindex) pide un código, lo valida
-  `api/acceso-mcp.ts` y entrega la URL para pegar en claude.ai → Conectores.
+  y la clave de IndexNow. La página `/mcp` (noindex, con login) pide la URL a `api/acceso-mcp.ts`
+  (sesión del panel o `MCP_CODIGO`) para pegarla en claude.ai → Conectores.
   Variables **solo en Vercel** (el repo es público): `MCP_CODIGO`, `MCP_CLAVE`
   (la parte secreta de la URL; cambiarla corta el conector al instante) y
   `GITHUB_TOKEN`.
@@ -119,7 +124,7 @@ VITE_GHL_WEBHOOK_OPPORTUNITY=<GHL opportunity webhook URL>
 - **Multimedia por el conector** (sin almacenamiento externo, decisión de
   Diego): los binarios van al repo, máx. 25 MB c/u; los videos, a YouTube
   embebido. Entran por `publicar_cambios` como `{ruta, subida|desde_url|blob|base64}`.
-  `subida` sale de la página `/mcp` (tras el código, sección "Subir"): el
+  `subida` sale de la página `/mcp` (sección "Subir"): el
   navegador abre .zip/carpetas, achica fotos > 4 MB (límite de Vercel por
   petición) y las manda a `api/subir.ts`, que crea blobs de git y los anota en
   la ref oculta `refs/subidas/pendientes` (no es rama: no despliega ni sale en
@@ -142,6 +147,7 @@ VITE_GHL_WEBHOOK_OPPORTUNITY=<GHL opportunity webhook URL>
 | `/media-kit` | `MediaKitView.vue` | El media kit de 10 secciones. Material de apoyo, ya no es la puerta de entrada; se enlaza desde el funnel y desde "Media kit 2026" en la portada. |
 | `/quienes-somos` | `QuienesSomosView.vue` | Standalone about page |
 | `/agendar` | `AgendarView.vue` | GHL calendar embed (qualified leads only) |
+| `/metricas` | `MetricasView.vue` | Panel interno: tráfico (contador propio `public/visita.js` → `api/visita.ts` → Mongo, y Vercel Observability con `VERCEL_TOKEN_METRICAS`). |
 | `/precios` | `PreciosView.vue` | Full pricing table — gated behind contact form; skips gate if `mk_contact_given` in localStorage |
 
 ## Periodismo (sitio estático, no Vue)
