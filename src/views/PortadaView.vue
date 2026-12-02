@@ -1,19 +1,4 @@
 <template>
-  <section class="elecc" aria-label="Cobertura especial: seccionales 2026">
-    <a class="elecc__cinta" href="/elecciones/">
-      <img src="/elecciones/caras_bym.webp" alt="" width="70" height="34" />
-      <span class="elecc__marca">Boscán <b>&amp;</b> La Moni</span>
-      <img class="elecc__cadena" src="/elecciones/cadena_electoral.webp" alt="Cadena Electoral" width="180" height="52" />
-      <span class="elecc__tit">Cobertura especial · Seccionales 2026</span>
-      <span class="elecc__vivo"><i></i>Domingo 29 de noviembre</span>
-    </a>
-    <iframe
-      class="elecc__marco"
-      src="/elecciones/?embed=1"
-      title="Cobertura especial de las seccionales 2026"
-      :style="{ height: eleccAlto + 'px' }"
-    ></iframe>
-  </section>
   <main
     class="pt"
     ref="rootEl"
@@ -114,6 +99,8 @@ interface Folder {
   id: string
   /** Slug del expediente en el sitio estático de investigaciones. */
   slug: string
+  /** Enlace propio cuando la carpeta no es un expediente de /periodismo/ (p. ej. un especial). */
+  href?: string
   label: string
   variant: 'black' | 'manila'
   left: string
@@ -133,6 +120,8 @@ const folders: Folder[] = [
   { id: 'madrina', slug: 'madrina-narcogenerales',     label: 'La Madrina',         variant: 'manila', left: '80%', top: '22%', rot: -6,  depth: 1.0, side: 'r' },
   { id: 'choneros', slug: 'caida-de-fito',    label: 'Los Choneros',       variant: 'manila', left: '66%', top: '44%', rot: -3,  depth: 0.6, side: 'r', mobileHide: true },
   { id: 'pazoplomo', slug: 'paz-o-plomo',   label: 'Paz o Plomo',        variant: 'black',  left: '82%', top: '48%', rot: 8,   depth: 0.9, side: 'r' },
+  // Seccionales del 29-nov-2026: toda la cobertura vive en /elecciones/
+  { id: 'elecciones', slug: '', href: '/elecciones/', label: 'Especial Elecciones 29N', variant: 'black', left: '2%', top: '60%', rot: -5, depth: 0.9, side: 'l' },
 ]
 
 const rootEl  = ref<HTMLElement | null>(null)
@@ -154,14 +143,6 @@ const setPar    = (id: string, el: HTMLElement | null)     => { if (el) pars.set
 const setFolder = (id: string, el: HTMLElement | null)     => { if (el) fEls.set(id, el) }
 const setLine   = (id: string, el: SVGLineElement | null)  => { if (el) lines.set(id, el) }
 const setDot    = (id: string, el: SVGCircleElement | null) => { if (el) dots.set(id, el) }
-
-// Cobertura especial de elecciones (arriba de la portada): el marco avisa su alto para no tener doble barra
-const eleccAlto = ref(2400)
-function onElecc(e: MessageEvent) {
-  if (e.origin !== window.location.origin) return
-  const alto = e.data && (e.data as { eleccionesAlto?: number }).eleccionesAlto
-  if (typeof alto === 'number' && alto > 300) eleccAlto.value = Math.ceil(alto)
-}
 
 const revealed = ref(false)
 const dragId   = ref<string | null>(null)
@@ -316,7 +297,7 @@ function onDragEnd() {
   dragId.value = null
   if (clicked) {
     const f = folders.find(x => x.id === id)
-    window.location.assign(f ? `/periodismo/investigaciones/${f.slug}/` : '/periodismo/')
+    window.location.assign(f ? (f.href ?? `/periodismo/investigaciones/${f.slug}/`) : '/periodismo/')
   }
 }
 
@@ -335,7 +316,6 @@ onMounted(() => {
   if (coarse) tl.call(reveal, [], '+=0.2')
 
   window.addEventListener('resize', updateThreads)
-  window.addEventListener('message', onElecc)
 })
 
 onBeforeUnmount(() => {
@@ -343,44 +323,14 @@ onBeforeUnmount(() => {
   clearTimeout(hideTimer)
   floats.forEach(t => t.kill())
   window.removeEventListener('resize', updateThreads)
-  window.removeEventListener('message', onElecc)
 })
 </script>
 
 <style lang="scss">
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@300;400;500&family=Anton&family=Barlow+Condensed:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap');
 </style>
 
 <style lang="scss" scoped>
-.elecc { background: #FAF8F4; border-bottom: 3px solid #0A0A0A; }
-/* franja de marca: queda fija arriba mientras se recorre la cobertura */
-.elecc__cinta {
-  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px;
-  padding: 10px clamp(16px, 3vw, 40px); background: #F4F2ED; color: #0A0A0A; text-decoration: none;
-  border-bottom: 3px solid #0A0A0A;
-  img { height: 42px; width: auto; display: block; animation: eleccSube .8s cubic-bezier(.2,.8,.2,1) both; }
-}
-.elecc__marca { font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: 1.55rem; white-space: nowrap; b { color: #8E1B1E; font-weight: 400; } }
-.elecc__cadena { height: 3rem; width: auto; display: block; background: #0E1F3D; border-radius: 0.5rem; padding: 0.3rem 0.5rem; box-sizing: content-box; }
-.elecc__tit { flex: 1; text-align: center; font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: clamp(1.1rem, 2vw, 1.7rem); }
-.elecc__vivo {
-  display: inline-flex; align-items: center; gap: 8px; background: #0A0A0A; color: #F4F2ED; padding: 8px 14px;
-  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .95rem; white-space: nowrap;
-  i { width: 9px; height: 9px; border-radius: 50%; background: #2FA36B; animation: eleccLatido 1.4s ease-in-out infinite; }
-}
-@keyframes eleccLatido { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
-@keyframes eleccSube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .elecc__cinta img, .elecc__vivo i { animation: none; } }
-@media (max-width: 720px) {
-  .elecc__cinta { gap: 10px; padding-block: 8px; img { height: 34px; } }
-  .elecc__marca { font-size: 1.25rem; }
-  .elecc__tit { display: none; }
-  .elecc__cadena { height: 1.7rem; padding: 0.2rem 0.35rem; }
-  .elecc__vivo { display: none; }
-  .elecc__vivo { margin-left: auto; font-size: .8rem; padding: 6px 10px; }
-}
-.elecc__marco { display: block; width: 100%; border: 0; min-height: 600px; }
-
 $red: #c8392b;
 $ink: #0b0b0b;
 
