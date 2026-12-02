@@ -97,6 +97,8 @@ $suave: #9a9aa3;
   .item { inline-size: auto; white-space: nowrap; &[aria-current='page'] { box-shadow: inset 0 -3px 0 $rojo; } }
   .ext { display: none; }
   .salir { inline-size: auto; margin-inline-start: auto; }
+  // Solo el ícono en el celular; el texto queda para lectores de pantalla.
+  .salir span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .contenido { padding-block-start: 1.5rem; }
 }
 </style>

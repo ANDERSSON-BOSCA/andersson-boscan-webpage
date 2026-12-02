@@ -2,11 +2,14 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PanelLayout from '../components/PanelLayout.vue'
+import GraficoDias from '../components/metricas/GraficoDias.vue'
+import ListaTop, { type FilaTop } from '../components/metricas/ListaTop.vue'
 import { cerrarSesion, sesion } from '../services/AuthService'
 
-// Página /metricas: tráfico del sitio (public/visita.js → api/visita.ts).
+// Página /metricas: tráfico del sitio (public/visita.js → api/visita.ts) y Vercel Observability.
 // La sesión del login se valida en /api/metricas.
 type Fila = { _id: string; n: number }
+type Vercel = { vistas: number; porDia: { _id: string; visitas: number }[]; paginas: Fila[]; paises: Fila[]; fuentes: Fila[] }
 type Datos = {
   visitas: number
   visitantes: number
@@ -17,10 +20,16 @@ type Datos = {
   paises: Fila[]
   ciudades: Fila[]
   dispositivos: Fila[]
-  vercel:
-    | { error: string }
-    | { vistas: number; porDia: { _id: string; visitas: number }[]; paginas: Fila[]; paises: Fila[]; fuentes: Fila[] }
+  vercel: { error: string } | Vercel
 }
+
+const RANGOS = [
+  { n: 1, txt: 'Hoy' },
+  { n: 7, txt: '7 días' },
+  { n: 30, txt: '30 días' },
+  { n: 90, txt: '90 días' },
+  { n: 365, txt: '1 año' },
+]
 
 const router = useRouter()
 const dias = ref(30)
@@ -29,14 +38,14 @@ const error = ref('')
 const cargando = ref(false)
 
 async function cargar() {
-  if (cargando.value) return
   cargando.value = true
   error.value = ''
+  const pedido = dias.value
   try {
     const r = await fetch('/api/metricas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion()}` },
-      body: JSON.stringify({ dias: dias.value }),
+      body: JSON.stringify({ dias: pedido }),
     })
     if (r.status === 401) {
       cerrarSesion()
@@ -44,334 +53,452 @@ async function cargar() {
     }
     const d = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(d.error || 'No se pudieron leer las métricas.')
-    datos.value = d
+    if (pedido === dias.value) datos.value = d // un clic posterior gana
   } catch (e) {
-    error.value = (e as Error).message
+    if (pedido === dias.value) error.value = (e as Error).message
   } finally {
-    cargando.value = false
+    if (pedido === dias.value) cargando.value = false
   }
 }
 cargar()
 
 function rango(n: number) {
+  if (n === dias.value && !error.value) return
   dias.value = n
   cargar()
 }
 
 const fmt = (n: number) => n.toLocaleString('es-EC')
-const pais = new Intl.DisplayNames(['es'], { type: 'region' })
-const nombrePais = (c: string) => {
-  try {
-    return c ? pais.of(c) ?? c : 'Desconocido'
-  } catch {
-    return c
+const textoRango = computed(() => RANGOS.find((r) => r.n === dias.value)?.txt.toLowerCase() ?? '')
+const fechaLarga = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+
+// --- Limpieza de nombres para que se lean como personas, no como URLs ---
+const sumar = (filas: FilaTop[]) => {
+  const m = new Map<string, FilaTop>()
+  for (const f of filas) {
+    const ya = m.get(f.nombre)
+    if (ya) ya.n += f.n
+    else m.set(f.nombre, { ...f })
   }
+  return [...m.values()].sort((a, b) => b.n - a.n)
 }
-const maxDia = computed(() => Math.max(1, ...(datos.value?.porDia.map((d) => d.visitas) ?? [])))
+
+const ARCHIVO = /\.(png|jpe?g|gif|svg|ico|webp|avif|css|js|json|xml|txt|webmanifest|map|woff2?)$/i
+const paginas = (filas: Fila[]) =>
+  sumar(
+    filas
+      .filter((f) => !ARCHIVO.test(f._id))
+      .map((f) => {
+        const p = f._id.replace(/index\.html$/, '').replace(/(.)\/$/, '$1') || '/'
+        return { nombre: p === '/' ? 'Portada' : p, n: f.n, icono: p === '/' ? 'fa-solid fa-house' : 'fa-regular fa-file-lines' }
+      }),
+  )
+
+const FUENTES: [RegExp, string, string][] = [
+  [/^t\.co$|(^|\.)(x|twitter)\.com$/, 'X (Twitter)', 'fa-brands fa-x-twitter'],
+  [/googlequicksearchbox|(^|\.)google\./, 'Google', 'fa-brands fa-google'],
+  [/(^|\.)instagram\.com$/, 'Instagram', 'fa-brands fa-instagram'],
+  [/(^|\.)facebook\.com$|^fb\./, 'Facebook', 'fa-brands fa-facebook'],
+  [/(^|\.)threads\.(net|com)$/, 'Threads', 'fa-brands fa-threads'],
+  [/(^|\.)youtube\.com$|^youtu\.be$/, 'YouTube', 'fa-brands fa-youtube'],
+  [/(^|\.)tiktok\.com$/, 'TikTok', 'fa-brands fa-tiktok'],
+  [/whatsapp/, 'WhatsApp', 'fa-brands fa-whatsapp'],
+  [/(^|\.)bing\.com$/, 'Bing', 'fa-brands fa-microsoft'],
+  [/(^|\.)linkedin\.com$|^lnkd\.in$/, 'LinkedIn', 'fa-brands fa-linkedin'],
+]
+const fuentes = (filas: Fila[]) =>
+  sumar(
+    filas.map((f) => {
+      const host = f._id.toLowerCase()
+      const conocida = FUENTES.find(([re]) => re.test(host))
+      return conocida
+        ? { nombre: conocida[1], n: f.n, icono: conocida[2] }
+        : { nombre: host.replace(/^www\./, '') || 'Directo', n: f.n, icono: 'fa-solid fa-link' }
+    }),
+  )
+
+const regiones = new Intl.DisplayNames(['es'], { type: 'region' })
+const paises = (filas: Fila[]) =>
+  filas.map((f) => {
+    const c = /^[A-Z]{2}$/i.test(f._id) ? f._id.toUpperCase() : ''
+    let nombre = f._id || 'Desconocido'
+    try {
+      if (c) nombre = regiones.of(c) ?? c
+    } catch {}
+    const bandera = c ? String.fromCodePoint(...[...c].map((l) => 0x1f1a5 + l.charCodeAt(0))) : undefined
+    return { nombre, n: f.n, bandera, icono: 'fa-solid fa-earth-americas' }
+  })
+
+// --- Vercel ---
 const vc = computed(() => (datos.value && !('error' in datos.value.vercel) ? datos.value.vercel : null))
 const vcError = computed(() => (datos.value && 'error' in datos.value.vercel ? datos.value.vercel.error : ''))
-const maxVc = computed(() => Math.max(1, ...(vc.value?.porDia.map((d) => d.visitas) ?? [])))
-const listasVc = computed(() =>
-  vc.value
-    ? [
-        { titulo: 'Páginas más vistas', filas: vc.value.paginas, nombre: (s: string) => s },
-        { titulo: 'De dónde llegan', filas: vc.value.fuentes, nombre: (s: string) => s },
-        { titulo: 'Países', filas: vc.value.paises, nombre: nombrePais },
-      ]
-    : [],
-)
+const vcResumen = computed(() => {
+  const v = vc.value
+  if (!v) return null
+  const pico = v.porDia.reduce((a, d) => (d.visitas > (a?.visitas ?? -1) ? d : a), v.porDia[0])
+  const f = fuentes(v.fuentes)
+  const totalF = f.reduce((s, x) => s + x.n, 0) || 1
+  return {
+    pico,
+    promedio: Math.round(v.vistas / Math.max(1, v.porDia.length)),
+    fuente: f[0] ? { ...f[0], parte: Math.round((f[0].n * 100) / totalF) } : null,
+  }
+})
+
+// --- Contador propio ---
 const movil = computed(() => {
   const t = datos.value?.dispositivos.reduce((s, d) => s + d.n, 0) || 1
   return Math.round(((datos.value?.dispositivos.find((d) => d._id === 'movil')?.n ?? 0) * 100) / t)
 })
-const listas = computed(() =>
-  datos.value
-    ? [
-        { titulo: 'Páginas más vistas', filas: datos.value.paginas, nombre: (s: string) => s },
-        { titulo: 'De dónde llegan', filas: datos.value.fuentes, nombre: (s: string) => s, vacio: 'Todo directo por ahora.' },
-        { titulo: 'Países', filas: datos.value.paises, nombre: nombrePais },
-        { titulo: 'Ciudades', filas: datos.value.ciudades, nombre: (s: string) => s },
-      ]
-    : [],
-)
 </script>
 
 <template>
   <PanelLayout>
-    <p v-if="!datos && cargando" class="nota">Cargando métricas…</p>
-    <p v-if="!datos && error" class="error" role="alert">{{ error }}</p>
-    <div v-if="datos" class="tablero">
+    <div class="tablero">
       <header class="cabeza">
-        <h1>Tráfico de boscanymoni.com</h1>
-        <a class="vercel" href="https://vercel.com/proyectos-de-diego/andersson-boscan-webpage/analytics" target="_blank" rel="noopener">
-          Ver también en Vercel Analytics ↗
-        </a>
+        <div class="titulo">
+          <h1>Tráfico de la web</h1>
+          <a href="https://vercel.com/proyectos-de-diego/andersson-boscan-webpage/analytics" target="_blank" rel="noopener">
+            Abrir en Vercel <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+        </div>
         <div class="rangos" role="group" aria-label="Periodo">
           <button
-            v-for="n in [1, 7, 30, 90, 365]"
-            :key="n"
+            v-for="r in RANGOS"
+            :key="r.n"
             type="button"
-            :aria-pressed="dias === n"
-            :disabled="cargando"
-            @click="rango(n)"
+            :aria-pressed="dias === r.n"
+            @click="rango(r.n)"
           >
-            {{ n === 1 ? 'Hoy' : n === 365 ? '1 año' : `${n} días` }}
+            <i v-if="cargando && dias === r.n" class="fa-solid fa-circle-notch giro" aria-hidden="true"></i>
+            {{ r.txt }}
           </button>
         </div>
+        <p class="estado" role="status">
+          <template v-if="cargando">Cargando {{ textoRango }}…</template>
+        </p>
       </header>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-      <h2 class="bloque">Según Vercel <small>páginas que vio gente (sin bots) · historial de hasta 30 días</small></h2>
-      <p v-if="vcError" class="error" role="alert">{{ vcError }}</p>
-      <template v-if="vc">
-        <section class="tarjetas">
-          <div><span>Páginas vistas</span><strong>{{ fmt(vc.vistas) }}</strong></div>
-        </section>
-        <section v-if="vc.porDia.length > 1" class="caja">
-          <h2>Por día</h2>
-          <ol class="barras">
-            <li v-for="d in vc.porDia" :key="d._id" :title="`${d._id}: ${fmt(d.visitas)} vistas`">
-              <span class="barra" :style="{ blockSize: `${(d.visitas / maxVc) * 100}%` }" />
-              <span class="sr">{{ d._id }}: {{ fmt(d.visitas) }} vistas</span>
-            </li>
-          </ol>
-          <p class="nota">{{ vc.porDia[0]?._id }} → {{ vc.porDia.at(-1)?._id }}</p>
-        </section>
-        <div class="listas">
-          <section v-for="l in listasVc" :key="l.titulo" class="caja">
-            <h2>{{ l.titulo }}</h2>
-            <p v-if="!l.filas.length" class="nota">Sin datos.</p>
-            <ul class="filas">
-              <li v-for="f in l.filas" :key="f._id">
-                <span class="fondo" :style="{ inlineSize: `${(f.n / (l.filas[0]?.n ?? 1)) * 100}%` }" />
-                <span class="nombre">{{ l.nombre(f._id) }}</span>
-                <span class="num">{{ fmt(f.n) }}</span>
-              </li>
-            </ul>
-          </section>
-        </div>
-      </template>
-
-      <h2 class="bloque">Contador propio <small>visitantes únicos, ciudades y celular · desde el 1 de diciembre de 2026</small></h2>
-      <section class="tarjetas" :aria-busy="cargando">
-        <div><span>Páginas vistas</span><strong>{{ fmt(datos.visitas) }}</strong></div>
-        <div><span>Visitantes únicos</span><strong>{{ fmt(datos.visitantes) }}</strong></div>
-        <div><span>Ahora (últimos 30 min)</span><strong>{{ fmt(datos.ahora) }}</strong></div>
-        <div><span>Desde el celular</span><strong>{{ movil }}%</strong></div>
-      </section>
-
-      <section v-if="datos.porDia.length > 1" class="caja">
-        <h2>Por día</h2>
-        <ol class="barras">
-          <li
-            v-for="d in datos.porDia"
-            :key="d._id"
-            :title="`${d._id}: ${fmt(d.visitas)} vistas, ${fmt(d.visitantes)} visitantes`"
-          >
-            <span class="barra" :style="{ blockSize: `${(d.visitas / maxDia) * 100}%` }" />
-            <span class="sr">{{ d._id }}: {{ fmt(d.visitas) }} vistas, {{ fmt(d.visitantes) }} visitantes</span>
-          </li>
-        </ol>
-        <p class="nota">{{ datos.porDia[0]?._id }} → {{ datos.porDia.at(-1)?._id }}</p>
-      </section>
-
-      <div class="listas">
-        <section v-for="l in listas" :key="l.titulo" class="caja">
-          <h2>{{ l.titulo }}</h2>
-          <p v-if="!l.filas.length" class="nota">{{ l.vacio ?? 'Sin datos todavía.' }}</p>
-          <ul class="filas">
-            <li v-for="f in l.filas" :key="f._id">
-              <span class="fondo" :style="{ inlineSize: `${(f.n / (l.filas[0]?.n ?? 1)) * 100}%` }" />
-              <span class="nombre">{{ l.nombre(f._id) }}</span>
-              <span class="num">{{ fmt(f.n) }}</span>
-            </li>
-          </ul>
-        </section>
+      <div v-if="error" class="alerta" role="alert">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <span>{{ error }}</span>
+        <button type="button" @click="cargar">Reintentar</button>
       </div>
+
+      <!-- Esqueleto: mismo esqueleto que la página real para que nada salte al llegar los datos -->
+      <div v-if="cargando" class="esqueleto" aria-hidden="true">
+        <span class="hueso titulo-h" />
+        <div class="tarjetas">
+          <span v-for="i in 4" :key="i" class="hueso tarjeta-h" />
+        </div>
+        <span class="hueso grafico-h" />
+        <div class="listas">
+          <span v-for="i in 2" :key="i" class="hueso lista-h" />
+        </div>
+      </div>
+
+      <template v-else-if="datos">
+        <section class="seccion" aria-labelledby="t-vercel">
+          <h2 id="t-vercel">
+            <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Según Vercel
+            <small>Páginas que vio gente (sin bots) · Vercel guarda solo los últimos 30 días</small>
+          </h2>
+
+          <div v-if="vcError" class="alerta" role="alert">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span>{{ vcError }}</span>
+            <button type="button" @click="cargar">Reintentar</button>
+          </div>
+
+          <template v-if="vc && vcResumen">
+            <div class="tarjetas">
+              <div class="tarjeta principal">
+                <span><i class="fa-solid fa-eye" aria-hidden="true"></i> Páginas vistas</span>
+                <strong>{{ fmt(vc.vistas) }}</strong>
+              </div>
+              <div v-if="vcResumen.pico" class="tarjeta">
+                <span><i class="fa-solid fa-fire" aria-hidden="true"></i> Mejor día</span>
+                <strong>{{ fmt(vcResumen.pico.visitas) }}</strong>
+                <small>{{ fechaLarga.format(new Date(`${vcResumen.pico._id}T12:00:00Z`)) }}</small>
+              </div>
+              <div class="tarjeta">
+                <span><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Promedio por día</span>
+                <strong>{{ fmt(vcResumen.promedio) }}</strong>
+              </div>
+              <div v-if="vcResumen.fuente" class="tarjeta ancha">
+                <span><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Llegan más desde</span>
+                <strong class="fuente"><i :class="vcResumen.fuente.icono" aria-hidden="true"></i> {{ vcResumen.fuente.nombre }}</strong>
+                <small>{{ vcResumen.fuente.parte }}% de las visitas con origen</small>
+              </div>
+            </div>
+
+            <section v-if="vc.porDia.length > 1" class="caja">
+              <h3><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Páginas vistas por día</h3>
+              <GraficoDias :dias="vc.porDia.map((d) => ({ fecha: d._id, n: d.visitas }))" unidad="vistas" />
+            </section>
+
+            <div class="listas">
+              <ListaTop titulo="Páginas más vistas" icono="fa-solid fa-file-lines" :filas="paginas(vc.paginas)" />
+              <ListaTop titulo="De dónde llegan" icono="fa-solid fa-share-nodes" :filas="fuentes(vc.fuentes)" />
+              <ListaTop titulo="Países" icono="fa-solid fa-earth-americas" :filas="paises(vc.paises)" />
+            </div>
+          </template>
+        </section>
+
+        <section class="seccion" aria-labelledby="t-propio">
+          <h2 id="t-propio">
+            <i class="fa-solid fa-users" aria-hidden="true"></i> Contador propio
+            <small>Visitantes únicos, ciudades y celular · desde el 1 de diciembre de 2026</small>
+          </h2>
+          <div class="tarjetas">
+            <div class="tarjeta">
+              <span><i class="fa-solid fa-eye" aria-hidden="true"></i> Páginas vistas</span>
+              <strong>{{ fmt(datos.visitas) }}</strong>
+            </div>
+            <div class="tarjeta">
+              <span><i class="fa-solid fa-user" aria-hidden="true"></i> Visitantes únicos</span>
+              <strong>{{ fmt(datos.visitantes) }}</strong>
+            </div>
+            <div class="tarjeta">
+              <span><i class="fa-solid fa-circle en-vivo" aria-hidden="true"></i> Ahora (últimos 30 min)</span>
+              <strong>{{ fmt(datos.ahora) }}</strong>
+            </div>
+            <div class="tarjeta">
+              <span><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Desde el celular</span>
+              <strong>{{ movil }}%</strong>
+            </div>
+          </div>
+
+          <section v-if="datos.porDia.length > 1" class="caja">
+            <h3><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Páginas vistas por día</h3>
+            <GraficoDias
+              :dias="datos.porDia.map((d) => ({ fecha: d._id, n: d.visitas, extra: `${fmt(d.visitantes)} visitantes` }))"
+              unidad="vistas"
+            />
+          </section>
+
+          <div class="listas">
+            <ListaTop titulo="Páginas más vistas" icono="fa-solid fa-file-lines" :filas="paginas(datos.paginas)" />
+            <ListaTop titulo="De dónde llegan" icono="fa-solid fa-share-nodes" :filas="fuentes(datos.fuentes)" vacio="Todo directo por ahora." />
+            <ListaTop titulo="Países" icono="fa-solid fa-earth-americas" :filas="paises(datos.paises)" />
+            <ListaTop
+              titulo="Ciudades"
+              icono="fa-solid fa-city"
+              :filas="datos.ciudades.map((c) => ({ nombre: c._id || 'Desconocida', n: c.n, icono: 'fa-solid fa-location-dot' }))"
+            />
+          </div>
+        </section>
+      </template>
     </div>
   </PanelLayout>
 </template>
 
 <style scoped lang="scss">
-.caja {
-  background: #161616;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 1rem;
-  padding: 1.5rem;
-}
-h1 {
-  font-size: 2rem;
-  line-height: 1.2;
-  margin: 0;
-}
-h2 {
-  font-size: 1.25rem;
-  margin: 0 0 1rem;
-}
-input,
-button {
-  font: inherit;
-  font-size: 1.15rem;
-  border-radius: 0.6rem;
-}
-input {
-  padding: 0.9rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #0d0d0d;
-  color: #fff;
-}
-button {
-  padding: 0.75rem 1.1rem;
-  border: 1px solid #fff;
-  background: #fff;
-  color: #0a0a0a;
-  font-weight: 600;
-  cursor: pointer;
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-}
-:is(input, button):focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-.error {
-  color: #ff7b7b;
-  margin: 0;
-}
-.nota {
-  color: #bdbdbd;
-  margin: 0.5rem 0 0;
-}
+$cian: #25f4ee;
+$rojo: #fe2c55;
+$superficie: #141418;
+$borde: rgba(255, 255, 255, 0.08);
+$tinta-suave: #a1a1aa;
+
+// Celular primero: una columna; las pantallas grandes suman columnas más abajo.
 .tablero {
-  max-width: 72rem;
-  margin: 0 auto;
+  max-inline-size: 72rem;
+  margin-inline: auto;
   display: grid;
   gap: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 .cabeza {
+  display: grid;
+  gap: 1rem;
+}
+.titulo {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-}
-.bloque {
-  font-size: 1.6rem;
-  margin: 1rem 0 0;
-  small {
-    display: block;
-    font-size: 1rem;
-    font-weight: 400;
-    color: #bdbdbd;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    line-height: 1.15;
+    text-wrap: balance;
   }
-}
-.vercel {
-  color: #bdbdbd;
-  margin-inline-end: auto;
+  a {
+    color: $tinta-suave;
+    font-size: 0.95rem;
+    &:hover { color: #fff; }
+    i { font-size: 0.75rem; }
+  }
 }
 .rangos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 1px solid $borde;
+  border-radius: 0.85rem;
+  background: $superficie;
   button {
-    background: transparent;
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.25);
-    font-weight: 400;
-    &[aria-pressed='true'] {
-      background: #fff;
-      color: #0a0a0a;
-    }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: none;
+    color: $tinta-suave;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover { color: #fff; }
+    &[aria-pressed='true'] { background: #fff; color: #0a0a0a; }
+    &:focus-visible { outline: 2px solid $cian; outline-offset: 2px; }
   }
 }
+.estado {
+  margin: 0;
+  min-block-size: 1.5em; // reserva el renglón para que el aviso no empuje la página
+  color: $cian;
+  font-size: 0.95rem;
+}
+.giro { animation: girar 0.8s linear infinite; }
+@keyframes girar { to { rotate: 360deg; } }
+
+.seccion {
+  display: grid;
+  gap: 1rem;
+  & + & {
+    margin-block-start: 1.5rem;
+    padding-block-start: 2rem;
+    border-block-start: 1px solid $borde;
+  }
+}
+h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.25;
+  i { color: $cian; margin-inline-end: 0.35rem; }
+  small {
+    display: block;
+    margin-block-start: 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: $tinta-suave;
+  }
+}
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  i { color: $cian; }
+}
+.caja {
+  padding: 1.25rem;
+  border: 1px solid $borde;
+  border-radius: 1rem;
+  background: $superficie;
+}
+
 .tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1rem;
-  div {
-    background: #161616;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
-    padding: 1.25rem 1.5rem;
-    display: grid;
-    gap: 0.35rem;
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.tarjeta {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid $borde;
+  border-radius: 1rem;
+  background: $superficie;
   span {
-    color: #bdbdbd;
+    color: $tinta-suave;
+    font-size: 0.95rem;
+    i { color: $cian; inline-size: 1.1rem; margin-inline-end: 0.25rem; }
   }
   strong {
-    font-size: 2.25rem;
-    font-variant-numeric: tabular-nums;
-  }
-}
-.barras {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  block-size: 10rem;
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  li {
-    flex: 1;
-    block-size: 100%;
-    display: flex;
-    align-items: flex-end;
-  }
-  .barra {
-    inline-size: 100%;
-    min-block-size: 2px;
-    background: #fff;
-    border-radius: 2px 2px 0 0;
-  }
-  li:hover .barra {
-    background: #bdbdbd;
-  }
-}
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.listas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  gap: 1.25rem;
-}
-.filas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.35rem;
-  li {
-    position: relative;
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    padding: 0.45rem 0.6rem;
-  }
-  .fondo {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 0.4rem;
-  }
-  .nombre {
-    position: relative;
-    min-width: 0;
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+    line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .num {
-    position: relative;
-    font-variant-numeric: tabular-nums;
-    color: #bdbdbd;
+  small { color: $tinta-suave; font-size: 0.9rem; }
+  &:is(.principal, .ancha) { grid-column: 1 / -1; }
+  &.principal {
+    strong { font-size: clamp(2.5rem, 2rem + 2.5vw, 3.5rem); }
   }
+  .fuente { display: flex; align-items: center; gap: 0.5rem; font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem); }
+  .en-vivo { color: #4ade80; font-size: 0.65rem; vertical-align: middle; }
+}
+
+.listas {
+  display: grid;
+  gap: 1rem;
+}
+
+.alerta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba($rojo, 0.4);
+  border-radius: 0.85rem;
+  background: rgba($rojo, 0.08);
+  color: #fecdd3;
+  i { color: $rojo; }
+  span { flex: 1 1 12rem; }
+  button {
+    min-block-size: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 0.6rem;
+    background: none;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  }
+}
+
+// --- Esqueleto de carga ---
+.esqueleto {
+  display: grid;
+  gap: 1rem;
+}
+.hueso {
+  display: block;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #18181c 0%, #24242a 50%, #18181c 100%) 0 0 / 200% 100%;
+  animation: brillo 1.4s ease-in-out infinite;
+}
+.titulo-h { block-size: 2.5rem; inline-size: min(100%, 18rem); border-radius: 0.6rem; }
+.tarjeta-h { block-size: 6.5rem; }
+.tarjeta-h:first-child { grid-column: 1 / -1; block-size: 8rem; }
+.tarjeta-h:last-child { grid-column: 1 / -1; }
+.grafico-h { block-size: 19rem; }
+.lista-h { block-size: 22rem; }
+@keyframes brillo { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hueso, .giro { animation: none; }
+}
+
+@media (min-width: 40rem) {
+  .rangos { justify-self: start; }
+  .rangos button { padding-inline: 1rem; }
+}
+@media (min-width: 64rem) {
+  .tarjetas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tarjeta:is(.principal, .ancha), .tarjeta-h:is(:first-child, :last-child) { grid-column: auto; }
+  .tarjeta.principal { strong { font-size: clamp(2.25rem, 1.8rem + 1.5vw, 3rem); } }
+  .tarjeta-h:first-child { block-size: 6.5rem; }
+  .listas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
