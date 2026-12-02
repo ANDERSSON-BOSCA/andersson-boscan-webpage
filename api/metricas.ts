@@ -1,7 +1,7 @@
 // Datos del panel /metricas. Solo responde con el código METRICAS_CODIGO
 // (variable de Vercel; el repo es público).
 import { timingSafeEqual } from 'node:crypto'
-import { vercelDiario, visitas } from './_visitas.js'
+import { vercelCache, vercelDiario, visitas } from './_visitas.js'
 import { authorized } from './tiktok/_lib.js'
 
 type Req = { method?: string; body?: any; headers: Record<string, string | string[] | undefined> }
@@ -24,6 +24,18 @@ const top = (campo: string, n: number) => [
 const VERCEL = 'https://api.vercel.com/v2/observability/query?teamId=team_ZB0eFNsqFQo6bL8QgAMAWUHa'
 const HUMANOS_HTML = "content_type eq 'text/html; charset=utf-8' and bot_category eq '' and environment eq 'production'"
 const DIA = 86_400_000
+const FRESCO = 10 * 60_000 // Vercel tarda en consolidar sus números; 10 min de caché no pierde nada
+
+async function vercelConCache(desde: Date, dias: number) {
+  const cache = await vercelCache()
+  const hit = await cache.findOne({ _id: String(dias) })
+  if (hit && Date.now() - hit.t.getTime() < FRESCO) return hit.datos
+  const datos = await vercel(desde)
+  if (!('error' in datos)) await cache.updateOne({ _id: String(dias) }, { $set: { t: new Date(), datos } }, { upsert: true })
+  // Si Vercel falla o se demora, mejor mostrar lo último que se tuvo que un error.
+  else if (hit) return hit.datos
+  return datos
+}
 
 async function vercel(desde: Date) {
   const token = process.env.VERCEL_TOKEN_METRICAS
@@ -97,8 +109,11 @@ export default async function handler(req: Req, res: Res) {
   if (desde > new Date()) desde.setUTCDate(desde.getUTCDate() - 1)
   desde.setUTCDate(desde.getUTCDate() - (dias - 1))
 
+  // parte: 'vercel' | 'propio' para que el panel pinte cada bloque apenas llega; sin parte, ambos.
+  const parte = body.parte
+  if (parte === 'vercel') return res.status(200).json({ dias, vercel: await vercelConCache(desde, dias) })
   const col = await visitas()
-  const deVercel = vercel(desde)
+  const deVercel = parte === 'propio' ? undefined : vercelConCache(desde, dias)
   const [d] = await col
     .aggregate(
       [
@@ -136,6 +151,6 @@ export default async function handler(req: Req, res: Res) {
     paises: d.paises,
     ciudades: d.ciudades,
     dispositivos: d.dispositivos,
-    vercel: await deVercel,
+    ...(deVercel && { vercel: await deVercel }),
   })
 }

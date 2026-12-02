@@ -24,6 +24,9 @@ async function db() {
 // Totales diarios de páginas vistas según Vercel (su detalle caduca a los ~30 días).
 export const vercelDiario = async () => (await db()).collection<{ _id: string; visitas: number }>('vercel_diario')
 
+// Última respuesta de Vercel por rango, para no esperarle 3–15 s en cada visita al panel.
+export const vercelCache = async () => (await db()).collection<{ _id: string; t: Date; datos: unknown }>('vercel_cache')
+
 export async function visitas(): Promise<Collection<Visita>> {
   const col = (await db()).collection<Visita>('visitas')
   indice ??= col.createIndex({ t: 1 }).catch(() => (indice = undefined))

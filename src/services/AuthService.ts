@@ -15,6 +15,7 @@ export function sesion(): string {
 
 export function cerrarSesion() {
   for (const k of CLAVES) localStorage.removeItem(k)
+  for (const k of Object.keys(localStorage)) if (k.startsWith('metricas:')) localStorage.removeItem(k) // copia local de MetricasView
 }
 
 class AuthService extends APIBase {

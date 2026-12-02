@@ -20,8 +20,8 @@ type Datos = {
   paises: Fila[]
   ciudades: Fila[]
   dispositivos: Fila[]
-  vercel: { error: string } | Vercel
 }
+type DeVercel = { error: string } | Vercel
 
 const RANGOS = [
   { n: 1, txt: 'Hoy' },
@@ -34,31 +34,67 @@ const RANGOS = [
 const router = useRouter()
 const dias = ref(30)
 const datos = ref<Datos | null>(null)
+const vercel = ref<DeVercel | null>(null)
 const error = ref('')
-const cargando = ref(false)
+const cargandoPropio = ref(false)
+const cargandoVercel = ref(false)
+const cargando = computed(() => cargandoPropio.value || cargandoVercel.value)
 
-async function cargar() {
-  cargando.value = true
-  error.value = ''
-  const pedido = dias.value
+// Lo último visto se muestra al instante mientras llega lo nuevo (se borra al cerrar sesión).
+const llave = (parte: string, n: number) => `metricas:${parte}:${n}`
+const leer = <T,>(k: string): T | null => {
   try {
-    const r = await fetch('/api/metricas', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion()}` },
-      body: JSON.stringify({ dias: pedido }),
-    })
-    if (r.status === 401) {
-      cerrarSesion()
-      return router.replace({ path: '/acceso-eureka', query: { r: '/metricas' } })
-    }
-    const d = await r.json().catch(() => ({}))
-    if (!r.ok) throw new Error(d.error || 'No se pudieron leer las métricas.')
-    if (pedido === dias.value) datos.value = d // un clic posterior gana
-  } catch (e) {
-    if (pedido === dias.value) error.value = (e as Error).message
-  } finally {
-    if (pedido === dias.value) cargando.value = false
+    return JSON.parse(localStorage.getItem(k) ?? 'null')
+  } catch {
+    return null
   }
+}
+const guardar = (k: string, v: unknown) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v))
+  } catch {}
+}
+
+// Cada bloque se pide por separado: el contador propio responde en ~1 s y Vercel puede tardar más.
+async function pedir(parte: 'propio' | 'vercel', n: number) {
+  const r = await fetch('/api/metricas', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion()}` },
+    body: JSON.stringify({ dias: n, parte }),
+  })
+  if (r.status === 401) {
+    cerrarSesion()
+    router.replace({ path: '/acceso-eureka', query: { r: '/metricas' } })
+    return null
+  }
+  const d = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(d.error || 'No se pudieron leer las métricas.')
+  return d
+}
+
+function cargar() {
+  const n = dias.value
+  error.value = ''
+  datos.value = leer<Datos>(llave('propio', n))
+  vercel.value = leer<DeVercel>(llave('vercel', n))
+  cargandoPropio.value = cargandoVercel.value = true
+  const vigente = () => n === dias.value // un clic posterior gana
+
+  pedir('propio', n)
+    .then((d) => {
+      if (d && vigente()) guardar(llave('propio', n), (datos.value = d))
+    })
+    .catch((e) => vigente() && (error.value = (e as Error).message))
+    .finally(() => vigente() && (cargandoPropio.value = false))
+
+  pedir('vercel', n)
+    .then((d) => {
+      if (!d?.vercel || !vigente()) return
+      vercel.value = d.vercel
+      if (!('error' in d.vercel)) guardar(llave('vercel', n), d.vercel)
+    })
+    .catch((e) => vigente() && (vercel.value = { error: (e as Error).message }))
+    .finally(() => vigente() && (cargandoVercel.value = false))
 }
 cargar()
 
@@ -130,8 +166,8 @@ const paises = (filas: Fila[]) =>
   })
 
 // --- Vercel ---
-const vc = computed(() => (datos.value && !('error' in datos.value.vercel) ? datos.value.vercel : null))
-const vcError = computed(() => (datos.value && 'error' in datos.value.vercel ? datos.value.vercel.error : ''))
+const vc = computed(() => (vercel.value && !('error' in vercel.value) ? vercel.value : null))
+const vcError = computed(() => (vercel.value && 'error' in vercel.value ? vercel.value.error : ''))
 const vcResumen = computed(() => {
   const v = vc.value
   if (!v) return null
@@ -175,7 +211,7 @@ const movil = computed(() => {
           </button>
         </div>
         <p class="estado" role="status">
-          <template v-if="cargando">Cargando {{ textoRango }}…</template>
+          <template v-if="cargando">{{ datos || vc ? 'Actualizando' : 'Cargando' }} {{ textoRango }}…</template>
         </p>
       </header>
 
@@ -185,24 +221,22 @@ const movil = computed(() => {
         <button type="button" @click="cargar">Reintentar</button>
       </div>
 
-      <!-- Esqueleto: mismo esqueleto que la página real para que nada salte al llegar los datos -->
-      <div v-if="cargando" class="esqueleto" aria-hidden="true">
-        <span class="hueso titulo-h" />
-        <div class="tarjetas">
-          <span v-for="i in 4" :key="i" class="hueso tarjeta-h" />
-        </div>
-        <span class="hueso grafico-h" />
-        <div class="listas">
-          <span v-for="i in 2" :key="i" class="hueso lista-h" />
-        </div>
-      </div>
-
-      <template v-else-if="datos">
-        <section class="seccion" aria-labelledby="t-vercel">
+      <section class="seccion" aria-labelledby="t-vercel">
           <h2 id="t-vercel">
             <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Según Vercel
             <small>Páginas que vio gente (sin bots) · Vercel guarda solo los últimos 30 días</small>
           </h2>
+
+          <!-- Esqueleto con la forma de la sección, para que nada salte al llegar los datos -->
+          <div v-if="!vercel && cargandoVercel" class="esqueleto" aria-hidden="true">
+            <div class="tarjetas">
+              <span v-for="i in 4" :key="i" class="hueso tarjeta-h" />
+            </div>
+            <span class="hueso grafico-h" />
+            <div class="listas">
+              <span v-for="i in 2" :key="i" class="hueso lista-h" />
+            </div>
+          </div>
 
           <div v-if="vcError" class="alerta" role="alert">
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -245,11 +279,18 @@ const movil = computed(() => {
           </template>
         </section>
 
-        <section class="seccion" aria-labelledby="t-propio">
+      <section class="seccion" aria-labelledby="t-propio">
           <h2 id="t-propio">
             <i class="fa-solid fa-users" aria-hidden="true"></i> Contador propio
             <small>Visitantes únicos, ciudades y celular · desde el 1 de diciembre de 2026</small>
           </h2>
+          <div v-if="!datos && cargandoPropio" class="esqueleto" aria-hidden="true">
+            <div class="tarjetas">
+              <span v-for="i in 4" :key="i" class="hueso tarjeta-h propio" />
+            </div>
+            <span class="hueso grafico-h" />
+          </div>
+          <template v-else-if="datos">
           <div class="tarjetas">
             <div class="tarjeta">
               <span><i class="fa-solid fa-eye" aria-hidden="true"></i> Páginas vistas</span>
@@ -287,8 +328,8 @@ const movil = computed(() => {
               :filas="datos.ciudades.map((c) => ({ nombre: c._id || 'Desconocida', n: c.n, icono: 'fa-solid fa-location-dot' }))"
             />
           </div>
+          </template>
         </section>
-      </template>
     </div>
   </PanelLayout>
 </template>
@@ -478,10 +519,10 @@ h3 {
   background: linear-gradient(90deg, #18181c 0%, #24242a 50%, #18181c 100%) 0 0 / 200% 100%;
   animation: brillo 1.4s ease-in-out infinite;
 }
-.titulo-h { block-size: 2.5rem; inline-size: min(100%, 18rem); border-radius: 0.6rem; }
 .tarjeta-h { block-size: 6.5rem; }
 .tarjeta-h:first-child { grid-column: 1 / -1; block-size: 8rem; }
 .tarjeta-h:last-child { grid-column: 1 / -1; }
+.tarjeta-h.propio { grid-column: auto; block-size: 6.5rem; }
 .grafico-h { block-size: 19rem; }
 .lista-h { block-size: 22rem; }
 @keyframes brillo { to { background-position: -200% 0; } }
