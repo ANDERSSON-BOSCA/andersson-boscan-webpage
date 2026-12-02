@@ -14,6 +14,9 @@ type Datos = {
   paises: Fila[]
   ciudades: Fila[]
   dispositivos: Fila[]
+  vercel:
+    | { error: string }
+    | { vistas: number; porDia: { _id: string; visitas: number }[]; paginas: Fila[]; paises: Fila[]; fuentes: Fila[] }
 }
 
 const leer = () => {
@@ -69,6 +72,18 @@ const nombrePais = (c: string) => {
   }
 }
 const maxDia = computed(() => Math.max(1, ...(datos.value?.porDia.map((d) => d.visitas) ?? [])))
+const vc = computed(() => (datos.value && !('error' in datos.value.vercel) ? datos.value.vercel : null))
+const vcError = computed(() => (datos.value && 'error' in datos.value.vercel ? datos.value.vercel.error : ''))
+const maxVc = computed(() => Math.max(1, ...(vc.value?.porDia.map((d) => d.visitas) ?? [])))
+const listasVc = computed(() =>
+  vc.value
+    ? [
+        { titulo: 'Páginas más vistas', filas: vc.value.paginas, nombre: (s: string) => s },
+        { titulo: 'De dónde llegan', filas: vc.value.fuentes, nombre: (s: string) => s },
+        { titulo: 'Países', filas: vc.value.paises, nombre: nombrePais },
+      ]
+    : [],
+)
 const movil = computed(() => {
   const t = datos.value?.dispositivos.reduce((s, d) => s + d.n, 0) || 1
   return Math.round(((datos.value?.dispositivos.find((d) => d._id === 'movil')?.n ?? 0) * 100) / t)
@@ -116,6 +131,38 @@ const listas = computed(() =>
       </header>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
+      <h2 class="bloque">Según Vercel <small>páginas que vio gente (sin bots) · historial de hasta 30 días</small></h2>
+      <p v-if="vcError" class="error" role="alert">{{ vcError }}</p>
+      <template v-if="vc">
+        <section class="tarjetas">
+          <div><span>Páginas vistas</span><strong>{{ fmt(vc.vistas) }}</strong></div>
+        </section>
+        <section v-if="vc.porDia.length > 1" class="caja">
+          <h2>Por día</h2>
+          <ol class="barras">
+            <li v-for="d in vc.porDia" :key="d._id" :title="`${d._id}: ${fmt(d.visitas)} vistas`">
+              <span class="barra" :style="{ blockSize: `${(d.visitas / maxVc) * 100}%` }" />
+              <span class="sr">{{ d._id }}: {{ fmt(d.visitas) }} vistas</span>
+            </li>
+          </ol>
+          <p class="nota">{{ vc.porDia[0]?._id }} → {{ vc.porDia.at(-1)?._id }}</p>
+        </section>
+        <div class="listas">
+          <section v-for="l in listasVc" :key="l.titulo" class="caja">
+            <h2>{{ l.titulo }}</h2>
+            <p v-if="!l.filas.length" class="nota">Sin datos.</p>
+            <ul class="filas">
+              <li v-for="f in l.filas" :key="f._id">
+                <span class="fondo" :style="{ inlineSize: `${(f.n / (l.filas[0]?.n ?? 1)) * 100}%` }" />
+                <span class="nombre">{{ l.nombre(f._id) }}</span>
+                <span class="num">{{ fmt(f.n) }}</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </template>
+
+      <h2 class="bloque">Contador propio <small>visitantes únicos, ciudades y celular · desde el 1 de diciembre de 2026</small></h2>
       <section class="tarjetas" :aria-busy="cargando">
         <div><span>Páginas vistas</span><strong>{{ fmt(datos.visitas) }}</strong></div>
         <div><span>Visitantes únicos</span><strong>{{ fmt(datos.visitantes) }}</strong></div>
@@ -235,6 +282,16 @@ button {
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
+}
+.bloque {
+  font-size: 1.6rem;
+  margin: 1rem 0 0;
+  small {
+    display: block;
+    font-size: 1rem;
+    font-weight: 400;
+    color: #bdbdbd;
+  }
 }
 .vercel {
   color: #bdbdbd;

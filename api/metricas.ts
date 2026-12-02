@@ -1,7 +1,7 @@
 // Datos del panel /metricas. Solo responde con el código METRICAS_CODIGO
 // (variable de Vercel; el repo es público).
 import { timingSafeEqual } from 'node:crypto'
-import { visitas } from './_visitas.js'
+import { vercelDiario, visitas } from './_visitas.js'
 
 type Req = { method?: string; body?: any }
 type Res = { status(code: number): Res; setHeader(name: string, value: string): void; json(body: unknown): void }
@@ -17,6 +17,67 @@ const top = (campo: string, n: number) => [
   { $sort: { n: -1 } },
   { $limit: n },
 ]
+
+// ── Vercel Observability: cada petición que sirvió Vercel, con ~30 días de detalle.
+// Páginas vistas = respuestas HTML a quien Vercel no marca como bot.
+const VERCEL = 'https://api.vercel.com/v2/observability/query?teamId=team_ZB0eFNsqFQo6bL8QgAMAWUHa'
+const HUMANOS_HTML = "content_type eq 'text/html; charset=utf-8' and bot_category eq '' and environment eq 'production'"
+const DIA = 86_400_000
+
+async function vercel(desde: Date) {
+  const token = process.env.VERCEL_TOKEN_METRICAS
+  if (!token) return { error: 'Falta la variable VERCEL_TOKEN_METRICAS en Vercel.' }
+  // Vercel rechaza filtros que empiecen hace más de ~30 días.
+  const ini = new Date(Math.max(desde.getTime(), Date.now() - 29 * DIA))
+  const q = async (groupBy: string[], limit = 10) => {
+    const r = await fetch(VERCEL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scope: { type: 'project', ownerId: 'team_ZB0eFNsqFQo6bL8QgAMAWUHa', projectIds: ['prj_NWLL2FKRCgTM1ENSJknW7cbYY8lO'] },
+        metric: 'vercel.request.count',
+        aggregation: 'sum',
+        groupBy,
+        limit,
+        filter: HUMANOS_HTML,
+        startTime: ini.toISOString(),
+        endTime: new Date().toISOString(),
+        granularity: { days: 1 },
+        bucketTimezone: TZ,
+      }),
+    })
+    const d = (await r.json()) as { data?: Record<string, any>[]; summary?: Record<string, any>[]; error?: { message?: string } }
+    if (!r.ok) throw new Error(d.error?.message ?? `Vercel ${r.status}`)
+    return d
+  }
+  const filas = (d: Awaited<ReturnType<typeof q>>, k: string) =>
+    (d.summary ?? []).map((x) => ({ _id: String(x[k] ?? ''), n: x.vercel_request_count_sum as number })).filter((x) => x.n > 0)
+  try {
+    const [total, paginas, paises, fuentes] = await Promise.all([
+      q([]),
+      q(['request_path'], 25),
+      q(['client_ip_country'], 10),
+      q(['referrer_hostname'], 16),
+    ])
+    const porDia = (total.data ?? []).map((x) => ({
+      _id: new Date(x.timestamp).toLocaleDateString('en-CA', { timeZone: TZ }),
+      visitas: x.vercel_request_count_sum as number,
+    }))
+    // Vercel borra el detalle a los ~30 días: los totales diarios se guardan en Mongo y se suman a lo viejo.
+    const col = await vercelDiario()
+    if (porDia.length) await col.bulkWrite(porDia.map((d) => ({ updateOne: { filter: { _id: d._id }, update: { $set: { visitas: d.visitas } }, upsert: true } })))
+    const guardados = await col.find({ _id: { $gte: desde.toLocaleDateString('en-CA', { timeZone: TZ }) } }).sort({ _id: 1 }).toArray()
+    return {
+      vistas: guardados.reduce((s, d) => s + d.visitas, 0),
+      porDia: guardados,
+      paginas: filas(paginas, 'request_path'),
+      paises: filas(paises, 'client_ip_country'),
+      fuentes: filas(fuentes, 'referrer_hostname').filter((x) => x._id && !x._id.endsWith('boscanymoni.com')),
+    }
+  } catch (e) {
+    return { error: `Vercel: ${(e as Error).message}` }
+  }
+}
 
 export default async function handler(req: Req, res: Res) {
   res.setHeader('Cache-Control', 'no-store')
@@ -36,6 +97,7 @@ export default async function handler(req: Req, res: Res) {
   desde.setUTCDate(desde.getUTCDate() - (dias - 1))
 
   const col = await visitas()
+  const deVercel = vercel(desde)
   const [d] = await col
     .aggregate(
       [
@@ -73,5 +135,6 @@ export default async function handler(req: Req, res: Res) {
     paises: d.paises,
     ciudades: d.ciudades,
     dispositivos: d.dispositivos,
+    vercel: await deVercel,
   })
 }

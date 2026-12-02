@@ -13,12 +13,19 @@ export interface Visita {
 
 let indice: Promise<unknown> | undefined
 
-export async function visitas(): Promise<Collection<Visita>> {
+async function db() {
   const uri = process.env.MONGODB_URI
   if (!uri) throw new Error('MONGODB_URI no está configurado en Vercel')
   const g = globalThis as unknown as { __tiktokMongo?: Promise<MongoClient> } // mismo cliente que TikTok y X
   if (!g.__tiktokMongo) g.__tiktokMongo = new MongoClient(uri).connect()
-  const col = (await g.__tiktokMongo).db('andersson').collection<Visita>('visitas')
+  return (await g.__tiktokMongo).db('andersson')
+}
+
+// Totales diarios de páginas vistas según Vercel (su detalle caduca a los ~30 días).
+export const vercelDiario = async () => (await db()).collection<{ _id: string; visitas: number }>('vercel_diario')
+
+export async function visitas(): Promise<Collection<Visita>> {
+  const col = (await db()).collection<Visita>('visitas')
   indice ??= col.createIndex({ t: 1 }).catch(() => (indice = undefined))
   return col
 }
