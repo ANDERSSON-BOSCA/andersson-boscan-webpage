@@ -1,33 +1,31 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import PanelLayout from '../components/PanelLayout.vue'
+import { cerrarSesion, sesion } from '../services/AuthService'
 
-// Página /mcp: con el código, entrega la URL del conector MCP del sitio para
-// pegarla en Claude. El código se valida en /api/acceso-mcp (nunca aquí).
-const codigo = ref('')
+// Página /mcp (panel interno): con la sesión del login entrega la URL del
+// conector MCP del sitio para pegarla en Claude (la valida /api/acceso-mcp).
+const router = useRouter()
 const url = ref('')
 const error = ref('')
-const cargando = ref(false)
 const copiado = ref(false)
+const auth = () => ({ Authorization: `Bearer ${sesion()}` })
 
-async function entrar() {
-  if (!codigo.value.trim() || cargando.value) return
-  cargando.value = true
-  error.value = ''
+onMounted(async () => {
   try {
-    const r = await fetch('/api/acceso-mcp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ codigo: codigo.value.trim() }),
-    })
+    const r = await fetch('/api/acceso-mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: '{}' })
+    if (r.status === 401) {
+      cerrarSesion()
+      return router.replace({ path: '/acceso-eureka', query: { r: '/mcp' } })
+    }
     const d = await r.json().catch(() => ({}))
-    if (!r.ok) throw new Error(d.error || 'No se pudo verificar el código.')
+    if (!r.ok) throw new Error(d.error || 'No se pudo obtener el enlace.')
     url.value = d.url
   } catch (e) {
     error.value = (e as Error).message
-  } finally {
-    cargando.value = false
   }
-}
+})
 
 async function copiar() {
   await navigator.clipboard.writeText(url.value)
@@ -126,7 +124,7 @@ async function enviar(cuerpo: BodyInit, json = false) {
   for (let intento = 0; ; intento++) {
     const r = await fetch('/api/subir', {
       method: 'POST',
-      headers: { 'x-codigo': codigo.value.trim(), 'Content-Type': json ? 'application/json' : 'application/octet-stream' },
+      headers: { ...auth(), 'Content-Type': json ? 'application/json' : 'application/octet-stream' },
       body: cuerpo,
     })
     const d = await r.json().catch(() => ({}))
@@ -166,27 +164,12 @@ async function subir() {
 </script>
 
 <template>
-  <main class="conector">
+  <PanelLayout>
     <div class="caja">
       <h1>Conecta tu página a Claude</h1>
 
-      <form v-if="!url" class="paso" @submit.prevent="entrar">
-        <label for="codigo">Escribe tu código de acceso</label>
-        <input
-          id="codigo"
-          v-model="codigo"
-          type="password"
-          inputmode="numeric"
-          autocomplete="off"
-          autofocus
-          placeholder="Código"
-        />
-        <button type="submit" :disabled="cargando || !codigo.trim()">
-          {{ cargando ? 'Verificando…' : 'Entrar' }}
-        </button>
-        <p v-if="error" class="error">{{ error }}</p>
-      </form>
-
+      <p v-if="error" class="error">{{ error }}</p>
+      <p v-else-if="!url" class="nota">Cargando…</p>
       <template v-else>
         <p class="intro">Copia este enlace. Es tu llave para cambiar la página desde Claude: no lo compartas.</p>
         <div class="enlace">
@@ -248,18 +231,10 @@ async function subir() {
         </section>
       </template>
     </div>
-  </main>
+  </PanelLayout>
 </template>
 
 <style scoped lang="scss">
-.conector {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 2rem 1.25rem;
-  background: #0a0a0a;
-  color: #fff;
-}
 
 .caja {
   width: 100%;
@@ -276,15 +251,6 @@ h1 {
   margin: 0 0 1.5rem;
 }
 
-.paso {
-  display: grid;
-  gap: 0.85rem;
-
-  label {
-    font-size: 1.15rem;
-    color: #bdbdbd;
-  }
-}
 
 input {
   font: inherit;

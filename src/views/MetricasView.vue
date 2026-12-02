@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import PanelLayout from '../components/PanelLayout.vue'
+import { cerrarSesion, sesion } from '../services/AuthService'
 
 // Página /metricas: tráfico del sitio (public/visita.js → api/visita.ts).
-// El código se valida en /api/metricas; aquí solo se guarda en la pestaña.
+// La sesión del login se valida en /api/metricas.
 type Fila = { _id: string; n: number }
 type Datos = {
   visitas: number
@@ -19,43 +22,36 @@ type Datos = {
     | { vistas: number; porDia: { _id: string; visitas: number }[]; paginas: Fila[]; paises: Fila[]; fuentes: Fila[] }
 }
 
-const leer = () => {
-  try {
-    return sessionStorage.getItem('metricas_codigo') ?? ''
-  } catch {
-    return ''
-  }
-}
-const codigo = ref(leer())
+const router = useRouter()
 const dias = ref(30)
 const datos = ref<Datos | null>(null)
 const error = ref('')
 const cargando = ref(false)
 
 async function cargar() {
-  if (!codigo.value.trim() || cargando.value) return
+  if (cargando.value) return
   cargando.value = true
   error.value = ''
   try {
     const r = await fetch('/api/metricas', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ codigo: codigo.value.trim(), dias: dias.value }),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion()}` },
+      body: JSON.stringify({ dias: dias.value }),
     })
+    if (r.status === 401) {
+      cerrarSesion()
+      return router.replace({ path: '/acceso-eureka', query: { r: '/metricas' } })
+    }
     const d = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(d.error || 'No se pudieron leer las métricas.')
     datos.value = d
-    try {
-      sessionStorage.setItem('metricas_codigo', codigo.value.trim())
-    } catch {}
   } catch (e) {
     error.value = (e as Error).message
-    if (!datos.value) codigo.value = ''
   } finally {
     cargando.value = false
   }
 }
-if (codigo.value) cargar()
+cargar()
 
 function rango(n: number) {
   dias.value = n
@@ -101,16 +97,10 @@ const listas = computed(() =>
 </script>
 
 <template>
-  <main class="metricas">
-    <form v-if="!datos" class="caja acceso" @submit.prevent="cargar">
-      <h1>Métricas del sitio</h1>
-      <label for="codigo">Código de acceso</label>
-      <input id="codigo" v-model="codigo" type="password" autocomplete="current-password" required />
-      <button type="submit" :disabled="cargando">{{ cargando ? 'Verificando…' : 'Entrar' }}</button>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-    </form>
-
-    <div v-else class="panel">
+  <PanelLayout>
+    <p v-if="!datos && cargando" class="nota">Cargando métricas…</p>
+    <p v-if="!datos && error" class="error" role="alert">{{ error }}</p>
+    <div v-if="datos" class="tablero">
       <header class="cabeza">
         <h1>Tráfico de boscanymoni.com</h1>
         <a class="vercel" href="https://vercel.com/proyectos-de-diego/andersson-boscan-webpage/analytics" target="_blank" rel="noopener">
@@ -199,31 +189,15 @@ const listas = computed(() =>
         </section>
       </div>
     </div>
-  </main>
+  </PanelLayout>
 </template>
 
 <style scoped lang="scss">
-.metricas {
-  min-height: 100vh;
-  padding: 2rem 1rem;
-  background: #0a0a0a;
-  color: #fff;
-}
 .caja {
   background: #161616;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 1rem;
   padding: 1.5rem;
-}
-.acceso {
-  max-width: 28rem;
-  margin: 15vh auto 0;
-  display: grid;
-  gap: 0.85rem;
-  label {
-    color: #bdbdbd;
-    font-size: 1.15rem;
-  }
 }
 h1 {
   font-size: 2rem;
@@ -270,7 +244,7 @@ button {
   color: #bdbdbd;
   margin: 0.5rem 0 0;
 }
-.panel {
+.tablero {
   max-width: 72rem;
   margin: 0 auto;
   display: grid;

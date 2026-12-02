@@ -2,6 +2,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { tiktokService, type TiktokAccount } from '../services/TiktokService'
+import { cerrarSesion } from '../services/AuthService'
+import PanelLayout from '../components/PanelLayout.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,7 +19,6 @@ const CUENTAS = [
   { handle: 'yeyodev' },
 ]
 
-const seccion = ref<'tiktok' | 'sitio'>('tiktok')
 const cargando = ref(true)
 const sinClave = ref(false)
 const aviso = ref<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
@@ -39,7 +40,7 @@ const conectadas = computed(() => filas.value.filter((f) => f.account).length)
 const fecha = (ms?: number) => (ms ? new Date(ms).toLocaleDateString('es', { dateStyle: 'long' }) : '')
 
 const salir = (renovar = false) => {
-  for (const k of ['access_token', 'tiktok_panel_key']) localStorage.removeItem(k)
+  cerrarSesion()
   router.replace(renovar ? '/acceso-eureka?renovar=1' : '/acceso-eureka')
 }
 
@@ -145,35 +146,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="panel">
-    <aside class="sidebar">
-      <div class="marca">
-        <span class="logo" aria-hidden="true">B&amp;M</span>
-        <span><strong>Boscán &amp; La Moni</strong><small>Panel de integraciones</small></span>
-      </div>
-      <nav aria-label="Secciones del panel">
-        <button type="button" class="item" :aria-current="seccion === 'tiktok' ? 'page' : undefined" @click="seccion = 'tiktok'">
-          <i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok <span class="badge">{{ conectadas }}/{{ filas.length }}</span>
-        </button>
-        <a class="item" href="https://clipper.boscanymoni.com" target="_blank" rel="noopener">
-          <i class="fa-solid fa-scissors" aria-hidden="true"></i> Clipper <i class="fa-solid fa-arrow-up-right-from-square badge" aria-hidden="true"></i>
-        </a>
-        <button type="button" class="item" :aria-current="seccion === 'sitio' ? 'page' : undefined" @click="seccion = 'sitio'">
-          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar el sitio
-        </button>
-      </nav>
-      <button
-        type="button"
-        class="item salir"
-        aria-label="Cerrar sesión"
-        @click="confirmar({ titulo: '¿Cerrar sesión?', texto: 'Tendrás que volver a entrar con tu correo y contraseña.', accion: 'Cerrar sesión', hacer: salir })"
-      >
-        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> <span>Cerrar sesión</span>
-      </button>
-    </aside>
-
-    <main class="contenido">
-      <section v-if="seccion === 'tiktok'" aria-labelledby="t-tiktok">
+  <PanelLayout>
+      <section aria-labelledby="t-tiktok">
         <header class="encabezado">
           <div>
             <h1 id="t-tiktok">Cuentas de TikTok</h1>
@@ -236,24 +210,6 @@ onMounted(async () => {
         </aside>
       </section>
 
-      <section v-else aria-labelledby="t-sitio">
-        <header class="encabezado">
-          <div>
-            <h1 id="t-sitio">Editar el sitio tú mismo</h1>
-            <p>Le pides los cambios a Claude en lenguaje normal: él los hace, revisa que no se rompa nada, los publica y te avisa cuando ya se ven en la web.</p>
-          </div>
-        </header>
-        <div class="ayuda">
-          <ol>
-            <li>En la Terminal: <code>cd ~/andersson-boscan-webpage &amp;&amp; claude</code></li>
-            <li>Pide el cambio como un mensaje: <em>"cambia el precio del TikTok patrocinado a… y publícalo"</em>.</li>
-            <li>Investigaciones: <em>"sube mi entrega nueva de periodismo, está en Descargas"</em>.</li>
-            <li>Para deshacer: <em>"deshaz lo último que publicaste"</em>.</li>
-          </ol>
-          <p>La guía completa (y cómo preparar tu computadora la primera vez) está en <code>GUIA-ANDERSSON.md</code>, en la raíz del proyecto.</p>
-        </div>
-      </section>
-    </main>
 
     <dialog ref="dlg" class="modal" aria-labelledby="m-titulo" closedby="any">
       <h3 id="m-titulo">{{ pregunta?.titulo }}</h3>
@@ -263,7 +219,7 @@ onMounted(async () => {
         <button type="button" class="btn peligro" @click="aceptar">{{ pregunta?.accion }}</button>
       </form>
     </dialog>
-  </div>
+  </PanelLayout>
 </template>
 
 <style lang="scss" scoped>
@@ -273,40 +229,9 @@ $panel: #141418;
 $borde: rgba(255, 255, 255, 0.08);
 $suave: #9a9aa3;
 
-.panel { display: flex; min-height: 100dvh; background: #0b0b0d; color: #f5f5f7; }
 
-.sidebar {
-  position: sticky; top: 0;
-  display: flex; flex-direction: column; gap: 2rem;
-  inline-size: 17rem; flex-shrink: 0; block-size: 100dvh;
-  padding: 1.75rem 1rem;
-  background: $panel; border-inline-end: 1px solid $borde;
-  nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
-}
-.marca {
-  display: flex; align-items: center; gap: 0.75rem; padding-inline: 0.5rem; line-height: 1.2;
-  span:last-child { display: flex; flex-direction: column; }
-  small { color: $suave; font-size: 0.85rem; }
-}
-.logo {
-  display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem;
-  border-radius: 0.75rem; background: linear-gradient(135deg, $cian, $rojo);
-  color: #000; font-weight: 800; font-size: 0.85rem;
-}
-.item {
-  display: flex; align-items: center; gap: 0.75rem;
-  inline-size: 100%; min-block-size: 2.75rem; padding: 0.6rem 0.75rem;
-  border: 0; border-radius: 0.6rem; background: none;
-  color: $suave; font: inherit; text-decoration: none; cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-  i:first-child { inline-size: 1.25rem; text-align: center; }
-  &:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
-  &[aria-current='page'] { background: rgba($rojo, 0.12); color: #fff; box-shadow: inset 3px 0 0 $rojo; }
-}
 .badge { margin-inline-start: auto; padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 0.8rem; }
-.salir:hover { color: #ff6b81; }
 
-.contenido { flex: 1; min-inline-size: 0; max-inline-size: 60rem; padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 4rem; }
 .encabezado {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block-end: 2rem;
   h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 0.35rem; }
@@ -359,7 +284,7 @@ $suave: #9a9aa3;
 .icono { padding: 0; background: none; color: $suave; border-color: $borde; &:hover { color: #ff6b81; } }
 .fantasma { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .peligro { background: #ef4444; color: #fff; &:hover { background: #dc2626; } }
-.item, .btn, .aviso button { &:focus-visible { outline: 2px solid $cian; outline-offset: 2px; } }
+.btn, .aviso button { &:focus-visible { outline: 2px solid $cian; outline-offset: 2px; } }
 
 .ayuda {
   margin-block-start: 1.5rem; padding: 1.25rem 1.5rem; border: 1px dashed $borde; border-radius: 1rem; color: $suave; line-height: 1.6;
@@ -381,21 +306,5 @@ $suave: #9a9aa3;
 .modal-acciones { display: flex; justify-content: flex-end; gap: 0.75rem; }
 
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
-@media (forced-colors: active) { .item[aria-current='page'] { outline: 2px solid CanvasText; } }
-
-// Celular: el sidebar pasa a barra superior.
-@media (max-width: 48rem) {
-  .panel { flex-direction: column; }
-  .sidebar {
-    z-index: 10; inline-size: auto; block-size: auto;
-    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.75rem;
-    padding: 0.75rem 1rem; border-inline-end: 0; border-block-end: 1px solid $borde;
-    nav { flex-direction: row; flex: 1 1 100%; order: 3; overflow-x: auto; }
-  }
-  .marca small { display: none; }
-  .item { inline-size: auto; white-space: nowrap; &[aria-current='page'] { box-shadow: inset 0 -3px 0 $rojo; } }
-  .salir { margin-inline-start: auto; span { display: none; } }
-  .contenido { padding-block-start: 1.5rem; }
-  .encabezado h1 { font-size: 1.6rem; }
-}
+@media (max-width: 48rem) { .encabezado h1 { font-size: 1.6rem; } }
 </style>

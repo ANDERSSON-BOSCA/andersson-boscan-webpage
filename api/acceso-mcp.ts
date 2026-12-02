@@ -2,8 +2,9 @@
 // conector MCP. El código (MCP_CODIGO) y la clave del conector (MCP_CLAVE)
 // viven solo en las variables de entorno de Vercel: el repo es público.
 import { timingSafeEqual } from 'node:crypto'
+import { authorized } from './tiktok/_lib.js'
 
-type Req = { method?: string; body?: any }
+type Req = { method?: string; body?: any; headers: Record<string, string | string[] | undefined> }
 type Res = {
   status(code: number): Res
   setHeader(name: string, value: string): void
@@ -25,7 +26,7 @@ export default async function handler(req: Req, res: Res) {
   const clave = process.env.MCP_CLAVE ?? ''
 
   if (!real || !clave) return res.status(503).json({ error: 'El conector todavía no está configurado.' })
-  if (!iguales(codigo, real)) {
+  if (!authorized(req) && !iguales(codigo, real)) { // sesión del panel o el código
     // Frena a quien pruebe códigos a ciegas.
     await new Promise((r) => setTimeout(r, 1500))
     return res.status(401).json({ error: 'Código incorrecto.' })

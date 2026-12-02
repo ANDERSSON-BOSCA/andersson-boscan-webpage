@@ -147,9 +147,10 @@ const iguales = (x: string, y: string) => {
 // Sesión del panel: `<vence>.<hmac>` firmada con TIKTOK_API_SECRET (30 días).
 const firma = (vence: string) => createHmac('sha256', process.env.TIKTOK_API_SECRET ?? '').update(`panel:${vence}`).digest('hex')
 export function sesionPanel(email: string, password: string): string | null {
-  const hash = process.env.VITE_ACCESO_DIRECTO_HASH ?? ''
+  // PANEL_ACCESO_HASH: SHA-256 de `correo:contraseña`, separados por coma si hay varios. Solo servidor.
+  const hashes = (process.env.PANEL_ACCESO_HASH ?? '').split(',').map((h) => h.trim()).filter(Boolean)
   const got = createHash('sha256').update(`${email.trim().toLowerCase()}:${password}`).digest('hex')
-  if (!hash || !process.env.TIKTOK_API_SECRET || !iguales(got, hash)) return null
+  if (!process.env.TIKTOK_API_SECRET || !hashes.some((h) => iguales(got, h))) return null
   const vence = String(Date.now() + 30 * 864e5)
   return `${vence}.${firma(vence)}`
 }

@@ -2,8 +2,9 @@
 // (variable de Vercel; el repo es público).
 import { timingSafeEqual } from 'node:crypto'
 import { vercelDiario, visitas } from './_visitas.js'
+import { authorized } from './tiktok/_lib.js'
 
-type Req = { method?: string; body?: any }
+type Req = { method?: string; body?: any; headers: Record<string, string | string[] | undefined> }
 type Res = { status(code: number): Res; setHeader(name: string, value: string): void; json(body: unknown): void }
 
 const iguales = (a: string, b: string) => {
@@ -84,8 +85,8 @@ export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usa POST' })
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body ?? {})
   const real = process.env.METRICAS_CODIGO ?? ''
-  if (!real) return res.status(503).json({ error: 'El panel todavía no está configurado.' })
-  if (!iguales(String(body.codigo ?? '').trim(), real)) {
+  // Sesión del panel (login) o el código METRICAS_CODIGO.
+  if (!authorized(req) && !(real && iguales(String(body.codigo ?? '').trim(), real))) {
     await new Promise((r) => setTimeout(r, 1500)) // frena a quien pruebe códigos a ciegas
     return res.status(401).json({ error: 'Código incorrecto.' })
   }

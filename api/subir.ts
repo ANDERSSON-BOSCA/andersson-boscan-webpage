@@ -12,6 +12,7 @@
 // (ahí basta el paso 1: el conector acepta el sha directo).
 // Tope: 4.5 MB por petición (Vercel). Los videos van a YouTube.
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { authorized } from './tiktok/_lib.js'
 
 type Req = AsyncIterable<Buffer> & {
   method?: string
@@ -60,6 +61,7 @@ const firma = (exp: string) =>
   createHmac('sha256', process.env.MCP_CLAVE ?? '').update(`subir:${exp}`).digest('base64url')
 
 function autorizado(req: Req) {
+  if (authorized(req)) return true // sesión del panel (login)
   const codigo = String(req.headers['x-codigo'] ?? '').trim()
   if (codigo && process.env.MCP_CODIGO) return iguales(codigo, process.env.MCP_CODIGO)
   const [exp, f] = String(req.query.token ?? '').split('.')

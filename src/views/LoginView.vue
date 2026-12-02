@@ -1,268 +1,206 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { authService } from '../services/AuthService'
 
+const route = useRoute()
 const router = useRouter()
 
 const email = ref('')
 const password = ref('')
+const ver = ref(false)
 const loading = ref(false)
-const errorMsg = ref<string | null>(null)
+const errorMsg = ref('')
 // El panel manda aquí con ?renovar cuando falta la sesión que habilita "Copiar token".
-const renovar = new URLSearchParams(window.location.search).has('renovar')
+const renovar = 'renovar' in route.query
+
+// Solo rutas internas: un ?r=https://otro-sitio no debe sacar al usuario del panel.
+const destino = () => {
+  const r = String(route.query.r ?? '')
+  return r.startsWith('/') && !r.startsWith('//') ? r : '/metricas'
+}
 
 const handleLogin = async () => {
   loading.value = true
-  errorMsg.value = null
-
+  errorMsg.value = ''
   try {
-    const data = await authService.login(email.value, password.value)
-
-    // Guardarlo en localStorage
-    localStorage.setItem('access_token', data.token)
-
-    // Redirigir al panel de integraciones
-    await router.push('/integraciones')
-    // No establecemos loading a false aquí porque el componente se va a desmontar
-
+    await authService.login(email.value, password.value)
+    await router.replace(destino())
   } catch (error: any) {
-    errorMsg.value = error.message || 'Ocurrió un error al iniciar sesión'
-    loading.value = false // Solo apagar el loading si hubo error
+    errorMsg.value = error?.status === 401 ? 'Correo o contraseña incorrectos.' : error?.message || 'No se pudo entrar. Inténtalo de nuevo.'
+    loading.value = false
   }
 }
 </script>
 
 <template>
-  <main class="login-container">
-    <div class="content-wrapper">
-      <h1 class="title">Iniciar Sesión</h1>
-      <p v-if="renovar" class="aviso" role="status">Entra una vez más para activar <strong>Copiar token</strong>.</p>
-      
-      <div class="card">
-        <form @submit.prevent="handleLogin">
-          <div class="form-group">
-            <label for="email">Correo Electrónico</label>
-            <input 
-              id="email" 
-              v-model="email" 
-              type="email" 
-              placeholder="admin@boscanymoni.com" 
-              required 
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="password">Contraseña</label>
-            <input 
-              id="password" 
-              v-model="password" 
-              type="password" 
-              placeholder="•••••••••" 
-              required 
-            />
-          </div>
-
-          <div v-if="errorMsg" class="error-message">
-            {{ errorMsg }}
-          </div>
-
-          <button type="submit" class="btn-primary" :disabled="loading">
-            <span v-if="loading" class="spinner"></span>
-            <span v-else>Ingresar</span>
-          </button>
-        </form>
+  <main class="login">
+    <div class="tarjeta">
+      <div class="marca">
+        <span class="logo" aria-hidden="true">B&amp;M</span>
+        <span><strong>Boscán &amp; La Moni</strong><small>Panel interno</small></span>
       </div>
+
+      <h1>Iniciar sesión</h1>
+      <p v-if="renovar" class="aviso" role="status">Entra una vez más para activar <strong>Copiar token</strong>.</p>
+
+      <form @submit.prevent="handleLogin">
+        <label for="email">Correo</label>
+        <input
+          id="email"
+          v-model="email"
+          name="email"
+          type="email"
+          autocomplete="username"
+          spellcheck="false"
+          enterkeyhint="next"
+          required
+        />
+
+        <label for="current-password">Contraseña</label>
+        <div class="clave">
+          <input
+            id="current-password"
+            v-model="password"
+            name="password"
+            :type="ver ? 'text' : 'password'"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            required
+          />
+          <button type="button" class="ver" :aria-pressed="ver" @click="ver = !ver">
+            <i :class="ver ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
+            <span class="sr">Mostrar contraseña</span>
+          </button>
+        </div>
+
+        <p v-if="errorMsg" class="error" role="alert">{{ errorMsg }}</p>
+
+        <button type="submit" class="entrar" :disabled="loading">
+          {{ loading ? 'Entrando…' : 'Iniciar sesión' }}
+        </button>
+      </form>
     </div>
   </main>
 </template>
 
 <style lang="scss" scoped>
-.login-container {
+$rojo: #fe2c55;
+$cian: #25f4ee;
+$borde: rgba(255, 255, 255, 0.12);
+$suave: #9a9aa3;
+
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgba($cian, 0.12), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 110%, rgba($rojo, 0.14), transparent 60%),
+    #0b0b0d;
+  color: #f5f5f7;
+}
+.tarjeta {
+  inline-size: min(100%, 26rem);
+  padding: 2.25rem 2rem;
+  border: 1px solid $borde;
+  border-radius: 1.25rem;
+  background: rgba(20, 20, 24, 0.9);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.45);
+}
+.marca {
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  padding: 2rem;
-  background-color: var(--color-background-primary, #111111);
+  gap: 0.75rem;
+  line-height: 1.2;
+  margin-block-end: 2rem;
+  span:last-child { display: flex; flex-direction: column; }
+  small { color: $suave; font-size: 0.85rem; }
 }
-
-.content-wrapper {
-  max-width: 450px;
-  width: 100%;
+.logo {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, $cian, $rojo);
+  color: #000;
+  font-weight: 800;
+  font-size: 0.85rem;
 }
-
-.aviso {
-  color: #fbbf24;
-  text-align: center;
-  margin: -1rem 0 1.5rem;
+h1 {
+  font-size: 1.75rem;
+  margin: 0 0 1.5rem;
 }
-
-.title {
-  color: var(--color-text-primary, #ffffff);
-  font-size: 2.5rem;
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+label {
+  color: $suave;
+  font-size: 0.95rem;
+  &:not(:first-child) { margin-block-start: 0.75rem; }
+}
+input {
+  inline-size: 100%;
+  font: inherit;
+  padding: 0.85rem 1rem;
+  border-radius: 0.7rem;
+  border: 1px solid $borde;
+  background: #0e0e11;
+  color: #fff;
+  &:focus-visible { outline: 2px solid $cian; outline-offset: 2px; }
+}
+.clave {
+  position: relative;
+  input { padding-inline-end: 3.25rem; }
+}
+.ver {
+  position: absolute;
+  inset-block: 0.35rem;
+  inset-inline-end: 0.35rem;
+  inline-size: 2.6rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: $suave;
+  cursor: pointer;
+  &:hover, &[aria-pressed='true'] { color: #fff; }
+  &:focus-visible { outline: 2px solid $cian; }
+}
+.entrar {
+  margin-block-start: 1.25rem;
+  min-block-size: 3rem;
+  font: inherit;
   font-weight: 700;
-  margin-bottom: 2rem;
-  text-align: center;
-  letter-spacing: -0.02em;
-}
-
-.card {
-  background-color: var(--color-background-secondary, #1a1a1a);
-  border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.1));
-  border-radius: 16px;
-  padding: 2.5rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-}
-
-.form-group {
-  margin-bottom: 1.5rem;
-
-  label {
-    display: block;
-    color: var(--color-text-secondary, #a0a0a0);
-    margin-bottom: 0.5rem;
-    font-size: 1.28rem;
-  }
-
-  input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    background-color: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.1));
-    border-radius: 8px;
-    color: var(--color-text-primary, #ffffff);
-    font-size: 1.38rem;
-    transition: border-color 0.2s ease;
-
-    &:focus {
-      outline: none;
-      border-color: #fe2c55; /* O el color primario de la marca */
-    }
-  }
-}
-
-.btn-primary {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #ffffff;
-  color: #111111;
-  border: none;
-  border-radius: 8px;
-  padding: 0.875rem 1.5rem;
-  font-size: 1.47rem;
-  font-weight: 600;
+  border: 0;
+  border-radius: 0.7rem;
+  background: $rojo;
+  color: #fff;
   cursor: pointer;
-  transition: all 0.2s ease;
-  margin-top: 1rem;
-
-  &:hover:not(:disabled) {
-    background-color: #e0e0e0;
-    transform: translateY(-2px);
-  }
-  
-  &:active:not(:disabled) {
-    transform: translateY(0);
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
+  &:hover { background: #e0244a; }
+  &:disabled { opacity: 0.6; cursor: default; }
+  &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 }
-
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 3px solid rgba(0, 0, 0, 0.1);
-  border-top-color: #111111;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+.error {
+  margin: 0.5rem 0 0;
+  color: #fca5a5;
 }
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.error-message {
-  color: #ff4d6d;
-  background-color: rgba(255, 77, 109, 0.1);
-  border: 1px solid rgba(255, 77, 109, 0.2);
-  padding: 0.75rem;
-  border-radius: 8px;
-  font-size: 1.28rem;
-  margin-bottom: 1.5rem;
-  text-align: center;
-}
-
-.success-state {
-  text-align: center;
-
-  .success-icon {
-    width: 60px;
-    height: 60px;
-    background-color: rgba(34, 197, 94, 0.1);
-    color: #22c55e;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.13rem;
-    margin: 0 auto 1rem;
-  }
-
-  h2 {
-    color: var(--color-text-primary, #ffffff);
-    margin-bottom: 0.5rem;
-  }
-
-  .description {
-    color: var(--color-text-secondary, #a0a0a0);
-    margin-bottom: 1.5rem;
-    line-height: 1.5;
-  }
-
-  .token-box {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.1));
-    padding: 1rem;
-    border-radius: 8px;
-    text-align: left;
-    margin-bottom: 1.5rem;
-    overflow-wrap: break-word;
-
-    .label {
-      display: block;
-      color: var(--color-text-secondary, #a0a0a0);
-      font-size: 1.28rem;
-      margin-bottom: 0.5rem;
-    }
-
-    code {
-      display: block;
-      color: #22c55e;
-      font-family: monospace;
-      font-size: 1.3rem;
-    }
-  }
-}
-
-.btn-secondary {
-  background-color: transparent;
-  color: var(--color-text-primary, #ffffff);
-  border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.2));
-  border-radius: 8px;
+.aviso {
+  margin: 0 0 1rem;
   padding: 0.75rem 1rem;
-  font-size: 1.38rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  width: 100%;
-
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-  }
+  border-radius: 0.7rem;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+}
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 </style>

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { sesion } from '../services/AuthService'
 
 const BASE_TITLE = 'Boscán & La Moni'
 const CANONICAL_BASE = 'https://boscanymoni.com'
@@ -90,24 +91,26 @@ const routes: Array<RouteRecordRaw> = [
     },
   },
   {
-    // Entrega la URL del conector MCP del sitio tras un código (api/acceso-mcp.ts).
+    // Panel interno (login): URL del conector MCP del sitio (api/acceso-mcp.ts) y subidas.
     path: '/mcp',
     name: 'Conector',
     component: () => import('../views/ConectorView.vue'),
     meta: {
       title: `Conector — Boscán & La Moni`,
       description: 'Acceso privado.',
+      requiresAuth: true,
       noindex: true,
     },
   },
   {
-    // Tráfico del sitio tras un código (api/metricas.ts).
+    // Panel interno (login): tráfico del sitio (api/metricas.ts).
     path: '/metricas',
     name: 'Metricas',
     component: () => import('../views/MetricasView.vue'),
     meta: {
       title: `Métricas — Boscán & La Moni`,
       description: 'Acceso privado.',
+      requiresAuth: true,
       noindex: true,
     },
   },
@@ -186,15 +189,15 @@ router.beforeEach((to, _from, next) => {
       : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
   )
 
-  const hasToken = !!localStorage.getItem('access_token')
+  const hasToken = !!sesion() // sesión firmada y vigente (no basta con que exista)
   const requiresAuth = to.matched.some((record) => record.meta?.requiresAuth)
 
   if (requiresAuth && !hasToken) {
-    return next({ path: '/acceso-eureka', replace: true })
+    return next({ path: '/acceso-eureka', query: { r: to.fullPath }, replace: true })
   }
 
   if (to.path === '/acceso-eureka' && hasToken) {
-    return next({ path: '/integraciones', replace: true })
+    return next({ path: '/metricas', replace: true })
   }
 
   next()
