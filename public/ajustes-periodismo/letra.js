@@ -74,3 +74,6 @@
 
   todo();
 })();
+
+// Contador de visitas del panel /metricas: este archivo ya está en todas las páginas de periodismo.
+(function () { var s = document.createElement('script'); s.src = '/visita.js'; s.defer = true; document.head.appendChild(s) })();

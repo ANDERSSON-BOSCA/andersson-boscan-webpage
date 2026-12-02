@@ -101,6 +101,17 @@ const routes: Array<RouteRecordRaw> = [
     },
   },
   {
+    // Tráfico del sitio tras un código (api/metricas.ts).
+    path: '/metricas',
+    name: 'Metricas',
+    component: () => import('../views/MetricasView.vue'),
+    meta: {
+      title: `Métricas — Boscán & La Moni`,
+      description: 'Acceso privado.',
+      noindex: true,
+    },
+  },
+  {
     path: '/integraciones',
     name: 'Integraciones',
     component: () => import('../views/IntegracionesView.vue'),

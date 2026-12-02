@@ -58,7 +58,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(publicidad|media-kit|quienes-somos|precios|agendar|terminos-y-condiciones|politica-de-privacidad|acceso-eureka|integraciones|mcp)",
+      "source": "/(publicidad|media-kit|quienes-somos|precios|agendar|terminos-y-condiciones|politica-de-privacidad|acceso-eureka|integraciones|mcp|metricas)",
       "destination": "/index.html"
     }
   ],
