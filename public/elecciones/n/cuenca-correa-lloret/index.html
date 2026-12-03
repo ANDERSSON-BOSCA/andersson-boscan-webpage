@@ -19,11 +19,10 @@
 <meta name="twitter:description" content="A las 19:51, Rafael Correa publicó en X una imagen de Juan Cristóbal Lloret (alianza La Provincia en Marcha), candidato a la Alcaldía de Cuenca, con la frase «¡Cuenca venció! Gracias. Será…">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/notas/cuenca-correa-lloret.jpg">
 <link rel="canonical" href="https://boscanymoni.com/elecciones/n/cuenca-correa-lloret/">
-<link rel="stylesheet" href="elecciones.css">
+<link rel="stylesheet" href="elecciones.css?v=1202">
 <link rel="stylesheet" href="/elecciones/transmision.css">
 <script>window.EMBED = new URLSearchParams(location.search).has("embed"); if (window.EMBED) document.documentElement.classList.add("embed");</script>
 <style>.embed .solo-pagina{display:none!important}.embed body{background:transparent}.embed .banda{display:none}</style>
-<script defer src="/visita.js"></script>
 </head>
 <body>
 <div class="ensayo solo-pagina" id="aviso-ensayo">Maqueta con cifras de ensayo</div>
@@ -37,16 +36,16 @@
 <main class="envoltura"><div id="nota"></div>
   <footer class="pie"><span>Fuente: CNE · historia: bases oficiales del CNE 2014-2025</span><span><a href="/">Boscán &amp; La Moni</a></span></footer>
 </main>
-<script>window.NOTA_ID = "cuenca-correa-lloret";</script>
-<script src="datos.js"></script>
-<script src="elecciones.js"></script>
+<script src="datos.js?v=1202"></script>
+<script src="elecciones.js?v=1202"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
 if (!N.D.ensayo && $("aviso-ensayo")) $("aviso-ensayo").remove();
 const id = window.NOTA_ID || new URLSearchParams(location.search).get("n");
 function pintar() {
-  $("vivo-txt").textContent = N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
+  if (N.D.cerrado) document.querySelectorAll(".vivo > i").forEach(i => i.remove());
+  $("vivo-txt").textContent = N.D.cerrado ? "Resultados" : N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
   N.notaPagina($("nota"), id); N.corre($("corre")); N.revelar();
 }
 pintar();

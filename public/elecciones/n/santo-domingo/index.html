@@ -4,26 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="/elecciones/">
-<title>Alcaldía de Santo Domingo: quiénes compiten y cómo votó en 2023 · Boscán &amp; La Moni</title>
-<meta name="description" content="Santo Domingo tiene 342.473 electores. En 2023 ganó Wilson Erazo. Candidatos. historia y. desde las 19:00. resultados del CNE.">
+<title>Alcaldía de Santo Domingo: el resultado y cómo votó desde 2014 · Boscán &amp; La Moni</title>
+<meta name="description" content="Santo Domingo tiene 342.473 electores. En 2023 ganó Wilson Erazo. El resultado del CNE. los candidatos y la historia.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Boscán &amp; La Moni">
-<meta property="og:title" content="Alcaldía de Santo Domingo: quiénes compiten y cómo votó en 2023">
-<meta property="og:description" content="Santo Domingo tiene 342.473 electores. En 2023 ganó Wilson Erazo. Candidatos. historia y. desde las 19:00. resultados del CNE.">
+<meta property="og:title" content="Alcaldía de Santo Domingo: el resultado y cómo votó desde 2014">
+<meta property="og:description" content="Santo Domingo tiene 342.473 electores. En 2023 ganó Wilson Erazo. El resultado del CNE. los candidatos y la historia.">
 <meta property="og:image" content="https://boscanymoni.com/elecciones/notas/santo-domingo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="750">
 <meta property="og:url" content="https://boscanymoni.com/elecciones/n/santo-domingo/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Alcaldía de Santo Domingo: quiénes compiten y cómo votó en 2023">
-<meta name="twitter:description" content="Santo Domingo tiene 342.473 electores. En 2023 ganó Wilson Erazo. Candidatos. historia y. desde las 19:00. resultados del CNE.">
+<meta name="twitter:title" content="Alcaldía de Santo Domingo: el resultado y cómo votó desde 2014">
+<meta name="twitter:description" content="Santo Domingo tiene 342.473 electores. En 2023 ganó Wilson Erazo. El resultado del CNE. los candidatos y la historia.">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/notas/santo-domingo.jpg">
 <link rel="canonical" href="https://boscanymoni.com/elecciones/n/santo-domingo/">
-<link rel="stylesheet" href="elecciones.css">
+<link rel="stylesheet" href="elecciones.css?v=1202">
 <link rel="stylesheet" href="/elecciones/transmision.css">
 <script>window.EMBED = new URLSearchParams(location.search).has("embed"); if (window.EMBED) document.documentElement.classList.add("embed");</script>
 <style>.embed .solo-pagina{display:none!important}.embed body{background:transparent}.embed .banda{display:none}</style>
-<script defer src="/visita.js"></script>
 </head>
 <body>
 <div class="ensayo solo-pagina" id="aviso-ensayo">Maqueta con cifras de ensayo</div>
@@ -37,16 +36,16 @@
 <main class="envoltura"><div id="nota"></div>
   <footer class="pie"><span>Fuente: CNE · historia: bases oficiales del CNE 2014-2025</span><span><a href="/">Boscán &amp; La Moni</a></span></footer>
 </main>
-<script>window.NOTA_ID = "santo-domingo";</script>
-<script src="datos.js"></script>
-<script src="elecciones.js"></script>
+<script src="datos.js?v=1202"></script>
+<script src="elecciones.js?v=1202"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
 if (!N.D.ensayo && $("aviso-ensayo")) $("aviso-ensayo").remove();
 const id = window.NOTA_ID || new URLSearchParams(location.search).get("n");
 function pintar() {
-  $("vivo-txt").textContent = N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
+  if (N.D.cerrado) document.querySelectorAll(".vivo > i").forEach(i => i.remove());
+  $("vivo-txt").textContent = N.D.cerrado ? "Resultados" : N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
   N.notaPagina($("nota"), id); N.corre($("corre")); N.revelar();
 }
 pintar();

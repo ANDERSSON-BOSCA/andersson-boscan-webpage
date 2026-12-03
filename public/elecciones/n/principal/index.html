@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Con el conteo casi cerrado, nadie sale con mayoría. ADN va primero en 7 de las 23 prefecturas en su primera seccional; el correísmo, sin lista propia, conserva Quito y Pichincha y gana…">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/notas/nacional.jpg">
 <link rel="canonical" href="https://boscanymoni.com/elecciones/n/principal/">
-<link rel="stylesheet" href="elecciones.css">
+<link rel="stylesheet" href="elecciones.css?v=1202">
 <link rel="stylesheet" href="/elecciones/transmision.css">
 <script>window.EMBED = new URLSearchParams(location.search).has("embed"); if (window.EMBED) document.documentElement.classList.add("embed");</script>
 <style>.embed .solo-pagina{display:none!important}.embed body{background:transparent}.embed .banda{display:none}</style>
@@ -36,16 +36,16 @@
 <main class="envoltura"><div id="nota"></div>
   <footer class="pie"><span>Fuente: CNE · historia: bases oficiales del CNE 2014-2025</span><span><a href="/">Boscán &amp; La Moni</a></span></footer>
 </main>
-<script>window.NOTA_ID = "principal";</script>
-<script src="datos.js"></script>
-<script src="elecciones.js"></script>
+<script src="datos.js?v=1202"></script>
+<script src="elecciones.js?v=1202"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
 if (!N.D.ensayo && $("aviso-ensayo")) $("aviso-ensayo").remove();
 const id = window.NOTA_ID || new URLSearchParams(location.search).get("n");
 function pintar() {
-  $("vivo-txt").textContent = N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
+  if (N.D.cerrado) document.querySelectorAll(".vivo > i").forEach(i => i.remove());
+  $("vivo-txt").textContent = N.D.cerrado ? "Resultados" : N.CONTEO ? "En vivo" : N.D.momento === "espera" ? "Urnas cerradas" : "Hoy se vota";
   N.notaPagina($("nota"), id); N.corre($("corre")); N.revelar();
 }
 pintar();
