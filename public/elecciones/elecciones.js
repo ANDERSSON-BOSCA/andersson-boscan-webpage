@@ -265,12 +265,15 @@
     // silencio electoral: antes del conteo, la principal no lleva la cara de ningún candidato
     const foto = !CONTEO ? `<div class="foto-principal hoy" aria-hidden="true"><div class="carton" style="background:#0A0A0A"></div><div class="cifra" style="color:#F4F2ED;-webkit-text-stroke:0;font-size:clamp(3rem,6vw,5.6rem);line-height:.95">Hoy<br>se vota</div></div>` : `<div class="foto-principal" style="--fondo:${col(c.b)}"><div class="carton" style="background:${col(c.b)}"></div>${c.foto ? `<img src="${c.foto}" alt="${esc(c.n)}">` : ""}
         ${CONTEO ? `<div class="cifra" data-num="${c.pct}" data-suf="%">${num(c.pct)}%</div>` : ""}</div>`;
+    // reñido: los dos primeros al mismo tamaño, nunca solo el que va adelante (regla de Andersson, 28-nov)
+    const c2 = pl.cands[1];
+    const fotoPar = (CONTEO && R.principal.par && c2) ? `<div class="foto-principal foto-par"><div class="carton" style="background:linear-gradient(90deg,${col(c.b)} 50%,${col(c2.b)} 50%)"></div>${[c, c2].map((k, i) => `<figure class="par-${i}">${k.foto ? `<img src="${k.foto}" alt="${esc(k.n)}">` : ""}<figcaption><b>${esc(k.ap || k.n)}</b> ${num(k.pct)}%</figcaption></figure>`).join("")}</div>` : "";
     const sab = clavesGraf(R.sabemos.slice(0, corto ? 4 : 6), CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves");
     const horario = corto ? `<p style="margin:18px 0 0"><a href="/elecciones/n/principal/" class="vivo" style="text-decoration:none">Leer la nota principal →</a></p>` : "";   // la cronología va aparte, a la derecha
     el.innerHTML = corto
-      ? `<div class="principal"><div>${ceja}<h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1><p class="bajada">${esc(R.principal.bajada)}</p></div>${foto}</div>${sab}${horario}`
+      ? `<div class="principal"><div>${ceja}<h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1><p class="bajada">${esc(R.principal.bajada)}</p></div>${fotoPar || foto}</div>${sab}${horario}`
       : `<div class="principal"><div>${ceja}<h1>${esc(R.principal.titular)}</h1><p class="bajada">${esc(R.principal.bajada)}</p>
-        ${R.principal.texto.map(t => `<p>${esc(t)}</p>`).join("")}${sab}${horario}</div>${foto}</div>`;
+        ${R.principal.texto.map(t => `<p>${esc(t)}</p>`).join("")}${sab}${horario}</div>${fotoPar || foto}</div>`;
     animar(el);
   }
   function historias(el) {
