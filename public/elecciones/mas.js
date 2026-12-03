@@ -176,8 +176,8 @@
         '<div class="mm-ley">' + ley + '</div><figcaption class="fr">' + pie + '</figcaption></figure>';
     };
     var li = function (c, t) { return '<span><i style="background:' + c + '"></i>' + t + '</span>'; };
-    return defsMapa() + '<section class="seccion mas-mapas"><span class="ba mas-kick">Corte de las ' + esc(d.hora || "") + ' · ' + num(d.actas_promedio || 0) + ' % de actas en promedio</span>' +
-      '<h2>La noche en mapas</h2><p class="fr">Cada cantón se pinta con quien va primero según el CNE. Con pocas actas el color puede cambiar: es una foto del conteo, no un resultado.</p>' +
+    return defsMapa() + '<section class="seccion mas-mapas"><span class="ba mas-kick">' + (d.cerrado ? 'Resultados del CNE · ' + num(d.actas_promedio || 0) + ' % de actas en promedio' : 'Corte de las ' + esc(d.hora || "") + ' · ' + num(d.actas_promedio || 0) + ' % de actas en promedio') + '</span>' +
+      '<h2>La noche en mapas</h2><p class="fr">' + (d.cerrado ? 'Cada cantón se pinta con quien quedó primero según el CNE. La proclamación de cada autoridad la hace el CNE.' : 'Cada cantón se pinta con quien va primero según el CNE. Con pocas actas el color puede cambiar: es una foto del conteo, no un resultado.') + '</p>' +
       '<div class="mm-multi">' + multi + '</div>' +
       '<div class="mm-tres">' +
       tarjeta("Frente a 2023", fmt(cambia.length) + " cantones cambian de color", mapaCambia,

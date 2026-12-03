@@ -24,11 +24,14 @@
 
   /* sello con la hora */
   let CONTEO = D.momento === "conteo";
+  // 2-dic (Andersson): las elecciones terminaron; nada de «en vivo», «corte de las…» ni «hasta ahora»
+  const CERRADO = !!D.cerrado;
   function sello(el) {
     if (D.momento === "espera") { el.innerHTML = `<div class="sello" role="img" aria-label="Urnas cerradas"><span class="ba">17:00 · urnas cerradas</span><span class="an">Esperando</span><span class="ba">Datos desde 19:00</span></div>`;
       el.querySelector(".an").style.fontSize = "2.6rem"; return; }
     if (!CONTEO) { el.innerHTML = `<div class="sello" role="img" aria-label="Hoy se vota"><span class="ba">Domingo 29 nov</span><span class="an">Hoy se vota</span><span class="ba">Urnas hasta las 17:00</span></div>`;
       el.querySelector(".an").style.fontSize = "2.6rem"; return; }
+    if (CERRADO) { el.innerHTML = `<div class="sello" role="img" aria-label="Resultado final"><span class="ba">Seccionales 29N</span><span class="an">Final</span><span class="ba">Datos del CNE</span></div>`; return; }
     el.innerHTML = `<div class="sello" role="img" aria-label="Corte de las ${D.hora}"><span class="ba">Corte de las</span><span class="an">${D.hora}</span><span class="ba">Actas ${Math.round(D.actas_promedio)} %</span></div>`;
   }
 
@@ -38,7 +41,7 @@
     const irr = D.plazas.filter(p => p.irreversible).length, tot = D.plazas.length;
     const tira = D.plazas.filter(p => p.irreversible).map(p => `<span style="flex:1;background:${col(p.cands[0]?.b)}"></span>`).join("") +
       `<span style="flex:${tot - irr};background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span>`;
-    el.innerHTML = `<div class="definidas"><b>${irr}</b><span class="ba" style="font-size:1.1rem">de ${tot} con tendencia irreversible</span><div class="tira" aria-hidden="true">${tira}</div><span class="ba" style="font-size:1.1rem">${tot - irr} abiertas</span></div>`;
+    el.innerHTML = `<div class="definidas"><b>${irr}</b><span class="ba" style="font-size:1.1rem">de ${tot} ${CERRADO ? "definidas" : "con tendencia irreversible"}</span><div class="tira" aria-hidden="true">${tira}</div><span class="ba" style="font-size:1.1rem">${tot - irr} ${CERRADO ? "se deciden en el escrutinio" : "abiertas"}</span></div>`;
   }
 
   /* marcador por movimiento */
@@ -261,14 +264,14 @@
     const R = D.relato;
     if (!R) { el.innerHTML = `<div class="principal"><div><div class="ba" style="font-size:1rem;letter-spacing:.14em">Corte de las ${esc(D.hora)} · ${num(D.actas_promedio)} % de actas</div><h1>El conteo avanza</h1><p class="bajada">El relato de la noche se escribe cada media hora. Mientras tanto, «al minuto», las plazas y el mapa se actualizan solos con cada corte del CNE.</p></div></div>`; return; }
     const pl = D.plazas.find(p => p.id === R.principal.plaza) || D.plazas[0], c = pl.cands[0] || {};
-    const ceja = `<div class="ba" style="font-size:1rem;letter-spacing:.14em">${CONTEO ? `Actualizado ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas en promedio` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Antes de votar · lo que está en juego"}</div>`;
+    const ceja = `<div class="ba" style="font-size:1rem;letter-spacing:.14em">${CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? `Actualizado ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas en promedio` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Antes de votar · lo que está en juego"}</div>`;
     // silencio electoral: antes del conteo, la principal no lleva la cara de ningún candidato
     const foto = !CONTEO ? `<div class="foto-principal hoy" aria-hidden="true"><div class="carton" style="background:#0A0A0A"></div><div class="cifra" style="color:#F4F2ED;-webkit-text-stroke:0;font-size:clamp(3rem,6vw,5.6rem);line-height:.95">Hoy<br>se vota</div></div>` : `<div class="foto-principal" style="--fondo:${col(c.b)}"><div class="carton" style="background:${col(c.b)}"></div>${c.foto ? `<img src="${c.foto}" alt="${esc(c.n)}">` : ""}
         ${CONTEO ? `<div class="cifra" data-num="${c.pct}" data-suf="%">${num(c.pct)}%</div>` : ""}</div>`;
     // reñido: los dos primeros al mismo tamaño, nunca solo el que va adelante (regla de Andersson, 28-nov)
     const c2 = pl.cands[1];
     const fotoPar = (CONTEO && R.principal.par && c2) ? `<div class="foto-principal foto-par"><div class="carton" style="background:linear-gradient(90deg,${col(c.b)} 50%,${col(c2.b)} 50%)"></div>${[c, c2].map((k, i) => `<figure class="par-${i}">${k.foto ? `<img src="${k.foto}" alt="${esc(k.n)}">` : ""}<figcaption><b>${esc(k.ap || k.n)}</b> ${num(k.pct)}%</figcaption></figure>`).join("")}</div>` : "";
-    const sab = clavesGraf(R.sabemos.slice(0, corto ? 4 : 6), CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves");
+    const sab = clavesGraf(R.sabemos.slice(0, corto ? 4 : 6), CERRADO ? "Las claves del resultado" : CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves");
     const horario = corto ? `<p style="margin:18px 0 0"><a href="/elecciones/n/principal/" class="vivo" style="text-decoration:none">Leer la nota principal →</a></p>` : "";   // la cronología va aparte, a la derecha
     el.innerHTML = corto
       ? `<div class="principal"><div>${ceja}<h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1><p class="bajada">${esc(R.principal.bajada)}</p></div>${fotoPar || foto}</div>${sab}${horario}`
@@ -300,7 +303,7 @@
     panel.innerHTML = `<div class="cabeza" style="background:${col(c.b)};color:${tin(c.b)}"><button class="cerrar" aria-label="Cerrar">×</button>
       <div class="ba" style="font-size:1rem;letter-spacing:.14em">${p.dig} · ${miles(p.electores)} electores · ${num(p.pct_pais)} % del país</div>
       <div class="an" style="font-size:3.6rem;margin:8px 0 4px">${esc(p.nombre)}</div>
-      <div class="ba" style="font-size:1.4rem">${CONTEO ? `${estadoDe(p)} · ${num(p.actas)} % de actas · corte de las ${D.hora}` : "Hoy se vota · resultados desde las 19:00"}</div></div>
+      <div class="ba" style="font-size:1.4rem">${CERRADO ? `${estadoDe(p)} · ${num(p.actas)} % de actas` : CONTEO ? `${estadoDe(p)} · ${num(p.actas)} % de actas · corte de las ${D.hora}` : "Hoy se vota · resultados desde las 19:00"}</div></div>
       <div class="cuerpo">${p.cands.map(k => `<div class="barra-cand">${k.foto ? `<img src="${k.foto}" alt="">` : "<span></span>"}
         <div><div class="ba" style="font-size:1.15rem">${esc(k.n)} <small style="font-weight:600;font-family:'IBM Plex Sans';text-transform:none">${esc(k.org)}</small></div>
         <div class="b"><span style="width:${k.pct || 0}%;background:${col(k.b)}"></span></div></div><div class="an" style="font-size:1.8rem">${k.pct == null ? "" : num(k.pct) + "%"}</div></div>`).join("")}
@@ -348,12 +351,12 @@
     const R = D.relato;
     if (!R) { el.innerHTML = `<div class="tema"><div class="ba ceja">Corte de las ${esc(D.hora)} · ${num(D.actas_promedio)} % de actas</div><h1>El conteo avanza</h1>
       <p class="entradilla">El relato de la noche se escribe cada media hora. Mientras tanto, el mapa, las plazas y «al minuto» se actualizan solos con cada corte del CNE.</p></div>`; return; }
-    const ceja = CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
+    const ceja = CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
     const txt = R.principal.texto.slice(0, 3);
     const cabeza = `<div class="ba ceja">${ceja}</div><h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1>
       <p class="entradilla">${esc(R.principal.bajada)}</p>`;
     const cuerpo = `<div class="cuerpo-tema">${txt.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"} · <a href="/elecciones/n/principal/"><b>Leer la nota completa →</b></a></p>`;
+      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CERRADO ? "" : CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"} · <a href="/elecciones/n/principal/"><b>Leer la nota completa →</b></a></p>`;
     if (cuerpoEl) { el.innerHTML = `<div class="tema">${cabeza}</div>`; cuerpoEl.innerHTML = `<div class="tema tema-cuerpo">${cuerpo}</div>`; }
     else el.innerHTML = `<div class="tema">${cabeza}${cuerpo}</div>`;
   }
@@ -447,7 +450,7 @@
     const pc = x => String(x).replace(".", ",");
     const mins = CONTEO && (D.plazas || []).some(p => p.cands && p.cands.length)
       ? D.plazas.filter(p => p.cands && p.cands.length > 1).sort((a, b) => b.electores - a.electores)
-          .map(p => `${D.hora} · ${p.dig === "Prefectura" ? "Prefectura de " : ""}${p.nombre} con ${pc(p.actas)} % de actas: ${p.cands[0].n} ${pc(p.cands[0].pct)} %, ${p.cands[1].n} ${pc(p.cands[1].pct)} %.`)
+          .map(p => `${CERRADO ? "" : D.hora + " · "}${p.dig === "Prefectura" ? "Prefectura de " : ""}${p.nombre} con ${pc(p.actas)} % de actas: ${p.cands[0].n} ${pc(p.cands[0].pct)} %, ${p.cands[1].n} ${pc(p.cands[1].pct)} %.`)
       : (D.minuto || []).slice(0, 5).map(m => `${m.hora} · ${m.texto}`);
     const items = CONTEO ? mins : mins.concat((D.relato && D.relato.sabemos) || []);
     if (!items.length) { el.hidden = true; return; }
@@ -505,14 +508,14 @@
     const R = D.relato; if (!R) return;
     const P = R.principal, hs = R.historias || [];
     document.title = P.titular + " · Seccionales 2026 · Boscán & La Moni";
-    const ceja = CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
+    const ceja = CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
     el.innerHTML = `<article class="nota-sola">
       <div class="ba ceja">${ceja}</div><h1>${esc(P.titular)}</h1>
       <p class="entradilla-nota">${esc(P.bajada)}</p>
       <figure class="vin-grande"><img class="collage" src="notas/nacional.webp" alt="" onerror="this.remove()"></figure>
       <div class="cuerpo-nota">${P.texto.map(t => `<p>${esc(t)}</p>`).join("")}</div>${insertas(P.embeds)}
-      ${clavesGraf(R.sabemos, CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves")}
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
+      ${clavesGraf(R.sabemos, CERRADO ? "Las claves del resultado" : CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves")}
+      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CERRADO ? "" : CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
     </article>
     <section class="seccion"><h2>Las notas de cada plaza</h2><div id="mas-notas"></div>
       <h2 style="margin-top:34px">Las 19 plazas</h2><div class="chips">${D.plazas.map(x => `<a class="chip" href="/elecciones/n/${x.id}/">${esc(x.nombre)}</a>`).join("")}</div>
@@ -539,10 +542,10 @@
       <h1>${esc(titular)}</h1>
       <figure class="vin-grande"><img class="collage" src="${img}" alt="" onerror="this.remove()"><figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
       ${h ? `<div class="cuerpo-nota">${String(h.texto).split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>${insertas(h.embeds)}` : ""}
-      ${p ? `<h2 class="sub-nota">${CONTEO ? `Así va · corte de las ${esc(D.hora)}` : "Quiénes compiten"}</h2>${candidatosPlaza(p)}
+      ${p ? `<h2 class="sub-nota">${CERRADO ? "Así quedó" : CONTEO ? `Así va · corte de las ${esc(D.hora)}` : "Quiénes compiten"}</h2>${candidatosPlaza(p)}
         ${CONTEO && p.hist && p.hist.length ? `<h2 class="sub-nota">Cómo se movió la noche</h2>${curva(p)}` : ""}
         ${falta ? `<h2 class="sub-nota">${CONTEO ? "Qué falta por contar" : "Cómo se contó en 2023"}</h2><p class="cuerpo-nota-p">${esc(falta)}</p>` : ""}` : ""}
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
+      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CERRADO ? "" : CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
     </article>
     ${misma.length ? `<section class="seccion"><h2>Más de ${esc(p.nombre)}</h2><div id="misma-plaza"></div></section>` : ""}
     <section class="seccion"><h2>Más notas de la jornada</h2><div id="mas-notas"></div>

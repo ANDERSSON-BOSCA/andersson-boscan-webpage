@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La noche electoral · Seccionales 2026 · Boscán &amp; La Moni</title>
-<meta name="description" content="Toda la cobertura de las seccionales del 29 de noviembre de 2026: candidatos, mapa por cantón, busca tu cantón y, desde las 19:00, resultados del CNE.">
+<meta name="description" content="Toda la cobertura de las seccionales del 29 de noviembre de 2026: candidatos, mapa por cantón, busca tu cantón y los resultados del CNE.">
 
 <style>:root{color-scheme:light}body{background:#F4F2ED}</style>
 
@@ -12,17 +12,16 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Boscán &amp; La Moni">
 <meta property="og:title" content="Elecciones 2026 · Toda la cobertura · Boscán & La Moni">
-<meta property="og:description" content="Cobertura especial de Boscán y La Moni: lo que se juega en las seccionales del 29 de noviembre, las 19 plazas y los resultados del CNE desde las 19:00.">
+<meta property="og:description" content="Cobertura especial de Boscán y La Moni: lo que se juega en las seccionales del 29 de noviembre, las 19 plazas y los resultados del CNE.">
 <meta property="og:image" content="https://boscanymoni.com/elecciones/compartir-29n.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://boscanymoni.com/elecciones/noche.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://boscanymoni.com/elecciones/compartir-29n.jpg">
-<link rel="stylesheet" href="elecciones.css?v=1130g">
+<link rel="stylesheet" href="elecciones.css?v=1202">
 <link rel="stylesheet" href="/elecciones/transmision.css">
 
-<script defer src="/visita.js"></script>
 </head>
 <body>
 <div class="ensayo" id="aviso-ensayo">Maqueta con cifras de ensayo</div>
@@ -35,14 +34,14 @@
 <main class="envoltura">
   <div id="transmision"></div>
   <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding-top:26px">
-    <div><span class="vivo"><i></i>Seccionales 2026 · en vivo</span>
-      <p class="fr" id="lema" style="font-size:1.4rem;margin:16px 0 0">Domingo 29 de noviembre. Se actualiza solo cada 5 % de actas; el relato, cada media hora.</p></div>
+    <div><span class="vivo">Seccionales 2026 · resultados</span>
+      <p class="fr" id="lema" style="font-size:1.4rem;margin:16px 0 0">Domingo 29 de noviembre. Los resultados del CNE de las 19 plazas, el mapa del país y cómo fue la noche.</p></div>
     <div id="sello"></div>
   </header>
   <div id="definidas" style="margin-top:22px"></div>
   <div class="especial"><section id="relato"></section><aside class="rail" aria-label="La jornada, hora por hora"><h2>La jornada, hora por hora</h2><div id="crono"></div></aside></div>
 
-  <section class="seccion"><h2>Conoce a los candidatos</h2><p class="fr">Elige una plaza: quiénes compiten, de dónde vienen y cómo votó esa ciudad en las tres últimas elecciones.</p><div id="explorador"></div></section>
+  <section class="seccion"><h2>Conoce a los candidatos</h2><p class="fr">Elige una plaza: quiénes compitieron, de dónde vienen y cómo votó esa ciudad en las tres últimas elecciones.</p><div id="explorador"></div></section>
   <section class="seccion"><h2 id="t-marcador">¿Quién va ganando?</h2><p class="fr" id="b-marcador">Plazas que lidera cada movimiento, cuánta gente vive en ellas y el cambio contra 2023. Toca uno para ver sus plazas.</p>
     <div id="marcador"></div></section>
 
@@ -67,12 +66,12 @@
       <div><b>Tendencia irreversible</b>70 % de actas y 3 puntos, o 90 % y 1,5. Desde 2023 nadie remontó después del 70 %. Con menos de un punto, esperamos al CNE.</div>
     </div></section>
 
-  <footer class="pie"><span>Fuente: CNE, resultados parciales · historia: bases oficiales del CNE 2014-2025</span><span>Boscán &amp; La Moni</span></footer>
+  <footer class="pie"><span>Fuente: CNE · historia: bases oficiales del CNE 2014-2025</span><span>Boscán &amp; La Moni</span></footer>
 </main>
 <div class="velo" id="velo"></div><aside class="panel" id="panel" aria-label="Ficha de la plaza"></aside>
-<script src="datos.js"></script>
+<script src="datos.js?v=1202"></script>
 <script src="/elecciones/datos-mas2.js?v=2030"></script>
-<script src="elecciones.js?v=1130h"></script>
+<script src="elecciones.js?v=1202"></script>
 <script src="/elecciones/transmision.js"></script>
 <script>
 const N = window.NOCHE, $ = id => document.getElementById(id);
@@ -81,9 +80,9 @@ let filtro = "todas";
 const CHIPS_MAPA = () => N.CONTEO ? [["ahora","Alcaldías"],["pref","Prefecturas"],["cambios","Aquí cambian de manos"]] : [["ahora","Esta noche"],["b23","Alcaldías 2023"],["n25","Presidencial 2025"]];
 function pintar() {
   N.sello($("sello")); N.definidas($("definidas")); N.relato($("relato"), true); N.cronologia($("crono"));
-  $("lema").textContent = N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
-  $("t-marcador").textContent = N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
-  $("b-marcador").textContent = N.CONTEO ? "Las 244 plazas en juego (221 alcaldías y 23 prefecturas): cuántas lidera cada movimiento y el cambio contra 2023. El correísmo cuenta la RC con sus alianzas." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias. Toca uno para ver cuáles de las 19 plazas.";
+  $("lema").textContent = N.D.cerrado ? "Domingo 29 de noviembre. Los resultados del CNE de las 19 plazas, el mapa del país y cómo fue la noche." : N.CONTEO ? "Domingo 29 de noviembre. Se actualiza sola cada 5 % de actas; el relato, cada media hora." : "Domingo 29 de noviembre. Las urnas cierran a las 17:00; desde las 19:00 esta página se actualiza sola con los datos del CNE.";
+  $("t-marcador").textContent = N.D.cerrado ? "Cómo quedó el país" : N.CONTEO ? "¿Quién va ganando?" : "Cómo llegan";
+  $("b-marcador").textContent = N.D.cerrado ? "Las 244 plazas en juego (221 alcaldías y 23 prefecturas): dónde quedó primero cada movimiento y el cambio contra 2023. El correísmo cuenta la RC con sus alianzas." : N.CONTEO ? "Las 244 plazas en juego (221 alcaldías y 23 prefecturas): cuántas lidera cada movimiento y el cambio contra 2023. El correísmo cuenta la RC con sus alianzas." : "Alcaldías y prefecturas que ganó cada movimiento en 2023, en todo el país: 221 cantones y 23 provincias. Toca uno para ver cuáles de las 19 plazas.";
   N.marcador($("marcador"), () => N.tarjetas($("tarjetas"), filtro));
   N.chips($("chips-plazas"), N.CONTEO ? [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"],["renidas","Reñidas"],["irreversibles","Irreversibles"],["cambian","Cambian de manos"]] : [["todas","Todas"],["alcaldias","Alcaldías"],["prefecturas","Prefecturas"]], k => { filtro = k; N.tarjetas($("tarjetas"), k); }, "todas");
   filtro = "todas"; N.tarjetas($("tarjetas"));
