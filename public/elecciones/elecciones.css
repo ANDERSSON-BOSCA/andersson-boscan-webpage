@@ -463,3 +463,9 @@ blockquote.twitter-tweet,blockquote.instagram-media{background:var(--papel);bord
 .foto-par figcaption{position:absolute;left:0;right:0;top:12px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:1.3rem;line-height:1.1;color:var(--crema)}
 .foto-par figcaption b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:1.6rem;letter-spacing:.02em}
 .foto-par img[src$="guayaquil-ycaza.webp"]{transform:scale(1.3);transform-origin:50% 100%}   /* su recorte viene más ancho: así las dos caras quedan del mismo tamaño */
+/* selector de idioma ES | EN (i18n.js lo pone en la banda) */
+.idioma{display:inline-flex;align-items:center;gap:2px;border:3px solid var(--tinta);background:var(--papel);font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:900;font-size:1.05rem;letter-spacing:.06em;line-height:1}
+.idioma a{color:var(--tinta);text-decoration:none;padding:7px 12px}
+.idioma a[aria-current=true]{background:var(--tinta);color:var(--crema)}
+.idioma a:hover{text-decoration:underline}
+.idioma span{color:var(--gris);font-weight:600}

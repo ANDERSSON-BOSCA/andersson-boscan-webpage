@@ -1,15 +1,22 @@
 /* Noche electoral · Boscán & La Moni. Lee window.ELECCIONES (web/datos.js) y dibuja cada bloque. Sin librerías. */
 (function () {
   const D = window.ELECCIONES;
+  // idioma (i18n.js): en inglés funde datos-en.js sobre los datos; en español todo queda igual
+  const I18N = window.I18N || {}, EN = !!I18N.en, L = (es, en) => (EN ? en : es), PC = EN ? "%" : " %";
+  if (EN && I18N.fusionar) I18N.fusionar(D);
+  const ir = u => (I18N.enlace ? I18N.enlace(u) : u);
+  const digDe = p => (EN ? p.nombre + (p.dig === "Prefectura" ? " prefect's race" : " mayor's race") : p.dig + " de " + p.nombre);
+  const digC = p => (EN ? (p.dig === "Prefectura" ? "Prefect" : "Mayor") : p.dig);
   const CLARO = new Set(["correismo", "psc"]);
   const col = b => D.colores[b] || D.colores.local;
   const tin = b => (CLARO.has(b) ? "#0A0A0A" : "#F4F2ED");
-  const num = (x, d = 1) => (x == null ? "–" : Number(x).toFixed(d).replace(".", ","));
-  const miles = n => Number(n).toLocaleString("es-EC").replace(/,/g, ".");
+  const num = (x, d = 1) => (x == null ? "–" : EN ? Number(x).toFixed(d) : Number(x).toFixed(d).replace(".", ","));
+  const miles = n => (EN ? Number(n).toLocaleString("en-US") : Number(n).toLocaleString("es-EC").replace(/,/g, "."));
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const ESTADO = { muy_temprano: "Muy temprano", va_primero: "Va primero", renido: "Reñido", tendencia: "Tendencia", sin_datos: "Sin datos" };
+  const ESTADO = EN ? { muy_temprano: "Too early", va_primero: "Leading", renido: "Too close", tendencia: "Trending", sin_datos: "No data" }
+    : { muy_temprano: "Muy temprano", va_primero: "Va primero", renido: "Reñido", tendencia: "Tendencia", sin_datos: "Sin datos" };
   const $ = (s, r = document) => r.querySelector(s);
-  const estadoDe = p => (p.final ? "Ganó" : p.irreversible ? "Irreversible" : ESTADO[p.estado] || "");
+  const estadoDe = p => (p.final ? L("Ganó", "Won") : p.irreversible ? L("Irreversible", "Irreversible lead") : ESTADO[p.estado] || "");
 
   /* contador que sube */
   function contar(el) {
@@ -27,21 +34,21 @@
   // 2-dic (Andersson): las elecciones terminaron; nada de «en vivo», «corte de las…» ni «hasta ahora»
   const CERRADO = !!D.cerrado;
   function sello(el) {
-    if (D.momento === "espera") { el.innerHTML = `<div class="sello" role="img" aria-label="Urnas cerradas"><span class="ba">17:00 · urnas cerradas</span><span class="an">Esperando</span><span class="ba">Datos desde 19:00</span></div>`;
+    if (D.momento === "espera") { el.innerHTML = `<div class="sello" role="img" aria-label="${L("Urnas cerradas", "Polls closed")}"><span class="ba">${L("17:00 · urnas cerradas", "5 p.m. · polls closed")}</span><span class="an">${L("Esperando", "Waiting")}</span><span class="ba">${L("Datos desde 19:00", "Data from 7 p.m.")}</span></div>`;
       el.querySelector(".an").style.fontSize = "2.6rem"; return; }
-    if (!CONTEO) { el.innerHTML = `<div class="sello" role="img" aria-label="Hoy se vota"><span class="ba">Domingo 29 nov</span><span class="an">Hoy se vota</span><span class="ba">Urnas hasta las 17:00</span></div>`;
+    if (!CONTEO) { el.innerHTML = `<div class="sello" role="img" aria-label="${L("Hoy se vota", "Election day")}"><span class="ba">${L("Domingo 29 nov", "Sunday, Nov. 29")}</span><span class="an">${L("Hoy se vota", "Election day")}</span><span class="ba">${L("Urnas hasta las 17:00", "Polls close at 5 p.m.")}</span></div>`;
       el.querySelector(".an").style.fontSize = "2.6rem"; return; }
-    if (CERRADO) { el.innerHTML = `<div class="sello" role="img" aria-label="Resultado final"><span class="ba">Seccionales 29N</span><span class="an">Final</span><span class="ba">Datos del CNE</span></div>`; return; }
-    el.innerHTML = `<div class="sello" role="img" aria-label="Corte de las ${D.hora}"><span class="ba">Corte de las</span><span class="an">${D.hora}</span><span class="ba">Actas ${Math.round(D.actas_promedio)} %</span></div>`;
+    if (CERRADO) { el.innerHTML = `<div class="sello" role="img" aria-label="${L("Resultado final", "Final result")}"><span class="ba">${L("Seccionales 29N", "Nov. 29 elections")}</span><span class="an">Final</span><span class="ba">${L("Datos del CNE", "CNE data")}</span></div>`; return; }
+    el.innerHTML = `<div class="sello" role="img" aria-label="${L("Corte de las", "Update at")} ${D.hora}"><span class="ba">${L("Corte de las", "Update at")}</span><span class="an">${D.hora}</span><span class="ba">${L("Actas", "Tally sheets")} ${Math.round(D.actas_promedio)}${PC}</span></div>`;
   }
 
   /* definidas y por definir */
   function definidas(el) {
-    if (!CONTEO) { el.innerHTML = `<div class="definidas"><b>0</b><span class="ba" style="font-size:1.1rem">de ${D.plazas.length} plazas con resultados</span><div class="tira" aria-hidden="true"><span style="flex:1;background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span></div><span class="ba" style="font-size:1.1rem">0 % de actas · datos del CNE desde las 19:00</span></div>`; return; }
+    if (!CONTEO) { el.innerHTML = `<div class="definidas"><b>0</b><span class="ba" style="font-size:1.1rem">${L(`de ${D.plazas.length} plazas con resultados`, `of ${D.plazas.length} races with results`)}</span><div class="tira" aria-hidden="true"><span style="flex:1;background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span></div><span class="ba" style="font-size:1.1rem">${L("0 % de actas · datos del CNE desde las 19:00", "0% of tally sheets · CNE data from 7 p.m.")}</span></div>`; return; }
     const irr = D.plazas.filter(p => p.irreversible).length, tot = D.plazas.length;
     const tira = D.plazas.filter(p => p.irreversible).map(p => `<span style="flex:1;background:${col(p.cands[0]?.b)}"></span>`).join("") +
       `<span style="flex:${tot - irr};background:repeating-linear-gradient(135deg,#DCD8CF 0 8px,#E9E5DC 8px 16px)"></span>`;
-    el.innerHTML = `<div class="definidas"><b>${irr}</b><span class="ba" style="font-size:1.1rem">de ${tot} ${CERRADO ? "definidas" : "con tendencia irreversible"}</span><div class="tira" aria-hidden="true">${tira}</div><span class="ba" style="font-size:1.1rem">${tot - irr} ${CERRADO ? "se deciden en el escrutinio" : "abiertas"}</span></div>`;
+    el.innerHTML = `<div class="definidas"><b>${irr}</b><span class="ba" style="font-size:1.1rem">${L("de", "of")} ${tot} ${CERRADO ? L("definidas", "decided") : L("con tendencia irreversible", "with an irreversible lead")}</span><div class="tira" aria-hidden="true">${tira}</div><span class="ba" style="font-size:1.1rem">${tot - irr} ${CERRADO ? L("se deciden en el escrutinio", "go to the official canvass") : L("abiertas", "still open")}</span></div>`;
   }
 
   /* marcador por movimiento */
@@ -65,14 +72,19 @@
     // barras horizontales de verdad: el largo de la barra es proporcional al valor (la que más gana, la más larga)
     el.innerHTML = `<div class="marcador">${filas.map(m => {
       const v = val(m), w = (100 * v / tope).toFixed(1), dif = m.n - m.antes, txt = dif ? (dif > 0 ? "+" : "") + dif : "=";
-      const det = CONTEO && TODAS ? `${m.ciu} ${m.ciu === 1 ? "alcaldía" : "alcaldías"} · ${m.pre} ${m.pre === 1 ? "prefectura" : "prefecturas"} · ${num(m.padron)} % de los electores`
+      const det = EN ? (CONTEO && TODAS ? `${m.ciu} ${m.ciu === 1 ? "mayor's office" : "mayor's offices"} · ${m.pre} ${m.pre === 1 ? "prefecture" : "prefectures"} · ${num(m.padron)}% of voters`
+        : CONTEO ? `${m.ciu} cities · ${m.pre} prefectures · ${num(m.padron)}% of registered voters`
+        : m.b === "oficialismo" && !v ? "first local election"
+        : !hayNac ? "of the 19 races, won in 2023"
+        : `${m.nac_a} ${m.nac_a === 1 ? "mayor's office" : "mayor's offices"}` + (m.nac_p ? ` · ${m.nac_p} ${m.nac_p === 1 ? "prefecture" : "prefectures"}` : "") + (m.b === "creo" ? " · Lasso's government" : ""))
+        : CONTEO && TODAS ? `${m.ciu} ${m.ciu === 1 ? "alcaldía" : "alcaldías"} · ${m.pre} ${m.pre === 1 ? "prefectura" : "prefecturas"} · ${num(m.padron)} % de los electores`
         : CONTEO ? `${m.ciu} ciudades · ${m.pre} prefecturas · ${num(m.padron)} % del padrón`
         : m.b === "oficialismo" && !v ? "primera vez en seccionales"
         : !hayNac ? "de las 19 plazas ganó en 2023"
         : `${m.nac_a} ${m.nac_a === 1 ? "alcaldía" : "alcaldías"}` + (m.nac_p ? ` · ${m.nac_p} ${m.nac_p === 1 ? "prefectura" : "prefecturas"}` : "") + (m.b === "creo" ? " · gobierno de Lasso" : "");
-      return `<button class="fila" data-b="${m.b}" aria-pressed="false" aria-label="${esc(m.et)}: ${v} ${CONTEO ? "plazas" : "alcaldías y prefecturas"}">
+      return `<button class="fila" data-b="${m.b}" aria-pressed="false" aria-label="${esc(m.et)}: ${v} ${CONTEO ? L("plazas", "races") : L("alcaldías y prefecturas", "mayor's offices and prefectures")}">
         <span class="cara" style="background:${colM(m)}">${m.cara ? `<img src="${m.cara}" alt="">` : ""}</span>
-        <span class="fila-der"><span class="fila-txt"><span class="ba">${esc(m.et)}</span><small>${det}</small>${CONTEO ? `<span class="dif" title="contra 2023">${txt}</span>` : ""}</span>
+        <span class="fila-der"><span class="fila-txt"><span class="ba">${esc(m.et)}</span><small>${det}</small>${CONTEO ? `<span class="dif" title="${L("contra 2023", "vs. 2023")}">${txt}</span>` : ""}</span>
         <span class="pista"><i style="width:${w}%;background:${colM(m)}"></i><b class="an">${v}</b></span></span></button>`; }).join("")}</div>`;
     el.querySelectorAll(".fila").forEach(b => b.dataset.b !== "creo" && b.addEventListener("click", () => {
       filtroBloque = filtroBloque === b.dataset.b ? null : b.dataset.b;
@@ -92,20 +104,20 @@
       const c = p.cands[0] || { b: "local", pct: 0, ap: "" };
       if (!CONTEO) { const ok = FILTROS[filtro](p) && (!filtroBloque || p.b23 === filtroBloque);
         return `<button class="tarjeta previa${ok ? "" : " apagada"}" data-id="${p.id}" style="background:#FFFFFF;color:#0A0A0A;border-top:10px solid ${col(p.b23)}">
-          <span class="dig ba">${p.dig}</span><span class="nom an">${esc(p.nombre)}</span>
+          <span class="dig ba">${digC(p)}</span><span class="nom an">${esc(p.nombre)}</span>
           <span class="caras">${p.cands.slice(0, 3).map(k => k.foto ? `<img src="${k.foto}" alt="${esc(k.n)}" style="border-bottom:6px solid ${col(k.b)}">` : "").join("")}</span>
-          <span class="ap" style="font-weight:600;font-size:.85rem">En 2023: ${esc(p.gano23)} · ${D.etiquetas[p.b23]}</span></button>`; }
+          <span class="ap" style="font-weight:600;font-size:.85rem">${L("En 2023", "In 2023")}: ${esc(p.gano23)} · ${D.etiquetas[p.b23]}</span></button>`; }
       const fondo = col(c.b), t = tin(c.b);
       const ok = FILTROS[filtro](p) && (!filtroBloque || c.b === filtroBloque);
       const c2 = p.cands[1];
       if (p.estado === "renido" && c2) {   // reñido: los dos, mismo tamaño, fondo partido (Andersson, 28-nov)
-        return `<button class="tarjeta renida${ok ? "" : " apagada"}" style="background:linear-gradient(100deg,${fondo} 50%,${col(c2.b)} 50%);color:#F4F2ED" data-id="${p.id}" aria-label="${esc(p.dig)} de ${esc(p.nombre)}, reñido: ${esc(c.ap)} ${num(c.pct)} %, ${esc(c2.ap)} ${num(c2.pct)} %">
+        return `<button class="tarjeta renida${ok ? "" : " apagada"}" style="background:linear-gradient(100deg,${fondo} 50%,${col(c2.b)} 50%);color:#F4F2ED" data-id="${p.id}" aria-label="${esc(digDe(p))}, ${L("reñido", "too close")}: ${esc(c.ap)} ${num(c.pct)}${PC}, ${esc(c2.ap)} ${num(c2.pct)}${PC}">
           <span class="dos">${[c, c2].map(k => k.foto ? `<img src="${k.foto}" alt="">` : "<i></i>").join("")}</span>
-          <span class="dig ba">${p.dig} · reñido</span><span class="nom an">${esc(p.nombre)}</span>
+          <span class="dig ba">${digC(p)} · ${L("reñido", "too close")}</span><span class="nom an">${esc(p.nombre)}</span>
           <span class="par ba"><span>${esc(c.ap)} ${num(c.pct)}%<small>${esc(orgCorto(c.org, 16))}</small></span><span>${esc(c2.ap)} ${num(c2.pct)}%<small>${esc(orgCorto(c2.org, 16))}</small></span></span></button>`;
       }
-      return `<button class="tarjeta${ok ? "" : " apagada"}" style="background:${fondo};color:${t}" data-id="${p.id}" aria-label="${esc(p.dig)} de ${esc(p.nombre)}: ${esc(c.ap)} ${num(c.pct)} %">
-        ${c.foto ? `<img src="${c.foto}" alt="">` : ""}<span class="dig ba">${p.dig}</span><span class="nom an">${esc(p.nombre)}</span>
+      return `<button class="tarjeta${ok ? "" : " apagada"}" style="background:${fondo};color:${t}" data-id="${p.id}" aria-label="${esc(digDe(p))}: ${esc(c.ap)} ${num(c.pct)}${PC}">
+        ${c.foto ? `<img src="${c.foto}" alt="">` : ""}<span class="dig ba">${digC(p)}</span><span class="nom an">${esc(p.nombre)}</span>
         <span class="pct an" data-num="${c.pct}" data-suf="%" style="-webkit-text-stroke:7px ${fondo}">${num(c.pct)}%</span>
         <span class="ap ba">${esc(c.ap)}<small class="org">${esc(orgCorto(c.org, 20))}</small></span><span class="estado">${estadoDe(p)}</span></button>`; }).join("")}</div>`;
     el.querySelectorAll(".tarjeta").forEach(b => b.addEventListener("click", () => abrir(b.dataset.id)));
@@ -114,53 +126,53 @@
 
   /* mapa por cantón */
   const MODOS = {
-    ahora: { t: "Alcaldías", f: m => (D.ahora || {})[m.k] },
+    ahora: { t: L("Alcaldías", "Mayors"), f: m => (D.ahora || {})[m.k] },
     // 30-nov (Andersson): en la portada van «Alcaldías, Prefecturas y Aquí cambian de manos»
-    pref: { t: "Prefecturas", prov: true, f: c => ((window.MAS2 || {}).prefecturas || {})[c] && window.MAS2.prefecturas[c].b },
-    b23: { t: "Alcaldías 2023", f: m => m.b23 },
-    n25: { t: "Presidencial 2025", f: m => m.n25 },
+    pref: { t: L("Prefecturas", "Prefects"), prov: true, f: c => ((window.MAS2 || {}).prefecturas || {})[c] && window.MAS2.prefecturas[c].b },
+    b23: { t: L("Alcaldías 2023", "Mayors 2023"), f: m => m.b23 },
+    n25: { t: L("Presidencial 2025", "2025 presidential"), f: m => m.n25 },
     // CREO (2023) y ADN (hoy) son partidos distintos: donde ganó CREO y hoy va ADN también cambia de manos
-    cambios: { t: "Aquí cambian de manos", f: m => (D.ahora[m.k] && m.b23 && (D.ahora[m.k] !== m.b23 || m.b23 === "oficialismo") ? D.ahora[m.k] : null) }
+    cambios: { t: L("Aquí cambian de manos", "Changing hands"), f: m => (D.ahora[m.k] && m.b23 && (D.ahora[m.k] !== m.b23 || m.b23 === "oficialismo") ? D.ahora[m.k] : null) }
   };
   // en 2023 el gobierno era de Lasso (CREO): el morado de ese año no es ADN
-  const ETQ = modo => modo === "b23" ? Object.assign({}, D.etiquetas, { oficialismo: "CREO (gobierno en 2023)", correismo: "RC (correísmo)" })
-    : modo === "n25" ? { oficialismo: "Noboa", correismo: "Luisa González (correísmo)" } : D.etiquetas;
+  const ETQ = modo => modo === "b23" ? Object.assign({}, D.etiquetas, { oficialismo: L("CREO (gobierno en 2023)", "CREO (governing party in 2023)"), correismo: L("RC (correísmo)", "RC (Correísmo)") })
+    : modo === "n25" ? { oficialismo: "Noboa", correismo: L("Luisa González (correísmo)", "Luisa González (Correísmo)") } : D.etiquetas;
   // 30-nov (Andersson): «que se pueda ver en formato lista también, no solo en formato mapa»
   let verLista = false;
   // marca del conteo: «gano», «irreversible» o «renida» (menos de 3 puntos), de datos-mas2.js
   const MA = () => ((window.MAS2 || {}).alcaldias) || {}, MP = () => ((window.MAS2 || {}).prefecturas) || {};
-  const ETM = { gano: "Ganó", irreversible: "Irreversible", renida: "Reñida" };
-  const tag = (x, extra) => x && x.marca ? ` <span class="lm-m lm-${x.marca}" title="${x.marca === "renida" ? "Menos de 3 puntos entre los dos primeros" : x.marca === "gano" ? "Tendencia irreversible con 99,5 % de actas o más" : "La ventaja ya es mayor que lo que falta por contar"}">${ETM[x.marca]}${x.marca === "renida" && x.margen != null ? " · " + num(x.margen) + " pts" : ""}</span>` : "";
+  const ETM = EN ? { gano: "Won", irreversible: "Irreversible", renida: "Too close" } : { gano: "Ganó", irreversible: "Irreversible", renida: "Reñida" };
+  const tag = (x, extra) => x && x.marca ? ` <span class="lm-m lm-${x.marca}" title="${x.marca === "renida" ? L("Menos de 3 puntos entre los dos primeros", "Less than 3 points between the top two") : x.marca === "gano" ? L("Tendencia irreversible con 99,5 % de actas o más", "Irreversible lead with 99.5% or more of tally sheets") : L("La ventaja ya es mayor que lo que falta por contar", "The lead is already bigger than what is left to count")}">${ETM[x.marca]}${x.marca === "renida" && x.margen != null ? " · " + num(x.margen) + L(" pts", " pts") : ""}</span>` : "";
   const RAYAS = `<defs><pattern id="rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="none"/><line x1="0" y1="0" x2="0" y2="7" stroke="#C8102E" stroke-width="3"/></pattern></defs>`;
-  const LEY_R = `<span><i style="background:repeating-linear-gradient(45deg,#C8102E 0 2px,#fff 2px 5px);outline:1px solid #C8102E"></i>Reñida: menos de 3 puntos</span>`;
-  const pill = (b, t) => b ? `<span class="pastilla" style="background:${col(b)};color:${tin(b)}">${esc(t || D.etiquetas[b])}</span>` : `<span class="pastilla" style="background:#DCD8CF;color:#0A0A0A">Sin datos</span>`;
+  const LEY_R = `<span><i style="background:repeating-linear-gradient(45deg,#C8102E 0 2px,#fff 2px 5px);outline:1px solid #C8102E"></i>${L("Reñida: menos de 3 puntos", "Too close: under 3 points")}</span>`;
+  const pill = (b, t) => b ? `<span class="pastilla" style="background:${col(b)};color:${tin(b)}">${esc(t || D.etiquetas[b])}</span>` : `<span class="pastilla" style="background:#DCD8CF;color:#0A0A0A">${L("Sin datos", "No data")}</span>`;
   function listaHTML(modo) {
     const A = ((window.MAS2 || {}).alcaldias) || {}, P = ((window.MAS2 || {}).prefecturas) || {};
     let filas = [], cab = "";
     if (modo === "pref") {
-      cab = "<th>Provincia</th><th>Va primero</th><th>Movimiento</th>";
+      cab = L("<th>Provincia</th><th>Va primero</th><th>Movimiento</th>", "<th>Province</th><th>Leading</th><th>Movement</th>");
       filas = (D.provincias || []).map((v, i) => [String(i + 1), v.n || ""]).filter(([c]) => c !== "20").sort((a, b) => a[1].localeCompare(b[1], "es"))
-        .map(([c, n]) => { const x = P[c] || {}; return `<tr data-b="${x.b || ""}" data-m="${x.marca || ""}"><td>${esc(n)}${tag(x)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
+        .map(([c, n]) => { const x = P[c] || {}; return `<tr data-b="${x.b || ""}" data-m="${x.marca || ""}"><td>${esc(n)}${tag(x)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)}${PC}</small>` : ""}</td><td>${pill(x.b)}</td></tr>`; });
     } else if (modo === "cambios") {
-      cab = "<th>Cantón</th><th>2023</th><th></th><th>Hoy va primero</th>";
+      cab = L("<th>Cantón</th><th>2023</th><th></th><th>Hoy va primero</th>", "<th>Canton</th><th>2023</th><th></th><th>Leading now</th>");
       filas = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e)
         .map(m => `<tr data-b="${D.ahora[m.k] || ""}" data-m="${(MA()[m.k] || {}).marca || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small>${tag(MA()[m.k])}</td><td>${pill(m.b23, ETQ("b23")[m.b23])}</td><td class="an">→</td><td>${pill(D.ahora[m.k])}${(A[m.k] || {}).lider ? ` <small>${esc(A[m.k].lider)}</small>` : ""}</td></tr>`);
     } else {
-      cab = "<th>Cantón</th><th>Va primero</th><th>Movimiento</th>";
+      cab = L("<th>Cantón</th><th>Va primero</th><th>Movimiento</th>", "<th>Canton</th><th>Leading</th><th>Movement</th>");
       filas = D.mapa.slice().sort((a, b) => a.p.localeCompare(b.p, "es") || a.n.localeCompare(b.n, "es"))
-        .map(m => { const x = A[m.k] || {}; return `<tr data-b="${D.ahora[m.k] || ""}" data-m="${x.marca || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small>${tag(x)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)} %</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
+        .map(m => { const x = A[m.k] || {}; return `<tr data-b="${D.ahora[m.k] || ""}" data-m="${x.marca || ""}"><td>${esc(m.n)} <small>${esc(m.p)}</small>${tag(x)}</td><td>${esc(x.lider || "–")}${x.lpct ? ` <small>${num(x.lpct)}${PC}</small>` : ""}</td><td>${pill(D.ahora[m.k])}</td></tr>`; });
     }
-    const fil = `<div class="chips lm-fil" role="group" aria-label="Filtrar por movimiento"><button class="chip" data-f="" aria-pressed="true">Todos</button><button class="chip" data-f="renida" aria-pressed="false" style="border-color:#C8102E;color:#C8102E">Solo reñidas</button>${Object.keys(D.colores).map(b => `<button class="chip" data-f="${b}" aria-pressed="false"><i style="display:inline-block;width:.7em;height:.7em;background:${col(b)};margin-right:5px"></i>${esc(D.etiquetas[b])}</button>`).join("")}</div>`;
-    return fil + `<input class="lm-busca" type="search" placeholder="Buscar cantón, provincia o nombre" aria-label="Buscar en la lista">
+    const fil = `<div class="chips lm-fil" role="group" aria-label="${L("Filtrar por movimiento", "Filter by movement")}"><button class="chip" data-f="" aria-pressed="true">${L("Todos", "All")}</button><button class="chip" data-f="renida" aria-pressed="false" style="border-color:#C8102E;color:#C8102E">${L("Solo reñidas", "Too close only")}</button>${Object.keys(D.colores).map(b => `<button class="chip" data-f="${b}" aria-pressed="false"><i style="display:inline-block;width:.7em;height:.7em;background:${col(b)};margin-right:5px"></i>${esc(D.etiquetas[b])}</button>`).join("")}</div>`;
+    return fil + `<input class="lm-busca" type="search" placeholder="${L("Buscar cantón, provincia o nombre", "Search canton, province or name")}" aria-label="${L("Buscar en la lista", "Search the list")}">
       <div class="lm-caja"><table class="lista-mapa"><thead><tr>${cab}</tr></thead><tbody>${filas.join("")}</tbody></table></div>
-      <p class="mas-fuente" style="margin-top:8px"><b class="lm-cuenta">${filas.length}</b> de ${filas.length} filas · quién va primero según el CNE; los ganadores los proclama el CNE.</p>`;
+      <p class="mas-fuente" style="margin-top:8px"><b class="lm-cuenta">${filas.length}</b> ${L("de", "of")} ${filas.length} ${L("filas · quién va primero según el CNE; los ganadores los proclama el CNE.", "rows · who is ahead according to the CNE; winners are officially declared by the CNE.")}</p>`;
   }
   function conLista(el, modo) {
     const bot = document.createElement("button");
     bot.className = "chip lm-boton"; bot.type = "button";
     const caja = document.createElement("div"); caja.className = "lm"; caja.innerHTML = listaHTML(modo);
     el.prepend(bot); el.appendChild(caja);
-    const pon = () => { bot.textContent = verLista ? "Ver como mapa" : "Ver como lista"; bot.setAttribute("aria-pressed", verLista);
+    const pon = () => { bot.textContent = verLista ? L("Ver como mapa", "View as map") : L("Ver como lista", "View as list"); bot.setAttribute("aria-pressed", verLista);
       el.querySelectorAll(".mapa, .leyenda").forEach(x => (x.style.display = verLista ? "none" : "")); caja.style.display = verLista ? "" : "none"; };
     bot.onclick = () => { verLista = !verLista; pon(); };
     const q = $(".lm-busca", caja);
@@ -174,30 +186,31 @@
   }
   function mapaProv(el) {
     const P = (window.MAS2 || {}).prefecturas || {};
-    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por provincia: quién va primero para prefecto">${RAYAS}${(D.provincias || []).map((v, i) => {
+    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="${L("Mapa de Ecuador por provincia: quién va primero para prefecto", "Map of Ecuador by province: who leads for prefect")}">${RAYAS}${(D.provincias || []).map((v, i) => {
       const c = String(i + 1), b = MODOS.pref.f(c);
       return `<path d="${v.d || v}" fill="${c === "20" ? "#ECE8E0" : b ? col(b) : "#DCD8CF"}" stroke="#fff" stroke-width="1.6" data-c="${c}"></path>`; }).join("")}${(D.provincias || []).map((v, i) => (MP()[String(i + 1)] || {}).marca === "renida" ? `<path d="${v.d || v}" fill="url(#rayas)" pointer-events="none"></path>` : "").join("")}</svg>`;
     el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
-      <div class="leyenda">${Object.keys(D.colores).map(b => `<span><i style="background:${col(b)}"></i>${D.etiquetas[b]}</span>`).join("")}<span><i style="background:#ECE8E0"></i>Galápagos no elige prefecto</span>${LEY_R}</div>`;
+      <div class="leyenda">${Object.keys(D.colores).map(b => `<span><i style="background:${col(b)}"></i>${D.etiquetas[b]}</span>`).join("")}<span><i style="background:#ECE8E0"></i>${L("Galápagos no elige prefecto", "Galápagos does not elect a prefect")}</span>${LEY_R}</div>`;
     const globo = $(".globo", el), caja = $(".mapa", el);
     el.querySelectorAll("path[data-c]").forEach(p => {
       const c = p.dataset.c, x = P[c], n = (D.provincias[+c - 1] || {}).n || "";
-      const ver = ev => { globo.innerHTML = `<b>Prefectura de ${esc(n)}</b>` + (x && x.lider ? `Va primero: ${esc(x.lider)} (${esc(D.etiquetas[x.b] || "")})` : "Sin datos"); const r = caja.getBoundingClientRect(); let px = ev.clientX - r.left + 14; if (px > r.width - 230) px -= 250; globo.style.left = px + "px"; globo.style.top = (ev.clientY - r.top + 14) + "px"; globo.style.display = "block"; };
+      const ver = ev => { globo.innerHTML = `<b>${L("Prefectura de " + esc(n), esc(n) + " prefecture")}</b>` + (x && x.lider ? `${L("Va primero", "Leading")}: ${esc(x.lider)} (${esc(D.etiquetas[x.b] || "")})` : L("Sin datos", "No data")); const r = caja.getBoundingClientRect(); let px = ev.clientX - r.left + 14; if (px > r.width - 230) px -= 250; globo.style.left = px + "px"; globo.style.top = (ev.clientY - r.top + 14) + "px"; globo.style.display = "block"; };
       p.addEventListener("mousemove", ver); p.addEventListener("click", ver); p.addEventListener("mouseleave", () => (globo.style.display = "none"));
     });    conLista(el, "pref");
   }
   function mapa(el, modo = "ahora", lado) {
     if (MODOS[modo] && MODOS[modo].prov) return mapaProv(el);
     const et = ETQ(modo);
-    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="Mapa de Ecuador por cantón: ${MODOS[modo].t}">${RAYAS}${D.mapa.map(m => {
+    const svg = `<svg viewBox="0 0 900 640" role="img" aria-label="${L("Mapa de Ecuador por cantón", "Map of Ecuador by canton")}: ${MODOS[modo].t}">${RAYAS}${D.mapa.map(m => {
       const b = MODOS[modo].f(m), sinDato = modo === "cambios" ? (D.ahora[m.k] ? "#B9B3A8" : "#DCD8CF") : "#DCD8CF";
       return `<path d="${m.d}" fill="${b ? col(b) : sinDato}" data-k="${m.k}" class="${modo === "cambios" && b ? "cambia" : ""}"></path>`; }).join("")}${modo === "ahora" || modo === "cambios" ? D.mapa.map(m => (MA()[m.k] || {}).marca === "renida" && (modo === "ahora" || MODOS.cambios.f(m)) ? `<path d="${m.d}" fill="url(#rayas)" pointer-events="none"></path>` : "").join("") : ""}<g class="provs" aria-hidden="true">${(D.provincias || []).map(v => `<path d="${v.d || v}"></path>`).join("")}</g></svg>`;
     el.innerHTML = `<div class="mapa">${svg}<div class="globo" role="status"></div></div>
-      <div class="leyenda">${Object.keys(D.colores).filter(b => modo !== "n25" || b === "oficialismo" || b === "correismo").map(b => `<span><i style="background:${col(b)}"></i>${et[b]}</span>`).join("")}<span><i style="background:#DCD8CF"></i>Sin datos aún</span>${modo === "ahora" || modo === "cambios" ? LEY_R : ""}</div>`;
+      <div class="leyenda">${Object.keys(D.colores).filter(b => modo !== "n25" || b === "oficialismo" || b === "correismo").map(b => `<span><i style="background:${col(b)}"></i>${et[b]}</span>`).join("")}<span><i style="background:#DCD8CF"></i>${L("Sin datos aún", "No data yet")}</span>${modo === "ahora" || modo === "cambios" ? LEY_R : ""}</div>`;
     const globo = $(".globo", el), caja = $(".mapa", el), por = Object.fromEntries(D.mapa.map(m => [m.k, m]));
     const mostrar = (ev, m) => {
       const ah = D.ahora[m.k];
-      globo.innerHTML = `<b>${esc(m.n)}</b>${esc(m.p)} · ${miles(m.e)} electores<br>Hoy: ${ah ? D.etiquetas[ah] : "sin datos"}<br>Alcaldía 2023: ${ETQ("b23")[m.b23] || "–"} · Noboa 2025: ${num(m.nob)} %`;
+      globo.innerHTML = EN ? `<b>${esc(m.n)}</b>${esc(m.p)} · ${miles(m.e)} voters<br>Now: ${ah ? D.etiquetas[ah] : "no data"}<br>2023 mayor: ${ETQ("b23")[m.b23] || "–"} · Noboa 2025: ${num(m.nob)}%`
+        : `<b>${esc(m.n)}</b>${esc(m.p)} · ${miles(m.e)} electores<br>Hoy: ${ah ? D.etiquetas[ah] : "sin datos"}<br>Alcaldía 2023: ${ETQ("b23")[m.b23] || "–"} · Noboa 2025: ${num(m.nob)} %`;
       const r = caja.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
       if (x > r.width - 230) x -= 250; globo.style.left = x + "px"; globo.style.top = y + "px"; globo.style.display = "block";
     };
@@ -212,7 +225,7 @@
       const cambian = D.mapa.filter(m => MODOS.cambios.f(m)).sort((a, b) => b.e - a.e);
       const con = D.mapa.filter(m => D.ahora[m.k]).length;
       lado.innerHTML = `<div class="cifra" data-num="${cambian.length}" data-dec="0">${cambian.length}</div>
-        <p class="fr" style="font-size:1.3rem;margin:4px 0 0">de ${con} cantones con datos cambian de manos contra 2023. Toca uno en el mapa.</p>
+        <p class="fr" style="font-size:1.3rem;margin:4px 0 0">${L(`de ${con} cantones con datos cambian de manos contra 2023. Toca uno en el mapa.`, `of ${con} cantons with data change hands vs. 2023. Tap one on the map.`)}</p>
         <ul class="lista-cambios">${cambian.slice(0, 7).map(m => `<li><span class="ba" style="font-size:1.25rem;flex:1">${esc(m.n)}</span>
           <span class="pastilla" style="background:${col(m.b23)};color:${tin(m.b23)}">${D.etiquetas[m.b23]}</span><span class="an">→</span>
           <span class="pastilla" style="background:${col(D.ahora[m.k])};color:${tin(D.ahora[m.k])}">${D.etiquetas[D.ahora[m.k]]}</span></li>`).join("")}</ul>`;
@@ -225,8 +238,8 @@
   // 30-nov (Andersson): la ficha abría siempre en Durán; ahora se escoge el cantón (lista o toque en el mapa)
   function escoge(m) {
     const ops = D.mapa.slice().sort((a, b) => a.n.localeCompare(b.n, "es"));
-    return `<div class="ficha-escoge"><label class="ba" style="font-size:.9rem;letter-spacing:.1em">${m ? "Ver otro cantón" : "Escoge un cantón"}</label>
-      <select aria-label="Escoge un cantón"><option value="">— Elegir —</option>${ops.map(x => `<option value="${x.k}"${m && x.k === m.k ? " selected" : ""}>${esc(x.n)} (${esc(x.p)})</option>`).join("")}</select></div>`;
+    return `<div class="ficha-escoge"><label class="ba" style="font-size:.9rem;letter-spacing:.1em">${m ? L("Ver otro cantón", "See another canton") : L("Escoge un cantón", "Choose a canton")}</label>
+      <select aria-label="${L("Escoge un cantón", "Choose a canton")}"><option value="">${L("— Elegir —", "— Choose —")}</option>${ops.map(x => `<option value="${x.k}"${m && x.k === m.k ? " selected" : ""}>${esc(x.n)} (${esc(x.p)})</option>`).join("")}</select></div>`;
   }
   function atarEscoge() {
     const s = fichaEl && $("select", fichaEl); if (!s) return;
@@ -235,25 +248,25 @@
   function fichaVacia() {
     if (!fichaEl) return;
     fichaEl.style.background = "#F4F2ED"; fichaEl.style.color = "#0A0A0A";
-    fichaEl.innerHTML = `<div class="an" style="font-size:clamp(1.6rem,3vw,2.4rem)">¿Cómo va tu cantón?</div>
-      <p class="fr" style="margin:6px 0 0">Toca un cantón en el mapa o escógelo en la lista.</p>${escoge(null)}`;
+    fichaEl.innerHTML = `<div class="an" style="font-size:clamp(1.6rem,3vw,2.4rem)">${L("¿Cómo va tu cantón?", "How is your canton voting?")}</div>
+      <p class="fr" style="margin:6px 0 0">${L("Toca un cantón en el mapa o escógelo en la lista.", "Tap a canton on the map or pick it from the list.")}</p>${escoge(null)}`;
     atarEscoge();
   }
   function ficha(m) {
     if (!fichaEl || !m) return;
     const ah = D.ahora[m.k] || "local";
     fichaEl.style.background = col(ah); fichaEl.style.color = tin(ah);
-    fichaEl.innerHTML = `<div class="ba" style="font-size:1rem;letter-spacing:.14em">Alcaldía de ${esc(m.n)} · ${esc(m.p)} · ${miles(m.e)} electores</div>
-      <div class="an" style="font-size:clamp(2.2rem,4vw,3.6rem);margin-top:6px">${D.ahora[m.k] ? D.etiquetas[ah] + " va primero" : "Aún sin datos"}</div>
-      <div class="datos"><div><div class="an">${(ETQ("b23")[m.b23] || "–").split(" (")[0]}</div><small>ganó la alcaldía en 2023</small></div>
-      <div><div class="an">${num(m.nob)} %</div><small>Noboa, abril de 2025</small></div>
-      <div><div class="an">${num(m.nulo23)} %</div><small>nulo para alcalde en 2023</small></div></div>${escoge(m)}`;
+    fichaEl.innerHTML = `<div class="ba" style="font-size:1rem;letter-spacing:.14em">${L("Alcaldía de " + esc(m.n), esc(m.n) + " mayor's race")} · ${esc(m.p)} · ${miles(m.e)} ${L("electores", "voters")}</div>
+      <div class="an" style="font-size:clamp(2.2rem,4vw,3.6rem);margin-top:6px">${D.ahora[m.k] ? D.etiquetas[ah] + L(" va primero", " leads") : L("Aún sin datos", "No data yet")}</div>
+      <div class="datos"><div><div class="an">${(ETQ("b23")[m.b23] || "–").split(" (")[0]}</div><small>${L("ganó la alcaldía en 2023", "won the mayor's office in 2023")}</small></div>
+      <div><div class="an">${num(m.nob)}${PC}</div><small>${L("Noboa, abril de 2025", "Noboa, April 2025")}</small></div>
+      <div><div class="an">${num(m.nulo23)}${PC}</div><small>${L("nulo para alcalde en 2023", "null vote for mayor in 2023")}</small></div></div>${escoge(m)}`;
     atarEscoge();
   }
   function busca(el, fichaCaja) {
     fichaEl = fichaCaja;
-    el.innerHTML = `<label class="ba" for="canton" style="font-size:1rem;letter-spacing:.12em">Escribe tu cantón</label>
-      <input id="canton" list="cantones" placeholder="Ej. Durán" autocomplete="off"><datalist id="cantones">${D.mapa.map(m => `<option value="${esc(m.n)}">`).join("")}</datalist>`;
+    el.innerHTML = `<label class="ba" for="canton" style="font-size:1rem;letter-spacing:.12em">${L("Escribe tu cantón", "Type your canton")}</label>
+      <input id="canton" list="cantones" placeholder="${L("Ej. Durán", "E.g. Durán")}" autocomplete="off"><datalist id="cantones">${D.mapa.map(m => `<option value="${esc(m.n)}">`).join("")}</datalist>`;
     const inp = $("input", el);
     inp.addEventListener("input", () => { const v = inp.value.trim().toLowerCase(); const m = D.mapa.find(x => x.n.toLowerCase() === v); if (m) ficha(m); });
     fichaVacia();
@@ -262,19 +275,19 @@
   /* relato (redactor cada 30 minutos) */
   function relato(el, corto) {
     const R = D.relato;
-    if (!R) { el.innerHTML = `<div class="principal"><div><div class="ba" style="font-size:1rem;letter-spacing:.14em">Corte de las ${esc(D.hora)} · ${num(D.actas_promedio)} % de actas</div><h1>El conteo avanza</h1><p class="bajada">El relato de la noche se escribe cada media hora. Mientras tanto, «al minuto», las plazas y el mapa se actualizan solos con cada corte del CNE.</p></div></div>`; return; }
+    if (!R) { el.innerHTML = `<div class="principal"><div><div class="ba" style="font-size:1rem;letter-spacing:.14em">${L("Corte de las", "Update at")} ${esc(D.hora)} · ${num(D.actas_promedio)}${PC} ${L("de actas", "of tally sheets")}</div><h1>${L("El conteo avanza", "The count goes on")}</h1><p class="bajada">${L("El relato de la noche se escribe cada media hora. Mientras tanto, «al minuto», las plazas y el mapa se actualizan solos con cada corte del CNE.", "The story of the night is updated every half hour. Meanwhile, the live updates, the races and the map refresh on their own with each CNE update.")}</p></div></div>`; return; }
     const pl = D.plazas.find(p => p.id === R.principal.plaza) || D.plazas[0], c = pl.cands[0] || {};
-    const ceja = `<div class="ba" style="font-size:1rem;letter-spacing:.14em">${CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? `Actualizado ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas en promedio` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Antes de votar · lo que está en juego"}</div>`;
+    const ceja = `<div class="ba" style="font-size:1rem;letter-spacing:.14em">${CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? L(`Actualizado ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas en promedio`, `Updated ${esc(R.hora)} · ${num(R.actas_promedio)}% of tally sheets on average`) : R.modo === "jornada" ? `${L("La jornada", "Election day")} · ${esc(R.hora)}` : L("Antes de votar · lo que está en juego", "Before the vote · what's at stake")}</div>`;
     // silencio electoral: antes del conteo, la principal no lleva la cara de ningún candidato
-    const foto = !CONTEO ? `<div class="foto-principal hoy" aria-hidden="true"><div class="carton" style="background:#0A0A0A"></div><div class="cifra" style="color:#F4F2ED;-webkit-text-stroke:0;font-size:clamp(3rem,6vw,5.6rem);line-height:.95">Hoy<br>se vota</div></div>` : `<div class="foto-principal" style="--fondo:${col(c.b)}"><div class="carton" style="background:${col(c.b)}"></div>${c.foto ? `<img src="${c.foto}" alt="${esc(c.n)}">` : ""}
+    const foto = !CONTEO ? `<div class="foto-principal hoy" aria-hidden="true"><div class="carton" style="background:#0A0A0A"></div><div class="cifra" style="color:#F4F2ED;-webkit-text-stroke:0;font-size:clamp(3rem,6vw,5.6rem);line-height:.95">${L("Hoy<br>se vota", "Election<br>day")}</div></div>` : `<div class="foto-principal" style="--fondo:${col(c.b)}"><div class="carton" style="background:${col(c.b)}"></div>${c.foto ? `<img src="${c.foto}" alt="${esc(c.n)}">` : ""}
         ${CONTEO ? `<div class="cifra" data-num="${c.pct}" data-suf="%">${num(c.pct)}%</div>` : ""}</div>`;
     // reñido: los dos primeros al mismo tamaño, nunca solo el que va adelante (regla de Andersson, 28-nov)
     const c2 = pl.cands[1];
     const fotoPar = (CONTEO && R.principal.par && c2) ? `<div class="foto-principal foto-par"><div class="carton" style="background:linear-gradient(90deg,${col(c.b)} 50%,${col(c2.b)} 50%)"></div>${[c, c2].map((k, i) => `<figure class="par-${i}">${k.foto ? `<img src="${k.foto}" alt="${esc(k.n)}">` : ""}<figcaption><b>${esc(k.ap || k.n)}</b> ${num(k.pct)}%</figcaption></figure>`).join("")}</div>` : "";
-    const sab = clavesGraf(R.sabemos.slice(0, corto ? 4 : 6), CERRADO ? "Las claves del resultado" : CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves");
-    const horario = corto ? `<p style="margin:18px 0 0"><a href="/elecciones/n/principal/" class="vivo" style="text-decoration:none">Leer la nota principal →</a></p>` : "";   // la cronología va aparte, a la derecha
+    const sab = clavesGraf(R.sabemos.slice(0, corto ? 4 : 6), CERRADO ? L("Las claves del resultado", "Key takeaways") : CONTEO ? L("Qué se sabe hasta ahora", "What we know so far") : R.modo === "jornada" ? L("Cómo va la jornada", "How the day is going") : L("Las claves", "Key points"));
+    const horario = corto ? `<p style="margin:18px 0 0"><a href="${ir("/elecciones/n/principal/")}" class="vivo" style="text-decoration:none">${L("Leer la nota principal →", "Read the main story →")}</a></p>` : "";   // la cronología va aparte, a la derecha
     el.innerHTML = corto
-      ? `<div class="principal"><div>${ceja}<h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1><p class="bajada">${esc(R.principal.bajada)}</p></div>${fotoPar || foto}</div>${sab}${horario}`
+      ? `<div class="principal"><div>${ceja}<h1><a href="${ir("/elecciones/n/principal/")}" class="tit-enlace">${esc(R.principal.titular)}</a></h1><p class="bajada">${esc(R.principal.bajada)}</p></div>${fotoPar || foto}</div>${sab}${horario}`
       : `<div class="principal"><div>${ceja}<h1>${esc(R.principal.titular)}</h1><p class="bajada">${esc(R.principal.bajada)}</p>
         ${R.principal.texto.map(t => `<p>${esc(t)}</p>`).join("")}${sab}${horario}</div>${fotoPar || foto}</div>`;
     animar(el);
@@ -291,12 +304,12 @@
     const nombres = p.cands.map(c => c.ap), W = 560, Hh = 260, x = a => 40 + (a / 100) * (W - 60), ys = v => Hh - 30 - (v / 70) * (Hh - 50);
     const lineas = p.cands.map(c => { const pts = H.filter(h => h.c[c.ap] != null).map(h => `${x(h.actas).toFixed(0)},${ys(h.c[c.ap]).toFixed(0)}`);
       return `<polyline points="${pts.join(" ")}" fill="none" stroke="${col(c.b)}" stroke-width="5" stroke-linejoin="round"/><text x="${W - 8}" y="${ys(c.pct) + 5}" text-anchor="end" font-family="Barlow Condensed" font-weight="900" font-size="16">${esc(c.ap)}</text>`; }).join("");
-    const ejes = [0, 25, 50, 75, 100].map(a => `<line x1="${x(a)}" x2="${x(a)}" y1="14" y2="${Hh - 30}" stroke="#E3DFD6"/><text x="${x(a)}" y="${Hh - 10}" text-anchor="middle" font-size="12" fill="#6B665E">${a} %</text>`).join("");
-    return `<div class="curva"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Cómo se movió ${esc(p.nombre)} a medida que entraban las actas">${ejes}<line x1="${x(70)}" x2="${x(70)}" y1="14" y2="${Hh - 30}" stroke="#0A0A0A" stroke-dasharray="4 4"/><text x="${x(70) + 4}" y="26" font-size="11" fill="#0A0A0A">70 %: desde 2023 nadie remontó</text>${lineas}</svg></div>`;
+    const ejes = [0, 25, 50, 75, 100].map(a => `<line x1="${x(a)}" x2="${x(a)}" y1="14" y2="${Hh - 30}" stroke="#E3DFD6"/><text x="${x(a)}" y="${Hh - 10}" text-anchor="middle" font-size="12" fill="#6B665E">${a}${PC}</text>`).join("");
+    return `<div class="curva"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${L(`Cómo se movió ${esc(p.nombre)} a medida que entraban las actas`, `How ${esc(p.nombre)} moved as tally sheets came in`)}">${ejes}<line x1="${x(70)}" x2="${x(70)}" y1="14" y2="${Hh - 30}" stroke="#0A0A0A" stroke-dasharray="4 4"/><text x="${x(70) + 4}" y="26" font-size="11" fill="#0A0A0A">${L("70 %: desde 2023 nadie remontó", "70%: no comeback past this point since 2023")}</text>${lineas}</svg></div>`;
   }
   function abrir(id) {
     // cada ciudad y provincia tiene su página propia (Andersson, 28-nov: «que se me abran notas independientes»)
-    (window.EMBED ? window.top : window).location.href = "/elecciones/n/" + encodeURIComponent(id) + "/"; return;
+    (window.EMBED ? window.top : window).location.href = ir("/elecciones/n/" + encodeURIComponent(id) + "/"); return;
     const p = D.plazas.find(x => x.id === id); if (!p) return;
     const c = p.cands[0] || { b: "local" }; const panel = $("#panel"), velo = $("#velo");
     const falta = D.relato?.falta?.find(f => f.plaza === id)?.texto;
@@ -328,7 +341,7 @@
 
   /* al minuto: notas cortas automáticas del motor */
   function minuto(el) {
-    if (!D.minuto || !D.minuto.length) { el.innerHTML = `<p class="fr" style="font-size:1.15rem;line-height:1.5">La jornada electoral, minuto a minuto: lo que pasa en las juntas y en las plazas durante el día y, desde las 19:00, cada resultado del CNE apenas se publica.</p>`; return; }
+    if (!D.minuto || !D.minuto.length) { el.innerHTML = `<p class="fr" style="font-size:1.15rem;line-height:1.5">${L("La jornada electoral, minuto a minuto: lo que pasa en las juntas y en las plazas durante el día y, desde las 19:00, cada resultado del CNE apenas se publica.", "Election day, minute by minute: what happens at polling stations and in each race during the day and, from 7 p.m., every CNE result as soon as it is published.")}</p>`; return; }
     el.innerHTML = `<ol class="minuto">${D.minuto.map(m => `<li><time>${esc(m.hora)}</time><span><i style="background:${m.b ? col(m.b) : "#0A0A0A"}"></i>${esc(m.texto)}</span></li>`).join("")}</ol>`;
   }
   /* notas: cada historia del relato es una nota corta que lleva a la cobertura */
@@ -337,10 +350,10 @@
     const hs = lista || R.historias;
     el.innerHTML = `<div class="notas">${hs.map(h => { const p = D.plazas.find(x => x.id === h.plaza); const c = p?.cands[0];
       const b = CONTEO ? c?.b : p?.b23; const primer = String(h.texto).split(/\n+/)[0]; const corto = primer.length > 170 ? primer.slice(0, primer.lastIndexOf(" ", 165)) + "…" : primer;
-      return `<a class="nota" href="/elecciones/n/${encodeURIComponent(idNota(h))}/" style="--c:${b ? col(b) : "#0A0A0A"}">
+      return `<a class="nota" href="${ir(`/elecciones/n/${encodeURIComponent(idNota(h))}/`)}" style="--c:${b ? col(b) : "#0A0A0A"}">
         <span class="nota-vin">${h.img ? `<img class="collage" src="${h.img}" alt="" loading="lazy">` : ""}</span>
-        <span class="ba et">${esc(p ? p.dig + " de " + p.nombre : "La jornada")}</span>
-        <span class="tit">${esc(h.titular)}</span><span class="txt">${esc(corto)}</span><span class="ba leer">Leer la nota →</span></a>`; }).join("")}</div>`;
+        <span class="ba et">${esc(p ? digDe(p) : L("La jornada", "Election day"))}</span>
+        <span class="tit">${esc(h.titular)}</span><span class="txt">${esc(corto)}</span><span class="ba leer">${L("Leer la nota →", "Read the story →")}</span></a>`; }).join("")}</div>`;
   }
   function claves(el) {
     el.innerHTML = `<div class="claves">${D.claves.map(k => `<div><span class="an">${esc(k.cifra)}</span><span>${esc(k.texto)}</span></div>`).join("")}</div>`;
@@ -349,39 +362,41 @@
   /* el gran tema de la portada: titular a lo ancho, entradilla y texto que lo presenta */
   function tema(el, enlace, cuerpoEl) {   // con cuerpoEl: titular arriba, texto abajo (el gráfico va en medio)
     const R = D.relato;
-    if (!R) { el.innerHTML = `<div class="tema"><div class="ba ceja">Corte de las ${esc(D.hora)} · ${num(D.actas_promedio)} % de actas</div><h1>El conteo avanza</h1>
-      <p class="entradilla">El relato de la noche se escribe cada media hora. Mientras tanto, el mapa, las plazas y «al minuto» se actualizan solos con cada corte del CNE.</p></div>`; return; }
-    const ceja = CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
+    if (!R) { el.innerHTML = `<div class="tema"><div class="ba ceja">${L("Corte de las", "Update at")} ${esc(D.hora)} · ${num(D.actas_promedio)}${PC} ${L("de actas", "of tally sheets")}</div><h1>${L("El conteo avanza", "The count goes on")}</h1>
+      <p class="entradilla">${L("El relato de la noche se escribe cada media hora. Mientras tanto, el mapa, las plazas y «al minuto» se actualizan solos con cada corte del CNE.", "The story of the night is updated every half hour. Meanwhile, the map, the races and the live updates refresh on their own with each CNE update.")}</p></div>`; return; }
+    const ceja = CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? L(`Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas`, `Updated at ${esc(R.hora)} · ${num(R.actas_promedio)}% of tally sheets`) : R.modo === "jornada" ? `${L("La jornada", "Election day")} · ${esc(R.hora)}` : L("Domingo 29 de noviembre · antes de votar", "Sunday, Nov. 29 · before the vote");
     const txt = R.principal.texto.slice(0, 3);
-    const cabeza = `<div class="ba ceja">${ceja}</div><h1><a href="/elecciones/n/principal/" class="tit-enlace">${esc(R.principal.titular)}</a></h1>
+    const cabeza = `<div class="ba ceja">${ceja}</div><h1><a href="${ir("/elecciones/n/principal/")}" class="tit-enlace">${esc(R.principal.titular)}</a></h1>
       <p class="entradilla">${esc(R.principal.bajada)}</p>`;
     const cuerpo = `<div class="cuerpo-tema">${txt.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CERRADO ? "" : CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"} · <a href="/elecciones/n/principal/"><b>Leer la nota completa →</b></a></p>`;
+      <p class="firma-tema">Boscán &amp; La Moni · ${L("Fuente", "Source")}: CNE${CERRADO ? "" : CONTEO ? L(", resultados parciales", ", partial results") : L(" y bases oficiales 2014-2025", " and official 2014-2025 data")} · <a href="${ir("/elecciones/n/principal/")}"><b>${L("Leer la nota completa →", "Read the full story →")}</b></a></p>`;
     if (cuerpoEl) { el.innerHTML = `<div class="tema">${cabeza}</div>`; cuerpoEl.innerHTML = `<div class="tema tema-cuerpo">${cuerpo}</div>`; }
     else el.innerHTML = `<div class="tema">${cabeza}${cuerpo}</div>`;
   }
 
   /* conoce a los candidatos: una plaza a la vez, con su historia y la de la plaza */
+  const DIG_EN = { alcalde: "Mayor", prefecto: "Prefect", concejal: "Council member", "concejal rural": "Rural council member", vocales: "Parish board member" };
+  const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
   function explorador(el, inicial = "guayaquil") {
     const X = D.extras.plazas;
     const pinta = id => {
       const p = D.plazas.find(x => x.id === id), x = X[id]; if (!x) return;
       const max = Math.max(...x.hist.map(h => h.pct || 0), 60);
       el.querySelector(".exp-cuerpo").innerHTML = `
-        <div class="exp-cab"><span class="ba">${p.dig} de</span><span class="an">${esc(p.nombre)}</span><span>${miles(p.electores)} electores · ${num(p.pct_pais)} % del país</span></div>
+        <div class="exp-cab"><span class="ba">${EN ? (p.dig === "Prefectura" ? "Prefect's race" : "Mayor's race") : p.dig + " de"}</span><span class="an">${esc(p.nombre)}</span><span>${miles(p.electores)} ${L("electores", "voters")} · ${num(p.pct_pais)}${PC} ${L("del país", "of the country")}</span></div>
         <div class="exp-cands">${x.cands.map(c => `<article class="cand" style="--c:${col(c.b)}">
           <div class="cand-foto">${c.foto ? `<img src="${c.foto}" alt="${esc(c.n)}">` : ""}</div>
           <div class="cand-txt"><h3>${esc(c.n)}</h3><p class="org"><i style="background:${col(c.b)}"></i>${esc(c.org)}</p>${c.cargo ? `<p class="cargo">${esc(c.cargo)}</p>` : ""}
-          ${c.hist.length ? `<ul class="hist">${c.hist.map(h => `<li><b>${h.anio}</b> ${esc(h.dig)} de ${esc(h.terr)} · ${esc(h.siglas || "")} · ${h.pct == null ? "" : num(h.pct, 2) + " %"} ${h.electo ? "· <strong>ganó</strong>" : h.puesto ? `· ${h.puesto}.º` : ""}</li>`).join("")}</ul>` : `<p class="cargo">Primera vez en una papeleta seccional (2014-2023).</p>`}</div></article>`).join("")}</div>
-        <h3 class="ba exp-sub">Así votó ${esc(p.nombre)}</h3>
+          ${c.hist.length ? `<ul class="hist">${c.hist.map(h => `<li><b>${h.anio}</b> ${EN ? esc(DIG_EN[h.dig] || h.dig) + ", " + esc(h.terr) : esc(h.dig) + " de " + esc(h.terr)} · ${esc(h.siglas || "")} · ${h.pct == null ? "" : num(h.pct, 2) + PC} ${h.electo ? L("· <strong>ganó</strong>", "· <strong>won</strong>") : h.puesto ? `· ${EN ? ordinal(h.puesto) : h.puesto + ".º"}` : ""}</li>`).join("")}</ul>` : `<p class="cargo">${L("Primera vez en una papeleta seccional (2014-2023).", "First time on a local ballot (2014-2023).")}</p>`}</div></article>`).join("")}</div>
+        <h3 class="ba exp-sub">${L("Así votó " + esc(p.nombre), "How " + esc(p.nombre) + " voted")}</h3>
         <div class="exp-hist">${x.hist.map(h => `<div class="anio"><span class="an">${h.anio}</span>
-          <div class="barras"><div style="width:${100 * h.pct / max}%;background:${col(h.b)}"><span><b>${num(h.pct, 2)}\u00a0%</b> · ${esc(h.g)}</span></div>
-          ${h.spct ? `<div class="seg" style="width:${100 * h.spct / max}%;background:${col(h.sb)}"><span><b>${num(h.spct, 2)}\u00a0%</b> · ${esc(h.s)}</span></div>` : ""}</div>
-          <small>Nulo: ${num(h.nulo, 2)} %</small></div>`).join("")}</div>
-        ${x.records.length ? `<h3 class="ba exp-sub">Récords en juego</h3><ul class="records">${x.records.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}`;
+          <div class="barras"><div style="width:${100 * h.pct / max}%;background:${col(h.b)}"><span><b>${num(h.pct, 2)}${EN ? "%" : "\u00a0%"}</b> · ${esc(h.g)}</span></div>
+          ${h.spct ? `<div class="seg" style="width:${100 * h.spct / max}%;background:${col(h.sb)}"><span><b>${num(h.spct, 2)}${EN ? "%" : "\u00a0%"}</b> · ${esc(h.s)}</span></div>` : ""}</div>
+          <small>${L("Nulo", "Null vote")}: ${num(h.nulo, 2)}${PC}</small></div>`).join("")}</div>
+        ${x.records.length ? `<h3 class="ba exp-sub">${L("Récords en juego", "Records at stake")}</h3><ul class="records">${x.records.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}`;
       el.querySelectorAll(".exp-plazas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
     };
-    el.innerHTML = `<div class="exp-plazas" role="group" aria-label="Elige una plaza">${D.plazas.map(p => `<button class="chip" data-id="${p.id}" aria-pressed="false">${esc(p.nombre)}</button>`).join("")}</div><div class="exp-cuerpo"></div>`;
+    el.innerHTML = `<div class="exp-plazas" role="group" aria-label="${L("Elige una plaza", "Choose a race")}">${D.plazas.map(p => `<button class="chip" data-id="${p.id}" aria-pressed="false">${esc(p.nombre)}</button>`).join("")}</div><div class="exp-cuerpo"></div>`;
     el.querySelectorAll(".exp-plazas button").forEach(b => b.addEventListener("click", () => pinta(b.dataset.id)));
     pinta(inicial);
   }
@@ -390,16 +405,16 @@
   function quiz(el) {
     const Q = D.extras.quiz; let i = 0, ok = 0;
     const pinta = () => {
-      if (i >= Q.length) { el.innerHTML = `<div class="quiz"><div class="an" style="font-size:4rem">${ok} de ${Q.length}</div><p class="fr" style="font-size:1.3rem">${ok >= 6 ? "Sabes de elecciones más que muchos candidatos." : ok >= 3 ? "Nada mal. Esta noche se aprende el resto." : "Para eso estamos: quédate con nosotros esta noche."}</p><button class="chip" id="otra">Jugar otra vez</button></div>`;
+      if (i >= Q.length) { el.innerHTML = `<div class="quiz"><div class="an" style="font-size:4rem">${ok} ${L("de", "of")} ${Q.length}</div><p class="fr" style="font-size:1.3rem">${ok >= 6 ? L("Sabes de elecciones más que muchos candidatos.", "You know more about elections than many candidates.") : ok >= 3 ? L("Nada mal. Esta noche se aprende el resto.", "Not bad. Tonight you'll learn the rest.") : L("Para eso estamos: quédate con nosotros esta noche.", "That's what we're here for: stay with us tonight.")}</p><button class="chip" id="otra">${L("Jugar otra vez", "Play again")}</button></div>`;
         el.querySelector("#otra").onclick = () => { i = 0; ok = 0; pinta(); }; return; }
       const q = Q[i];
-      el.innerHTML = `<div class="quiz"><div class="ba" style="letter-spacing:.14em">Pregunta ${i + 1} de ${Q.length} · ${ok} aciertos</div><h3>${esc(q.p)}</h3>
+      el.innerHTML = `<div class="quiz"><div class="ba" style="letter-spacing:.14em">${L(`Pregunta ${i + 1} de ${Q.length} · ${ok} aciertos`, `Question ${i + 1} of ${Q.length} · ${ok} correct`)}</div><h3>${esc(q.p)}</h3>
         <div class="opciones">${q.o.map((o, k) => `<button class="opcion" data-k="${k}">${esc(o)}</button>`).join("")}</div><p class="explica" hidden></p></div>`;
       el.querySelectorAll(".opcion").forEach(b => b.addEventListener("click", () => {
         if (el.querySelector(".opcion.listo")) return;
         const k = +b.dataset.k; if (k === q.r) ok++;
         el.querySelectorAll(".opcion").forEach(x => { x.classList.add("listo"); if (+x.dataset.k === q.r) x.classList.add("bien"); else if (x === b) x.classList.add("mal"); });
-        const ex = el.querySelector(".explica"); ex.hidden = false; ex.innerHTML = `${k === q.r ? "<b>¡Bien!</b> " : "<b>No.</b> "}${esc(q.x)} <button class="chip" id="sig">${i + 1 < Q.length ? "Siguiente" : "Ver resultado"}</button>`;
+        const ex = el.querySelector(".explica"); ex.hidden = false; ex.innerHTML = `${k === q.r ? L("<b>¡Bien!</b> ", "<b>Right!</b> ") : "<b>No.</b> "}${esc(q.x)} <button class="chip" id="sig">${i + 1 < Q.length ? L("Siguiente", "Next") : L("Ver resultado", "See your score")}</button>`;
         el.querySelector("#sig").onclick = () => { i++; pinta(); };
       }));
     };
@@ -411,12 +426,12 @@
     const S = D.extras.series, años = Object.keys(S), bl = ["correismo", "oficialismo", "psc", "pk", "local"];
     const pinta = medida => {
       const v = (a, b) => (S[a].b[b] || {})[medida] || 0, max = Math.max(...años.flatMap(a => bl.map(b => v(a, b))), 1);
-      const suf = medida === "gente" ? " %" : "";
-      el.querySelector(".ser-cuerpo").innerHTML = años.map(a => `<div class="ser-anio"><div class="an">${a}</div><small>Gobierno: ${esc(S[a].gobierno || "")}</small>
-        ${bl.map(b => `<div class="ser-fila"><span class="ba">${b === "oficialismo" ? "Partido de gobierno" : D.etiquetas[b]}</span><div class="ser-barra"><i style="width:${100 * v(a, b) / max}%;background:${col(b)}"></i></div><b>${medida === "gente" ? num(v(a, b)) : v(a, b)}${suf}</b></div>`).join("")}</div>`).join("");
+      const suf = medida === "gente" ? PC : "";
+      el.querySelector(".ser-cuerpo").innerHTML = años.map(a => `<div class="ser-anio"><div class="an">${a}</div><small>${L("Gobierno", "Government")}: ${esc(S[a].gobierno || "")}</small>
+        ${bl.map(b => `<div class="ser-fila"><span class="ba">${b === "oficialismo" ? L("Partido de gobierno", "Governing party") : D.etiquetas[b]}</span><div class="ser-barra"><i style="width:${100 * v(a, b) / max}%;background:${col(b)}"></i></div><b>${medida === "gente" ? num(v(a, b)) : v(a, b)}${suf}</b></div>`).join("")}</div>`).join("");
     };
-    el.innerHTML = `<div class="chips" role="group">${[["alc", "Alcaldías ganadas"], ["pref", "Prefecturas"], ["gente", "% de electores que gobierna"]].map(([k, t], i) => `<button class="chip" data-k="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
-      <div class="ser-cuerpo"></div><p class="fr" style="font-size:1rem;margin-top:10px">«Partido de gobierno»: Alianza PAIS en 2014 (Correa) y 2019 (Moreno), CREO en 2023 (Lasso). En 2014 el correísmo era el gobierno. Fuente: bases del CNE.</p>`;
+    el.innerHTML = `<div class="chips" role="group">${(EN ? [["alc", "Mayor's offices won"], ["pref", "Prefectures"], ["gente", "% of voters it governs"]] : [["alc", "Alcaldías ganadas"], ["pref", "Prefecturas"], ["gente", "% de electores que gobierna"]]).map(([k, t], i) => `<button class="chip" data-k="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
+      <div class="ser-cuerpo"></div><p class="fr" style="font-size:1rem;margin-top:10px">${L("«Partido de gobierno»: Alianza PAIS en 2014 (Correa) y 2019 (Moreno), CREO en 2023 (Lasso). En 2014 el correísmo era el gobierno. Fuente: bases del CNE.", "“Governing party”: Alianza PAIS in 2014 (Correa) and 2019 (Moreno), CREO in 2023 (Lasso). In 2014, Correísmo was in government. Source: CNE data.")}</p>`;
     el.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { el.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); pinta(b.dataset.k); }));
     pinta("alc");
   }
@@ -427,16 +442,16 @@
   function camara(serie, pintar) {
     if (!serie || !serie.length) return;
     const bar = document.createElement("div"); bar.className = "camara";
-    bar.innerHTML = `<span class="ba">Cámara rápida del ensayo</span><button class="chip" data-a="-1" aria-label="Corte anterior">◀</button>
-      <input type="range" min="0" max="${serie.length - 1}" value="0" aria-label="Momento de la noche"><output class="an"></output>
-      <button class="chip" data-a="1" aria-label="Corte siguiente">▶</button><button class="chip" data-a="play">Reproducir</button>`;
+    bar.innerHTML = `<span class="ba">${L("Cámara rápida del ensayo", "Rehearsal fast-forward")}</span><button class="chip" data-a="-1" aria-label="${L("Corte anterior", "Previous update")}">◀</button>
+      <input type="range" min="0" max="${serie.length - 1}" value="0" aria-label="${L("Momento de la noche", "Moment of the night")}"><output class="an"></output>
+      <button class="chip" data-a="1" aria-label="${L("Corte siguiente", "Next update")}">▶</button><button class="chip" data-a="play">${L("Reproducir", "Play")}</button>`;
     document.body.appendChild(bar);
     const r = bar.querySelector("input"), o = bar.querySelector("output"); let t = null;
     const ir = i => { i = Math.max(0, Math.min(serie.length - 1, i)); r.value = i; actualizar(serie[i]); o.textContent = serie[i].etiqueta; pintar(); };
     r.addEventListener("input", () => ir(+r.value));
     bar.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.a === "play") { if (t) { clearInterval(t); t = null; b.textContent = "Reproducir"; return; }
-        if (+r.value >= serie.length - 1) ir(0); b.textContent = "Pausa"; t = setInterval(() => { if (+r.value >= serie.length - 1) { clearInterval(t); t = null; b.textContent = "Reproducir"; } else ir(+r.value + 1); }, 1800); }
+      if (b.dataset.a === "play") { if (t) { clearInterval(t); t = null; b.textContent = L("Reproducir", "Play"); return; }
+        if (+r.value >= serie.length - 1) ir(0); b.textContent = L("Pausa", "Pause"); t = setInterval(() => { if (+r.value >= serie.length - 1) { clearInterval(t); t = null; b.textContent = L("Reproducir", "Play"); } else ir(+r.value + 1); }, 1800); }
       else ir(+r.value + +b.dataset.a); }));
     const i0 = Math.max(0, serie.findIndex(s => s.momento === D.momento && s.hora === D.hora));
     r.value = i0; o.textContent = serie[i0].etiqueta;
@@ -447,10 +462,11 @@
   /* movimiento: cinta que corre con las claves (o con «al minuto» en el conteo) y aparición al bajar */
   function corre(el) {
     if (!el) return;
-    const pc = x => String(x).replace(".", ",");
+    const pc = x => (EN ? String(x) : String(x).replace(".", ","));
     const mins = CONTEO && (D.plazas || []).some(p => p.cands && p.cands.length)
       ? D.plazas.filter(p => p.cands && p.cands.length > 1).sort((a, b) => b.electores - a.electores)
-          .map(p => `${CERRADO ? "" : D.hora + " · "}${p.dig === "Prefectura" ? "Prefectura de " : ""}${p.nombre} con ${pc(p.actas)} % de actas: ${p.cands[0].n} ${pc(p.cands[0].pct)} %, ${p.cands[1].n} ${pc(p.cands[1].pct)} %.`)
+          .map(p => EN ? `${CERRADO ? "" : D.hora + " · "}${p.nombre}${p.dig === "Prefectura" ? " prefecture" : ""}, ${pc(p.actas)}% of tally sheets: ${p.cands[0].n} ${pc(p.cands[0].pct)}%, ${p.cands[1].n} ${pc(p.cands[1].pct)}%.`
+            : `${CERRADO ? "" : D.hora + " · "}${p.dig === "Prefectura" ? "Prefectura de " : ""}${p.nombre} con ${pc(p.actas)} % de actas: ${p.cands[0].n} ${pc(p.cands[0].pct)} %, ${p.cands[1].n} ${pc(p.cands[1].pct)} %.`)
       : (D.minuto || []).slice(0, 5).map(m => `${m.hora} · ${m.texto}`);
     const items = CONTEO ? mins : mins.concat((D.relato && D.relato.sabemos) || []);
     if (!items.length) { el.hidden = true; return; }
@@ -490,8 +506,8 @@
   /* publicaciones de X e Instagram insertas en una nota: {"red": "x"|"instagram", "url": "…"} */
   function insertas(lista) {
     return (lista || []).map(m => m.red === "instagram"
-      ? `<blockquote class="instagram-media inserta" data-instgrm-permalink="${esc(m.url)}" data-instgrm-version="14"><a href="${esc(m.url)}">Ver esta publicación en Instagram</a></blockquote>`
-      : `<blockquote class="twitter-tweet inserta" data-lang="es" data-dnt="true"><a href="${esc(m.url)}">Ver la publicación en X</a></blockquote>`).join("");
+      ? `<blockquote class="instagram-media inserta" data-instgrm-permalink="${esc(m.url)}" data-instgrm-version="14"><a href="${esc(m.url)}">${L("Ver esta publicación en Instagram", "View this post on Instagram")}</a></blockquote>`
+      : `<blockquote class="twitter-tweet inserta" data-lang="${L("es", "en")}" data-dnt="true"><a href="${esc(m.url)}">${L("Ver la publicación en X", "View the post on X")}</a></blockquote>`).join("");
   }
   function cargarInsertas() {
     const pon = (src, listo) => { if (document.querySelector(`script[src="${src}"]`)) { listo(); return; } const s = document.createElement("script"); s.src = src; s.async = true; document.body.appendChild(s); };
@@ -504,22 +520,23 @@
       <div><div class="ba">${esc(k.n)}</div><small>${esc(k.org)}</small>${CONTEO ? `<div class="b"><span style="width:${k.pct || 0}%;background:${col(k.b)}"></span></div>` : ""}</div>
       <div class="an">${k.pct == null ? "" : num(k.pct) + "%"}</div></div>`).join("")}</div>`;
   }
+  function descripcion(t) { if (!EN) return; I18N.tituloPuesto = true; const md = document.querySelector('meta[name="description"]'); if (md && t) md.setAttribute("content", t); }
   function notaPrincipal(el) {
     const R = D.relato; if (!R) return;
     const P = R.principal, hs = R.historias || [];
-    document.title = P.titular + " · Seccionales 2026 · Boscán & La Moni";
-    const ceja = CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? `Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas` : R.modo === "jornada" ? `La jornada · ${esc(R.hora)}` : "Domingo 29 de noviembre · antes de votar";
+    document.title = P.titular + L(" · Seccionales 2026 · Boscán & La Moni", " · Ecuador 2026 local elections · Boscán & La Moni"); descripcion(P.bajada);
+    const ceja = CERRADO && R.ceja ? esc(R.ceja) : CONTEO ? L(`Actualizado a las ${esc(R.hora)} · ${num(R.actas_promedio)} % de actas`, `Updated at ${esc(R.hora)} · ${num(R.actas_promedio)}% of tally sheets`) : R.modo === "jornada" ? `${L("La jornada", "Election day")} · ${esc(R.hora)}` : L("Domingo 29 de noviembre · antes de votar", "Sunday, Nov. 29 · before the vote");
     el.innerHTML = `<article class="nota-sola">
       <div class="ba ceja">${ceja}</div><h1>${esc(P.titular)}</h1>
       <p class="entradilla-nota">${esc(P.bajada)}</p>
       <figure class="vin-grande"><img class="collage" src="notas/nacional.webp" alt="" onerror="this.remove()"></figure>
       <div class="cuerpo-nota">${P.texto.map(t => `<p>${esc(t)}</p>`).join("")}</div>${insertas(P.embeds)}
-      ${clavesGraf(R.sabemos, CERRADO ? "Las claves del resultado" : CONTEO ? "Qué se sabe hasta ahora" : R.modo === "jornada" ? "Cómo va la jornada" : "Las claves")}
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CERRADO ? "" : CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
+      ${clavesGraf(R.sabemos, CERRADO ? L("Las claves del resultado", "Key takeaways") : CONTEO ? L("Qué se sabe hasta ahora", "What we know so far") : R.modo === "jornada" ? L("Cómo va la jornada", "How the day is going") : L("Las claves", "Key points"))}
+      <p class="firma-tema">Boscán &amp; La Moni · ${L("Fuente", "Source")}: CNE${CERRADO ? "" : CONTEO ? L(", resultados parciales", ", partial results") : L(" y bases oficiales 2014-2025", " and official 2014-2025 data")}</p>
     </article>
-    <section class="seccion"><h2>Las notas de cada plaza</h2><div id="mas-notas"></div>
-      <h2 style="margin-top:34px">Las 19 plazas</h2><div class="chips">${D.plazas.map(x => `<a class="chip" href="/elecciones/n/${x.id}/">${esc(x.nombre)}</a>`).join("")}</div>
-      <p style="margin-top:24px"><a href="./" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Volver a la portada especial →</a></p></section>`;
+    <section class="seccion"><h2>${L("Las notas de cada plaza", "Stories from each race")}</h2><div id="mas-notas"></div>
+      <h2 style="margin-top:34px">${L("Las 19 plazas", "The 19 key races")}</h2><div class="chips">${D.plazas.map(x => `<a class="chip" href="${ir(`/elecciones/n/${x.id}/`)}">${esc(x.nombre)}</a>`).join("")}</div>
+      <p style="margin-top:24px"><a href="${ir("./")}" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">${L("Volver a la portada especial →", "Back to the special coverage →")}</a></p></section>`;
     notas(document.getElementById("mas-notas"), "", hs);
     cargarInsertas();
   }
@@ -531,26 +548,27 @@
     const p = pPorId || D.plazas.find(x => x.id === h?.plaza);
     if (!h && !p) return;
     const b = p ? (CONTEO && p.cands[0] ? p.cands[0].b : p.b23) : null;
-    const titular = h ? h.titular : `${p.dig} de ${p.nombre}`;
-    document.title = titular + " · Seccionales 2026 · Boscán & La Moni";
+    const titular = h ? h.titular : digDe(p);
+    document.title = titular + L(" · Seccionales 2026 · Boscán & La Moni", " · Ecuador 2026 local elections · Boscán & La Moni");
+    descripcion(h ? String(h.texto).split(/\n+/)[0].slice(0, 200) : `${p.nombre} has ${miles(p.electores)} registered voters. In 2023, ${p.gano23} won. CNE results, the candidates and the history.`);
     const img = h?.img || (p ? `notas/${p.id}.webp` : "notas/nacional.webp");
     const misma = p ? hs.filter(x => x !== h && x.plaza === p.id) : [];
     const otras = hs.filter(x => x !== h && !misma.includes(x));
     const falta = p && R.falta ? (R.falta.find(f => f.plaza === p.id) || {}).texto : "";
     el.innerHTML = `<article class="nota-sola" style="--c:${b ? col(b) : "#0A0A0A"}">
-      <div class="ba ceja">${esc(p ? p.dig + " de " + p.nombre : "La jornada")} · Seccionales 2026${CONTEO && p ? ` · ${esc(estadoDe(p))} · ${num(p.actas)} % de actas` : ""}</div>
+      <div class="ba ceja">${esc(p ? digDe(p) : L("La jornada", "Election day"))} · ${L("Seccionales 2026", "2026 local elections")}${CONTEO && p ? ` · ${esc(estadoDe(p))} · ${num(p.actas)}${PC} ${L("de actas", "of tally sheets")}` : ""}</div>
       <h1>${esc(titular)}</h1>
-      <figure class="vin-grande"><img class="collage" src="${img}" alt="" onerror="this.remove()"><figcaption>${p ? `${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})` : "Ecuador · 24 provincias"}</figcaption></figure>
+      <figure class="vin-grande"><img class="collage" src="${img}" alt="" onerror="this.remove()"><figcaption>${p ? L(`${esc(p.nombre)} · ${miles(p.electores)} electores · en 2023 ganó ${esc(p.gano23)} (${D.etiquetas[p.b23]})`, `${esc(p.nombre)} · ${miles(p.electores)} voters · won in 2023 by ${esc(p.gano23)} (${D.etiquetas[p.b23]})`) : L("Ecuador · 24 provincias", "Ecuador · 24 provinces")}</figcaption></figure>
       ${h ? `<div class="cuerpo-nota">${String(h.texto).split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>${insertas(h.embeds)}` : ""}
-      ${p ? `<h2 class="sub-nota">${CERRADO ? "Así quedó" : CONTEO ? `Así va · corte de las ${esc(D.hora)}` : "Quiénes compiten"}</h2>${candidatosPlaza(p)}
-        ${CONTEO && p.hist && p.hist.length ? `<h2 class="sub-nota">Cómo se movió la noche</h2>${curva(p)}` : ""}
-        ${falta ? `<h2 class="sub-nota">${CONTEO ? "Qué falta por contar" : "Cómo se contó en 2023"}</h2><p class="cuerpo-nota-p">${esc(falta)}</p>` : ""}` : ""}
-      <p class="firma-tema">Boscán &amp; La Moni · Fuente: CNE${CERRADO ? "" : CONTEO ? ", resultados parciales" : " y bases oficiales 2014-2025"}</p>
+      ${p ? `<h2 class="sub-nota">${CERRADO ? L("Así quedó", "Final result") : CONTEO ? L(`Así va · corte de las ${esc(D.hora)}`, `Where it stands · update at ${esc(D.hora)}`) : L("Quiénes compiten", "Who is running")}</h2>${candidatosPlaza(p)}
+        ${CONTEO && p.hist && p.hist.length ? `<h2 class="sub-nota">${L("Cómo se movió la noche", "How the night unfolded")}</h2>${curva(p)}` : ""}
+        ${falta ? `<h2 class="sub-nota">${CONTEO ? L("Qué falta por contar", "What is left to count") : L("Cómo se contó en 2023", "How the 2023 count went")}</h2><p class="cuerpo-nota-p">${esc(falta)}</p>` : ""}` : ""}
+      <p class="firma-tema">Boscán &amp; La Moni · ${L("Fuente", "Source")}: CNE${CERRADO ? "" : CONTEO ? L(", resultados parciales", ", partial results") : L(" y bases oficiales 2014-2025", " and official 2014-2025 data")}</p>
     </article>
-    ${misma.length ? `<section class="seccion"><h2>Más de ${esc(p.nombre)}</h2><div id="misma-plaza"></div></section>` : ""}
-    <section class="seccion"><h2>Más notas de la jornada</h2><div id="mas-notas"></div>
-      <h2 style="margin-top:34px">Las 19 plazas</h2><div class="chips">${D.plazas.map(x => `<a class="chip" href="/elecciones/n/${x.id}/" aria-pressed="${p && x.id === p.id}">${esc(x.nombre)}</a>`).join("")}</div>
-      <p style="margin-top:24px"><a href="./" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">Volver a la portada especial →</a></p></section>`;
+    ${misma.length ? `<section class="seccion"><h2>${L("Más de " + esc(p.nombre), "More from " + esc(p.nombre))}</h2><div id="misma-plaza"></div></section>` : ""}
+    <section class="seccion"><h2>${L("Más notas de la jornada", "More election stories")}</h2><div id="mas-notas"></div>
+      <h2 style="margin-top:34px">${L("Las 19 plazas", "The 19 key races")}</h2><div class="chips">${D.plazas.map(x => `<a class="chip" href="${ir(`/elecciones/n/${x.id}/`)}" aria-pressed="${p && x.id === p.id}">${esc(x.nombre)}</a>`).join("")}</div>
+      <p style="margin-top:24px"><a href="${ir("./")}" class="vivo" style="text-decoration:none;font-size:1rem;padding:14px 22px">${L("Volver a la portada especial →", "Back to the special coverage →")}</a></p></section>`;
     if (misma.length) notas(document.getElementById("misma-plaza"), "nota.html", misma);
     notas(document.getElementById("mas-notas"), "nota.html", otras);
     cargarInsertas();
@@ -564,7 +582,7 @@
     const porHora = {};
     (D.minuto || []).forEach(m => { const h = String(m.hora || "").slice(0, 2); if (/^\d\d$/.test(h) && (!porHora[h] || m.hora > porHora[h].hora)) porHora[h] = m; });
     const horas = Object.keys(porHora).sort();
-    if (!horas.length) { el.innerHTML = `<p class="fr" style="font-size:1.05rem;line-height:1.5">Las juntas abren a las 7:00 y cierran a las 17:00. El CNE publica resultados desde las 19:00. Aquí queda, hora por hora, lo más importante de la jornada.</p>`; return; }
+    if (!horas.length) { el.innerHTML = `<p class="fr" style="font-size:1.05rem;line-height:1.5">${L("Las juntas abren a las 7:00 y cierran a las 17:00. El CNE publica resultados desde las 19:00. Aquí queda, hora por hora, lo más importante de la jornada.", "Polling stations open at 7 a.m. and close at 5 p.m. The CNE publishes results from 7 p.m. Here, hour by hour, are the day's key moments.")}</p>`; return; }
     el.innerHTML = `<ol class="crono">${horas.map(h => { const m = porHora[h]; return `<li><time class="an">${esc(h)}:00</time><div><p>${esc(m.texto)}</p></div></li>`; }).join("")}</ol>`;
   }
 
@@ -572,7 +590,7 @@
   function clavesGraf(lista, titulo) {
     if (!lista || !lista.length) return "";
     const fichas = lista.map((t, i) => {
-      const m = String(t).match(/\d[\d.,]*\s?%|\d{1,3}(?:\.\d{3})+(?:\s[a-záéíóúñ]+)?|\b\d{2,4}(?:\s(?!de\b|y\b|en\b)[a-záéíóúñ]{4,})?\b/);
+      const m = String(t).match(EN ? /\d[\d.,]*\s?%|\d{1,3}(?:,\d{3})+(?:\s[a-z]+)?|\b\d{2,4}(?:\svotes?\b)?/ : /\d[\d.,]*\s?%|\d{1,3}(?:\.\d{3})+(?:\s[a-záéíóúñ]+)?|\b\d{2,4}(?:\s(?!de\b|y\b|en\b)[a-záéíóúñ]{4,})?\b/);
       const cifra = m ? m[0] : "";
       const num = cifra.match(/^[\d.,]+\s?%?/)?.[0] || cifra, pal = cifra.slice(num.length).trim();   // «50» grande, «alcaldías» debajo
       const pega = x => esc(x).replace(/(\d) %/g, "$1\u00a0%");   // el número nunca se separa de su %
@@ -581,5 +599,5 @@
     }).join("");
     return `<section class="claves-graf"><h2 class="an">${esc(titulo)}</h2><div class="claves-rejilla">${fichas}</div></section>`;
   }
-  window.NOCHE = { clavesGraf, cronologia, vineta, notaPagina, corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
+  window.NOCHE = { EN, L, num, miles, digDe, ir, clavesGraf, cronologia, vineta, notaPagina, corre, revelar, tema, explorador, quiz, series, minuto, notas, claves, actualizar, camara, get CONTEO() { return CONTEO; }, D, sello, definidas, marcador, tarjetas, mapa, busca, relato, historias, chips, abrir, MODOS };
 })();
