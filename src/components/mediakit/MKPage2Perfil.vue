@@ -76,25 +76,25 @@ const socialEl   = ref<HTMLElement | null>(null)
 
 const stats = [
   {
-    num: '1.07M',
-    title: 'Vistas por día solo en TikTok',
-    titleEn: 'Daily views on TikTok alone',
-    sub: 'Con un 95.4% de audiencia recurrente. No es tráfico de paso: es una comunidad que vuelve todos los días.',
-    subEn: 'With a 95.4% returning audience. Not drive-by traffic: a community that comes back every single day.',
+    num: '52M',
+    title: 'Vistas en los últimos 28 días',
+    titleEn: 'Views in the last 28 days',
+    sub: 'Instagram 32 millones, Facebook 18,2 millones y YouTube 1,8 millones. Sin publicidad pagada.',
+    subEn: 'Instagram 32M, Facebook 18.2M and YouTube 1.8M. Zero paid promotion.',
   },
   {
-    num: '3.04M',
+    num: '1.5M',
     title: 'Horas de reproducción en YouTube en 90 días',
     titleEn: 'YouTube watch hours in 90 days',
-    sub: 'Promedio de 20 minutos por vista, cuando la industria celebra 2. Audiencia que no salta, que termina lo que empieza.',
-    subEn: 'An average of 20 minutes per view, while the industry celebrates 2. An audience that doesn’t skip: they finish what they start.',
+    sub: 'El programa en vivo se mira 28 minutos en promedio, cuando la industria celebra 2. Audiencia que no salta, que termina lo que empieza.',
+    subEn: 'The live show is watched for 28 minutes on average, while the industry celebrates 2. An audience that doesn’t skip: they finish what they start.',
   },
   {
-    num: '1.4M',
-    title: 'Personas alcanzadas por día',
-    titleEn: 'People reached every day',
-    sub: 'Sumando TikTok, YouTube y Facebook combinados — sin publicidad pagada.',
-    subEn: 'TikTok, YouTube and Facebook combined — with zero paid promotion.',
+    num: '4M',
+    title: 'Personas alcanzadas en 28 días',
+    titleEn: 'People reached in 28 days',
+    sub: 'Facebook 3 millones, Instagram 548 mil y YouTube 463 mil, sin contar TikTok. Sin publicidad pagada.',
+    subEn: 'Facebook 3M, Instagram 548K and YouTube 463K, not counting TikTok. Zero paid promotion.',
   },
 ]
 

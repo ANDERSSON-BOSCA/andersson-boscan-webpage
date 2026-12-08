@@ -6,7 +6,7 @@
       <div class="p3__hero-text" ref="heroTextEl">
         <div class="p3__eyebrow">{{ t('Audiencia', 'Audience') }}</div>
         <h2 class="p3__hero-title">
-          {{ t('45 MILLONES DE VISTAS MENSUALES', '45 MILLION VIEWS A MONTH') }}<br>{{ t('LO QUE TU INVERSIÓN ALCANZA', 'THAT’S WHAT YOUR INVESTMENT REACHES') }}
+          {{ t('52 MILLONES DE VISTAS EN 28 DÍAS', '52 MILLION VIEWS IN 28 DAYS') }}<br>{{ t('LO QUE TU INVERSIÓN ALCANZA', 'THAT’S WHAT YOUR INVESTMENT REACHES') }}
         </h2>
       </div>
     </div>
@@ -36,12 +36,12 @@ const heroTextEl = ref<HTMLElement | null>(null)
 const gridEl     = ref<HTMLElement | null>(null)
 
 const cards = [
-  { number: '1.07M',  label: 'Vistas/día TikTok',        labelEn: 'TikTok views/day',          sub: '95.4% audiencia recurrente · pico de 3.6M en un solo día.', subEn: '95.4% returning audience · peak of 3.6M in a single day.', icon: 'fa-brands fa-tiktok' },
-  { number: '100K',   label: 'Vistas/día YouTube',        labelEn: 'YouTube views/day',         sub: 'CTR del 9.93% · promedio de 20 min por vista. Audiencia que termina lo que empieza.', subEn: '9.93% CTR · 20 min average per view. An audience that finishes what it starts.', icon: 'fa-brands fa-youtube' },
-  { number: '317K',   label: 'Espectadores/día Facebook', labelEn: 'Facebook viewers/day',      sub: '1.55M interacciones en 65 días.', subEn: '1.55M interactions in 65 days.', icon: 'fa-brands fa-facebook' },
-  { number: '47.5K',  label: 'Clics directos Instagram',  labelEn: 'Instagram direct clicks',   sub: 'Clics directos en enlace en 65 días. Tráfico real.', subEn: 'Direct link clicks in 65 days. Real traffic.', icon: 'fa-brands fa-instagram' },
-  { number: '315K',   label: 'Horas en Spotify en 2026', labelEn: 'Spotify hours in 2026',     sub: 'Top 1 % de Spotify: 729 mil reproducciones y 62.300 oyentes en 77 países.', subEn: 'Top 1% on Spotify: 729K plays and 62,300 listeners in 77 countries.', icon: 'fa-brands fa-spotify' },
-  { number: '+390K',  label: 'Nuevos seguidores / 90 días',labelEn: 'New followers / 90 days',  sub: 'En todas las plataformas combinadas — sin publicidad pagada.', subEn: 'Across all platforms combined — with zero paid promotion.', icon: 'fa-solid fa-users' },
+  { number: '182.5M', label: 'Vistas en TikTok en un año', labelEn: 'TikTok views in a year', sub: '8,6 millones de me gusta y 820 mil veces compartido en los últimos 365 días.', subEn: '8.6M likes and 820K shares in the last 365 days.', icon: 'fa-brands fa-tiktok' },
+  { number: '7.6M',   label: 'Vistas en YouTube en 90 días', labelEn: 'YouTube views in 90 days', sub: 'En vivo: CTR del 13,6 % y 28 minutos por vista. 4.400 personas en promedio en cada transmisión.', subEn: 'Live: 13.6% CTR and 28 minutes per view. 4,400 people on average in every stream.', icon: 'fa-brands fa-youtube' },
+  { number: '18.2M',  label: 'Vistas en Facebook en 28 días', labelEn: 'Facebook views in 28 days', sub: '3 millones de personas distintas y 385.700 interacciones.', subEn: '3 million unique viewers and 385,700 interactions.', icon: 'fa-brands fa-facebook' },
+  { number: '32M',    label: 'Vistas en Instagram en 28 días', labelEn: 'Instagram views in 28 days', sub: '439.300 interacciones y 548 mil cuentas alcanzadas.', subEn: '439,300 interactions and 548K accounts reached.', icon: 'fa-brands fa-instagram' },
+  { number: '315K',   label: 'Horas en Spotify en 2026', labelEn: 'Spotify hours in 2026', sub: 'Top 1 % de Spotify: 729 mil reproducciones y 62.300 oyentes en 77 países.', subEn: 'Top 1% on Spotify: 729K plays and 62,300 listeners in 77 countries.', icon: 'fa-brands fa-spotify' },
+  { number: '2.3M',   label: 'Seguidores en todas las redes', labelEn: 'Followers across platforms', sub: 'TikTok 1 M, Facebook 438 mil, X 420 mil, Instagram 247 mil y YouTube 214 mil. Sin publicidad pagada.', subEn: 'TikTok 1M, Facebook 438K, X 420K, Instagram 247K and YouTube 214K. Zero paid promotion.', icon: 'fa-solid fa-users' },
 ]
 
 onMounted(() => {
