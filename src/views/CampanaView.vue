@@ -22,8 +22,8 @@
         <button class="pub__link" type="button" @click="chat.open()">{{ t('Tengo una pregunta', 'I have a question') }}</button>
       </div>
       <ul class="pub__proof">
-        <li><strong>{{ t('88,7M', '88.7M') }}</strong> {{ t('impresiones / mes', 'impressions / month') }}</li>
-        <li><strong>926K</strong> {{ t('seguidores TikTok', 'TikTok followers') }}</li>
+        <li><strong>52M</strong> {{ t('vistas en 28 días', 'views in 28 days') }}</li>
+        <li><strong>1M</strong> {{ t('seguidores TikTok', 'TikTok followers') }}</li>
         <li><strong>22</strong> {{ t('episodios / mes', 'episodes / month') }}</li>
         <li><strong>5</strong> {{ t('plataformas', 'platforms') }}</li>
       </ul>

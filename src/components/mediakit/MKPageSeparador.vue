@@ -30,8 +30,8 @@
           'El noticiero más viral de Ecuador — lunes a viernes en 5 plataformas. Comerciales cinematográficos con IA, auspicio en Spotify, leads directos con Plan PYMES y contenido culinario en ambos canales. Todo desde',
           'Ecuador’s most viral newscast — Monday to Friday on 5 platforms. Cinematic AI commercials, Spotify sponsorship, direct leads with the SME Plan (Plan PYMES) and food content on both channels. All backed by'
         ) }}
-        <strong>{{ t('88.7 millones', '88.7 million') }}</strong>
-        {{ t('de alcance mensual.', 'in monthly reach.') }}
+        <strong>{{ t('52 millones', '52 million') }}</strong>
+        {{ t('de vistas en 28 días.', 'views in 28 days.') }}
       </p>
 
       <button class="mk-sep__cta" ref="ctaEl" @click="openModal">
@@ -43,8 +43,8 @@
     <!-- Bottom ticker (reverse) -->
     <div class="mk-sep__ticker mk-sep__ticker--reverse" aria-hidden="true">
       <div class="mk-sep__ticker-track">
-        <span v-for="n in 8" :key="`c${n}`">{{ t('88M DE ALCANCE', '88M REACH') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('LEADS REALES', 'REAL LEADS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('COMERCIAL IA', 'AI COMMERCIALS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('PERIODISMO VIRAL', 'VIRAL JOURNALISM') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
-        <span v-for="n in 8" :key="`d${n}`">{{ t('88M DE ALCANCE', '88M REACH') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('LEADS REALES', 'REAL LEADS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('COMERCIAL IA', 'AI COMMERCIALS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('PERIODISMO VIRAL', 'VIRAL JOURNALISM') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+        <span v-for="n in 8" :key="`c${n}`">{{ t('52M DE VISTAS', '52M VIEWS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('LEADS REALES', 'REAL LEADS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('COMERCIAL IA', 'AI COMMERCIALS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('PERIODISMO VIRAL', 'VIRAL JOURNALISM') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+        <span v-for="n in 8" :key="`d${n}`">{{ t('52M DE VISTAS', '52M VIEWS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('LEADS REALES', 'REAL LEADS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('COMERCIAL IA', 'AI COMMERCIALS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('PERIODISMO VIRAL', 'VIRAL JOURNALISM') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
       </div>
     </div>
 

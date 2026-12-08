@@ -11,13 +11,13 @@
           {{ t('TU MARCA, NUESTRA', 'YOUR BRAND, OUR') }}<br>
           <span>{{ t('AUDIENCIA', 'AUDIENCE') }}</span>
         </h2>
-        <p class="pf__video-sub">{{ t('88.7M de alcance mensual te esperan', '88.7M monthly reach is waiting for you') }}</p>
+        <p class="pf__video-sub">{{ t('52 M de vistas en 28 días te esperan', '52M views in 28 days are waiting for you') }}</p>
       </div>
     </div>
 
     <!-- ── CTA SECTION ───────────────────────────────────────── -->
     <div class="pf__cta-section" ref="ctaSectionEl">
-      <p class="pf__cta-sub">{{ t('Tu marca frente a 88.7 millones de personas al mes.', 'Your brand in front of 88.7 million people a month.') }}</p>
+      <p class="pf__cta-sub">{{ t('Tu marca frente a 4 millones de personas cada 28 días.', 'Your brand in front of 4 million people every 28 days.') }}</p>
       <h2 class="pf__cta-title">{{ t('¿HABLAMOS DE TU', 'SHALL WE TALK ABOUT') }}<br><span>{{ t('PRÓXIMA CAMPAÑA?', 'YOUR NEXT CAMPAIGN?') }}</span></h2>
       <button class="pf__cta-btn" @click="openModal">
         <i class="fa-solid fa-handshake"></i>

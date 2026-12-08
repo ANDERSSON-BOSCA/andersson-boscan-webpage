@@ -104,7 +104,7 @@ export const AD_PRODUCTS: AdProduct[] = [
     deliverables: [
       'Video 30–90 s con guion de nuestro equipo',
       'Aprobación de guion por la marca',
-      'Publicación en TikTok de Andersson (926K seguidores)',
+      'Publicación en TikTok de Andersson (1M de seguidores)',
     ],
     platforms: ['TikTok'],
     frequency: '1 video',

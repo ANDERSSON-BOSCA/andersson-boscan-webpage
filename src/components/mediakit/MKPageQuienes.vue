@@ -15,7 +15,7 @@
           <span class="qs__intro-title-line">{{ t('IMPACTO', 'IMPACT') }}</span>
         </h1>
         <p class="qs__intro-sub" ref="subEl">
-          {{ t('Dos voces que mueven audiencias. Un programa noticioso. Ochenta y ocho millones de alcance mensual.', 'Two voices that move audiences. One news show. Eighty-eight million in monthly reach.') }}
+          {{ t('Dos voces que mueven audiencias. Un programa noticioso. Cincuenta y dos millones de vistas en 28 días.', 'Two voices that move audiences. One news show. Fifty-two million views in 28 days.') }}
         </p>
         <div class="qs__intro-rule" ref="ruleEl"></div>
         <div class="qs__intro-scroll" ref="scrollEl">
@@ -48,13 +48,13 @@
           <template v-if="enIngles">
             Investigative journalist with more than 15 years breaking stories others don't dare to tell.
             Founder of the most-followed morning news show in Latin America, streaming simultaneously on
-            5 platforms to an audience that exceeds <strong>88 million in monthly reach</strong>.
+            5 platforms to <strong>52 million views in 28 days</strong>.
             Latin Emmy nominee. National Digital Journalism Award winner.
           </template>
           <template v-else>
           Periodista de investigación con más de 15 años rompiendo noticias que otros no se atreven a contar.
           Fundador del programa noticioso matutino más seguido de Latinoamérica, con presencia simultánea en
-          5 plataformas y una audiencia que supera los <strong>88 millones de alcance mensual</strong>.
+          5 plataformas y <strong>52 millones de vistas en 28 días</strong>.
           Candidato al Emmy Latino. Premio Nacional de Periodismo Digital.
           </template>
         </p>
@@ -259,9 +259,9 @@
     <section class="qs__closing" ref="closingEl">
       <div class="qs__closing-inner">
         <p class="qs__closing-quote">
-          <template v-if="enIngles">"Together they reach more than <em>88 million</em> people a month.<br>
+          <template v-if="enIngles">"Together they reach <em>4 million</em> people every 28 days.<br>
           Your brand, at the center of the conversation."</template>
-          <template v-else>"Juntos alcanzan más de <em>88 millones</em> de personas al mes.<br>
+          <template v-else>"Juntos llegan a <em>4 millones</em> de personas cada 28 días.<br>
           Tu marca, en el centro de la conversación."</template>
         </p>
         <button class="qs__closing-cta" @click="openModal">
@@ -299,9 +299,9 @@ const contentMEl = ref<HTMLElement | null>(null)
 const closingEl  = ref<HTMLElement | null>(null)
 
 const statsA = [
-  { n: '910K', label: 'TikTok', en: 'TikTok' },
+  { n: '1M', label: 'TikTok', en: 'TikTok' },
   { n: '420K', label: 'X verificado', en: 'Verified on X' },
-  { n: '88.7M', label: 'Alcance/mes', en: 'Reach/month' },
+  { n: '52M', label: 'Vistas/28 días', en: 'Views/28 days' },
   { n: '1M', label: 'Reprod/día', en: 'Plays/day' },
 ]
 

@@ -32,7 +32,7 @@ export const AD_KNOWLEDGE: KnowledgeEntry[] = [
     id: 'plataformas',
     keywords: ['plataforma', 'red', 'redes', 'tiktok', 'youtube', 'instagram', 'facebook', 'spotify', 'donde', 'canal', 'publica'],
     question: '¿En qué plataformas se publica?',
-    answer: 'Según el formato: el Comercial IA sale en YouTube, Facebook, Instagram, TikTok y Spotify (22 episodios al mes). El TikTok patrocinado va en TikTok (926K seguidores). El video culinario sale en YouTube y TikTok de ambos canales. El podcast se emite en Spotify. Cada tarjeta de producto detalla sus plataformas.',
+    answer: 'Según el formato: el Comercial IA sale en YouTube, Facebook, Instagram, TikTok y Spotify (22 episodios al mes). El TikTok patrocinado va en TikTok (1M de seguidores). El video culinario sale en YouTube y TikTok de ambos canales. El podcast se emite en Spotify. Cada tarjeta de producto detalla sus plataformas.',
   },
   {
     id: 'entregables',
@@ -62,7 +62,7 @@ export const AD_KNOWLEDGE: KnowledgeEntry[] = [
     id: 'audiencia',
     keywords: ['audiencia', 'seguidor', 'impresion', 'alcance', 'reproducci', 'gente', 'pais', 'edad', 'demograf'],
     question: '¿Qué audiencia tienen?',
-    answer: '88,7M de impresiones mensuales, 926K seguidores en TikTok, 404K en X y 85K oyentes de podcast. Audiencia principalmente de Ecuador, Colombia, Venezuela, Argentina y México, con fuerte peso en 18–45 años. El media kit completo tiene el detalle por plataforma.',
+    answer: '52M de vistas en 28 días, 1M de seguidores en TikTok, 420K en X y 62.300 oyentes en Spotify (Top 1 % en 2026). Audiencia principalmente de Ecuador, Colombia, Venezuela, Argentina y México, con fuerte peso en 18–45 años. El media kit completo tiene el detalle por plataforma.',
   },
   {
     id: 'resultados',
