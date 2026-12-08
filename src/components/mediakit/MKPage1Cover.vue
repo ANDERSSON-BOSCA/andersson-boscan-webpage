@@ -82,9 +82,9 @@ function scrollToSection(target: 'perfil' | 'form') {
 
 const stats = [
   { number: '88.7M', label: 'Alcance mensual',   en: 'Monthly reach',     icon: 'fa-solid fa-globe' },
-  { number: '500K',  label: 'Reprod. diarias',   en: 'Daily plays',       icon: 'fa-solid fa-play' },
-  { number: '926K',  label: 'TikTok AB',         en: 'TikTok AB',         icon: 'fa-brands fa-tiktok' },
-  { number: '404K',  label: 'X verificado',      en: 'Verified on X',     icon: 'fa-brands fa-x-twitter' },
+  { number: '371M',  label: 'Reprod. en 2026',   en: 'Plays in 2026',       icon: 'fa-solid fa-play' },
+  { number: '1M',    label: 'TikTok AB',         en: 'TikTok AB',         icon: 'fa-brands fa-tiktok' },
+  { number: '420K',  label: 'X verificado',      en: 'Verified on X',     icon: 'fa-brands fa-x-twitter' },
   { number: '9',     label: 'Formatos de pauta', en: 'Ad formats',        icon: 'fa-solid fa-layer-group' },
 ]
 

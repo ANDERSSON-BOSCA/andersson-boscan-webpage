@@ -52,8 +52,8 @@ const titleEl   = ref<HTMLElement | null>(null)
 
 const formats = [
   {
-    tag: 'TikTok patrocinado · 926K seguidores',
-    tagEn: 'Sponsored TikTok · 926K followers',
+    tag: 'TikTok patrocinado · 1M seguidores',
+    tagEn: 'Sponsored TikTok · 1M followers',
     title: 'TikTok Patrocinado',
     titleEn: 'Sponsored TikTok',
     desc: 'Video 30–90 seg. Audiencia 18–35 años. Mayor viralidad de todo el portafolio. Guion desarrollado por nuestro equipo y aprobado por el tuyo.',

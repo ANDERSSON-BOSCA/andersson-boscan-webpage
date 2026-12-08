@@ -63,18 +63,18 @@ const rightEl   = ref<HTMLElement | null>(null)
 const dividerEl = ref<HTMLElement | null>(null)
 
 const platformsLeft = [
-  { name: 'TikTok',      n: '926K',  label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-tiktok' },
-  { name: 'X (Twitter)', n: '404K',  label: 'verificado',   en: 'verified',     width: 44,  icon: 'fa-brands fa-x-twitter' },
-  { name: 'Facebook',    n: '289K',  label: 'seguidores',   en: 'followers',    width: 31,  icon: 'fa-brands fa-facebook' },
-  { name: 'YouTube',     n: '198K',  label: 'suscriptores', en: 'subscribers',  width: 21,  icon: 'fa-brands fa-youtube' },
-  { name: 'Instagram',   n: '190K',  label: 'seguidores',   en: 'followers',    width: 21,  icon: 'fa-brands fa-instagram' },
-  { name: 'Spotify',     n: '85K',   label: 'oyentes/mes',  en: 'listeners/mo', width: 9,   icon: 'fa-brands fa-spotify' },
+  { name: 'TikTok',      n: '1M',    label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-tiktok' },
+  { name: 'Facebook',    n: '438K',  label: 'seguidores',   en: 'followers',    width: 44,  icon: 'fa-brands fa-facebook' },
+  { name: 'X (Twitter)', n: '420K',  label: 'verificado',   en: 'verified',     width: 42,  icon: 'fa-brands fa-x-twitter' },
+  { name: 'Instagram',   n: '247K',  label: 'seguidores',   en: 'followers',    width: 25,  icon: 'fa-brands fa-instagram' },
+  { name: 'YouTube',     n: '214K',  label: 'suscriptores', en: 'subscribers',  width: 21,  icon: 'fa-brands fa-youtube' },
+  { name: 'Spotify',     n: '729K',  label: 'reprod. en 2026', en: 'plays in 2026', width: 9, icon: 'fa-brands fa-spotify' },
 ]
 
 const platformsRight = [
-  { name: 'Instagram', n: '114K', label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-instagram' },
-  { name: 'TikTok',    n: '126K', label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-tiktok' },
-  { name: 'Facebook',  n: '76K',  label: 'seguidores',   en: 'followers',    width: 67,  icon: 'fa-brands fa-facebook' },
+  { name: 'TikTok',    n: '187K', label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-tiktok' },
+  { name: 'Instagram', n: '171K', label: 'seguidores',   en: 'followers',    width: 91,  icon: 'fa-brands fa-instagram' },
+  { name: 'Facebook',  n: '138K', label: 'seguidores',   en: 'followers',    width: 74,  icon: 'fa-brands fa-facebook' },
 ]
 
 onMounted(() => {

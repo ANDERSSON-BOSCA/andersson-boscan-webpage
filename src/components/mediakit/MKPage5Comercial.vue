@@ -10,8 +10,8 @@
         <h2 class="p5__title">{{ t('COMERCIAL IA', 'ULTRAREALISTIC') }}<br>{{ t('ULTRAREALISTA', 'AI COMMERCIAL') }}<br>{{ t('EN EL PROGRAMA', 'ON THE SHOW') }}</h2>
         <p class="p5__body">
           {{ t(
-            'Nos encargamos de la idea creativa y de producir con IA un comercial cinematográfico con Moni y Boscán como protagonistas. Tu marca frente a 500,000 personas todos los días en 5 plataformas simultáneas. Contrato mínimo de 6 meses.',
-            'We handle the creative idea and produce a cinematic AI commercial starring Moni and Boscán. Your brand in front of 500,000 people every day across 5 platforms at once. 6-month minimum contract.'
+            'Nos encargamos de la idea creativa y de producir con IA un comercial cinematográfico con Moni y Boscán como protagonistas. Tu marca frente a un millón de reproducciones al día en 5 plataformas simultáneas. Contrato mínimo de 6 meses.',
+            'We handle the creative idea and produce a cinematic AI commercial starring Moni and Boscán. Your brand in front of a million plays a day across 5 platforms at once. 6-month minimum contract.'
           ) }}
         </p>
         <ul class="p5__list">
@@ -36,19 +36,19 @@
         <h2 class="p5__spotify-title">{{ t('AUSPICIANTE EXCLUSIVO', 'EXCLUSIVE SPONSOR') }}<br>{{ t('DEL PODCAST BOSCÁN', 'OF THE BOSCÁN PODCAST') }}</h2>
         <p class="p5__body">
           {{ t(
-            'Tu marca como único patrocinador de los 22 episodios mensuales en Spotify. Mención al inicio de cada episodio. 85,000 oyentes que escuchan completo — 94,900 horas de consumo en los últimos 90 días.',
-            'Your brand as the sole sponsor of all 22 monthly episodes on Spotify. A mention at the top of every episode. 85,000 listeners who stay to the end — 94,900 hours listened in the last 90 days.'
+            'Tu marca como único patrocinador de los 22 episodios mensuales en Spotify. Mención al inicio de cada episodio. 62.300 oyentes en 2026 y 315 mil horas escuchadas: el podcast está en el Top 1 % de Spotify.',
+            'Your brand as the sole sponsor of all 22 monthly episodes on Spotify. A mention at the top of every episode. 62,300 listeners in 2026 and 315K hours played: the podcast is in Spotify’s top 1%.'
           ) }}
         </p>
         <ul class="p5__list">
           <li>{{ t('Mención exclusiva al inicio de cada episodio', 'Exclusive mention at the top of every episode') }}</li>
           <li>{{ t('Sin competencia — eres el único auspiciante del mes', 'No competition — you’re the only sponsor that month') }}</li>
-          <li>{{ t('+150K reproducciones mes verificadas', '150K+ verified plays a month') }}</li>
+          <li>{{ t('60 mil reproducciones al mes y 58,5 % de oyentes que vuelven cada semana', '60K plays a month and 58.5% of listeners back every week') }}</li>
         </ul>
         <button class="p5__cta-btn p5__cta-btn--gold" @click="openModal">
           <i class="fa-solid fa-arrow-right"></i> {{ t('Solicitar propuesta', 'Request a proposal') }}
         </button>
-        <div class="p5__spotify-foot">{{ t('85,000 oyentes que escuchan completo — 100,460 horas de consumo en 90 días', '85,000 listeners who stay to the end — 100,460 hours listened in 90 days') }}</div>
+        <div class="p5__spotify-foot">{{ t('Spotify Wrapped 2026: 729 mil reproducciones · 315 mil horas · oyentes en 77 países', 'Spotify Wrapped 2026: 729K plays · 315K hours · listeners in 77 countries') }}</div>
       </div>
     </div>
   </section>

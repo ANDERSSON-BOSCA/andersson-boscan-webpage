@@ -93,35 +93,35 @@
             <i class="fa-brands fa-tiktok"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@anderssonboscan</span>
-              <span class="qs__social-stat">{{ t('TikTok · 910K seguidores', 'TikTok · 910K followers') }}</span>
+              <span class="qs__social-stat">{{ t('TikTok · 1M seguidores', 'TikTok · 1M followers') }}</span>
             </div>
           </a>
           <a href="https://www.youtube.com/@anderssonboscan" target="_blank" rel="noopener" class="qs__social qs__social--yt">
             <i class="fa-brands fa-youtube"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@anderssonboscan</span>
-              <span class="qs__social-stat">{{ t('YouTube · 500K reprod/día', 'YouTube · 500K views/day') }}</span>
+              <span class="qs__social-stat">{{ t('YouTube · 214K suscriptores', 'YouTube · 214K subscribers') }}</span>
             </div>
           </a>
           <a href="https://x.com/AnderssonBoscan" target="_blank" rel="noopener" class="qs__social qs__social--x">
             <i class="fa-brands fa-x-twitter"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@AnderssonBoscan</span>
-              <span class="qs__social-stat">{{ t('404K · Verificado', '404K · Verified') }}</span>
+              <span class="qs__social-stat">{{ t('420K · Verificado', '420K · Verified') }}</span>
             </div>
           </a>
           <a href="https://www.facebook.com/AnderssonBoscan/" target="_blank" rel="noopener" class="qs__social qs__social--fb">
             <i class="fa-brands fa-facebook"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">AnderssonBoscan</span>
-              <span class="qs__social-stat">{{ t('Facebook · 42.4M imp./año', 'Facebook · 42.4M impr./year') }}</span>
+              <span class="qs__social-stat">{{ t('Facebook · 123.6M reprod. en 2026', 'Facebook · 123.6M plays in 2026') }}</span>
             </div>
           </a>
           <a href="https://open.spotify.com/show/3wDoVhiPD63OxI0YZ4Ymh7" target="_blank" rel="noopener" class="qs__social qs__social--sp">
             <i class="fa-brands fa-spotify"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">Podcast Boscán</span>
-              <span class="qs__social-stat">{{ t('Spotify · 85K reprod/mes', 'Spotify · 85K plays/month') }}</span>
+              <span class="qs__social-stat">{{ t('Spotify · Top 1 % en 2026', 'Spotify · Top 1% in 2026') }}</span>
             </div>
           </a>
           <a href="https://wa.me/593969097841" target="_blank" rel="noopener" class="qs__social qs__social--wa">
@@ -300,9 +300,9 @@ const closingEl  = ref<HTMLElement | null>(null)
 
 const statsA = [
   { n: '910K', label: 'TikTok', en: 'TikTok' },
-  { n: '404K', label: 'X verificado', en: 'Verified on X' },
+  { n: '420K', label: 'X verificado', en: 'Verified on X' },
   { n: '88.7M', label: 'Alcance/mes', en: 'Reach/month' },
-  { n: '500K', label: 'Reprod/día', en: 'Views/day' },
+  { n: '1M', label: 'Reprod/día', en: 'Plays/day' },
 ]
 
 const statsM = [

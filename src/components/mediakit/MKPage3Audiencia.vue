@@ -40,7 +40,7 @@ const cards = [
   { number: '100K',   label: 'Vistas/día YouTube',        labelEn: 'YouTube views/day',         sub: 'CTR del 9.93% · promedio de 20 min por vista. Audiencia que termina lo que empieza.', subEn: '9.93% CTR · 20 min average per view. An audience that finishes what it starts.', icon: 'fa-brands fa-youtube' },
   { number: '317K',   label: 'Espectadores/día Facebook', labelEn: 'Facebook viewers/day',      sub: '1.55M interacciones en 65 días.', subEn: '1.55M interactions in 65 days.', icon: 'fa-brands fa-facebook' },
   { number: '47.5K',  label: 'Clics directos Instagram',  labelEn: 'Instagram direct clicks',   sub: 'Clics directos en enlace en 65 días. Tráfico real.', subEn: 'Direct link clicks in 65 days. Real traffic.', icon: 'fa-brands fa-instagram' },
-  { number: '100K+',  label: 'Horas en Spotify / 90 días',labelEn: 'Spotify hours / 90 days',   sub: '100,460 horas de consumo — escuchan completo. 85,000 oyentes.', subEn: '100,460 hours listened — they stay to the end. 85,000 listeners.', icon: 'fa-brands fa-spotify' },
+  { number: '315K',   label: 'Horas en Spotify en 2026', labelEn: 'Spotify hours in 2026',     sub: 'Top 1 % de Spotify: 729 mil reproducciones y 62.300 oyentes en 77 países.', subEn: 'Top 1% on Spotify: 729K plays and 62,300 listeners in 77 countries.', icon: 'fa-brands fa-spotify' },
   { number: '+390K',  label: 'Nuevos seguidores / 90 días',labelEn: 'New followers / 90 days',  sub: 'En todas las plataformas combinadas — sin publicidad pagada.', subEn: 'Across all platforms combined — with zero paid promotion.', icon: 'fa-solid fa-users' },
 ]
 
