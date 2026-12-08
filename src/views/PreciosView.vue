@@ -4,7 +4,7 @@
     <!-- ── HEADER ───────────────────────────────────────────────── -->
     <div class="pv__topbar">
       <router-link to="/" class="pv__back">
-        <i class="fa-solid fa-arrow-left"></i> Volver al Media Kit
+        <i class="fa-solid fa-arrow-left"></i> {{ t('Volver al Media Kit', 'Back to Media Kit') }}
       </router-link>
       <div class="pv__brand">BOSCÁN &amp; LA MONI · 2026</div>
     </div>
@@ -13,35 +13,35 @@
     <Transition name="pv-fade" mode="out-in">
       <div v-if="!unlocked" key="gate" class="pv__gate">
         <div class="pv__gate-card">
-          <div class="pv__gate-eyebrow">Tarifas 2026</div>
-          <h1 class="pv__gate-title">TARIFAS &amp;<br>FORMATOS</h1>
+          <div class="pv__gate-eyebrow">{{ t('Tarifas 2026', '2026 Rates') }}</div>
+          <h1 v-if="enIngles" class="pv__gate-title">RATES &amp;<br>FORMATS</h1>
+          <h1 v-else class="pv__gate-title">TARIFAS &amp;<br>FORMATOS</h1>
           <p class="pv__gate-sub">
-            Para acceder a nuestra tabla de tarifas, déjanos tus datos.
-            Te responderemos en menos de 24 horas con una propuesta personalizada.
+            {{ t('Para acceder a nuestra tabla de tarifas, déjanos tus datos. Te responderemos en menos de 24 horas con una propuesta personalizada.', 'Leave your details to see our rate card. We\'ll get back to you within 24 hours with a tailored proposal.') }}
           </p>
 
           <div class="pv__gate-form">
             <div class="pv__gate-row">
               <div class="pv__field">
-                <label class="pv__label">Nombre</label>
-                <input v-model="gform.nombre" class="pv__input" type="text" placeholder="Tu nombre" />
+                <label class="pv__label">{{ t('Nombre', 'First name') }}</label>
+                <input v-model="gform.nombre" class="pv__input" type="text" :placeholder="t('Tu nombre', 'Your first name')" />
               </div>
               <div class="pv__field">
-                <label class="pv__label">Apellido</label>
-                <input v-model="gform.apellido" class="pv__input" type="text" placeholder="Tu apellido" />
+                <label class="pv__label">{{ t('Apellido', 'Last name') }}</label>
+                <input v-model="gform.apellido" class="pv__input" type="text" :placeholder="t('Tu apellido', 'Your last name')" />
               </div>
             </div>
             <div class="pv__field">
-              <label class="pv__label">Correo electrónico</label>
-              <input v-model="gform.correo" class="pv__input" type="email" placeholder="tu@empresa.com" />
+              <label class="pv__label">{{ t('Correo electrónico', 'Email') }}</label>
+              <input v-model="gform.correo" class="pv__input" type="email" :placeholder="t('tu@empresa.com', 'you@company.com')" />
             </div>
             <div class="pv__field">
-              <label class="pv__label">Teléfono</label>
+              <label class="pv__label">{{ t('Teléfono', 'Phone') }}</label>
               <div class="pv__phone-wrap">
                 <div class="pv__phone-flag">{{ selectedCountry?.flag }}</div>
-                <select v-model="countryDial" class="pv__phone-select">
+                <select v-model="countryDial" class="pv__phone-select" :aria-label="t('Código de país', 'Country code')">
                   <option v-for="c in countryCodes" :key="c.country + c.dial" :value="c.dial">
-                    {{ c.flag }} {{ c.name }} ({{ c.dial }})
+                    {{ c.flag }} {{ enIngles ? c.nameEn : c.name }} ({{ c.dial }})
                   </option>
                 </select>
                 <span class="pv__phone-dial">{{ countryDial }}</span>
@@ -49,14 +49,14 @@
                   v-model="phoneNumber"
                   type="tel"
                   class="pv__phone-input"
-                  placeholder="Número celular"
+                  :placeholder="t('Número celular', 'Mobile number')"
                 />
               </div>
             </div>
             <div class="pv__field pv__field--confirm">
               <label class="pv__label pv__label--confirm">
                 <i class="fa-solid fa-building"></i>
-                Para continuar, escribe el nombre de tu marca o empresa:
+                {{ t('Para continuar, escribe el nombre de tu marca o empresa:', 'To continue, enter your brand or company name:') }}
               </label>
               <div class="pv__input-wrap">
                 <input
@@ -64,7 +64,7 @@
                   class="pv__input"
                   :class="{ 'pv__input--ok': empresaOk }"
                   type="text"
-                  placeholder="Ej: Coca-Cola Ecuador, Clínica San Francisco…"
+                  :placeholder="t('Ej: Coca-Cola Ecuador, Clínica San Francisco…', 'e.g. Coca-Cola, Toronto Dental Clinic…')"
                 />
                 <i v-if="empresaOk" class="fa-solid fa-circle-check pv__input-ok-icon"></i>
               </div>
@@ -76,17 +76,17 @@
 
             <button class="pv__btn" :disabled="!canSubmit || sending" @click="submitGate">
               <span v-if="!sending">
-                Ver tarifas <i class="fa-solid fa-arrow-right"></i>
+                {{ t('Ver tarifas', 'See rates') }} <i class="fa-solid fa-arrow-right"></i>
               </span>
               <span v-else>
-                <i class="fa-solid fa-circle-notch fa-spin"></i> Un momento…
+                <i class="fa-solid fa-circle-notch fa-spin"></i> {{ t('Un momento…', 'One moment…') }}
               </span>
             </button>
           </div>
 
           <p class="pv__gate-note">
             <i class="fa-solid fa-lock"></i>
-            Tus datos son confidenciales y nunca se comparten con terceros.
+            {{ t('Tus datos son confidenciales y nunca se comparten con terceros.', 'Your details stay private and are never shared with third parties.') }}
           </p>
         </div>
       </div>
@@ -96,11 +96,11 @@
     <Transition name="pv-fade" mode="out-in">
       <div v-if="unlocked" key="prices" class="pv__prices">
         <div class="pv__prices-hero">
-          <div class="pv__prices-eyebrow">Tarifas 2026 · Eurekaproductions</div>
-          <h1 class="pv__prices-title">FORMATOS &amp;<br>TARIFAS</h1>
+          <div class="pv__prices-eyebrow">{{ t('Tarifas 2026', '2026 Rates') }} · Eurekaproductions</div>
+          <h1 v-if="enIngles" class="pv__prices-title">FORMATS &amp;<br>RATES</h1>
+          <h1 v-else class="pv__prices-title">FORMATOS &amp;<br>TARIFAS</h1>
           <p class="pv__prices-sub">
-            Todas las tarifas son en USD. Los paquetes de larga duración tienen condiciones especiales.
-            Escríbenos para una propuesta personalizada.
+            {{ t('Todas las tarifas son en USD. Los paquetes de larga duración tienen condiciones especiales. Escríbenos para una propuesta personalizada.', 'All rates are in USD. Long-term packages come with special terms. Write to us for a tailored proposal.') }}
           </p>
         </div>
 
@@ -108,17 +108,17 @@
           <table class="pv__table">
             <thead>
               <tr>
-                <th>Formato</th>
-                <th>Descripción</th>
-                <th>Alcance</th>
-                <th class="pv__th-price">Tarifa (USD)</th>
+                <th>{{ t('Formato', 'Format') }}</th>
+                <th>{{ t('Descripción', 'Description') }}</th>
+                <th>{{ t('Alcance', 'Reach') }}</th>
+                <th class="pv__th-price">{{ t('Tarifa (USD)', 'Rate (USD)') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in pricingRows" :key="row.name" :class="{ 'pv__tr-star': row.star }">
                 <td>
                   <div class="pv__tf-name">
-                    <span v-if="row.star" class="pv__star-badge">⭐ Destacado</span>
+                    <span v-if="row.star" class="pv__star-badge">⭐ {{ t('Destacado', 'Featured') }}</span>
                     {{ row.name }}
                   </div>
                 </td>
@@ -136,22 +136,24 @@
         <div class="pv__footnotes">
           <div class="pv__fn">
             <i class="fa-solid fa-circle-info"></i>
-            Los paquetes multicanal y contratos ≥ 3 meses tienen hasta 20% de descuento.
+            {{ t('Los paquetes multicanal y contratos ≥ 3 meses tienen hasta 20% de descuento.', 'Multichannel packages and contracts of 3+ months get up to 20% off.') }}
           </div>
           <div class="pv__fn">
             <i class="fa-solid fa-circle-info"></i>
-            Contrato mínimo de 6 meses para el Comercial IA y el paquete de video culinario.
+            {{ t('Contrato mínimo de 6 meses para el Comercial IA y el paquete de video culinario.', '6-month minimum contract for the AI Commercial and the cooking video package.') }}
           </div>
         </div>
 
         <div class="pv__cta-section">
-          <p class="pv__cta-text">¿Lista para dar el siguiente paso?</p>
+          <p class="pv__cta-text">{{ t('¿Lista para dar el siguiente paso?', 'Ready for the next step?') }}</p>
           <p class="pv__cta-sub">
-            {{ storedContact ? `Hola de nuevo, ${storedContact.nombre}. Agenda tu llamada directamente.` : 'Agenda una llamada estratégica con el equipo.' }}
+            {{ storedContact
+              ? t(`Hola de nuevo, ${storedContact.nombre}. Agenda tu llamada directamente.`, `Welcome back, ${storedContact.nombre}. Book your call right here.`)
+              : t('Agenda una llamada estratégica con el equipo.', 'Book a strategy call with the team.') }}
           </p>
           <button class="pv__btn pv__btn--cta" @click="goToMeeting">
             <i class="fa-solid fa-calendar-check"></i>
-            {{ storedContact ? 'Agendar mi llamada →' : 'Agendar una llamada →' }}
+            {{ storedContact ? t('Agendar mi llamada →', 'Book my call →') : t('Agendar una llamada →', 'Book a call →') }}
           </button>
           <div class="pv__emails">
             <a href="mailto:andersson@otr.com.ec" class="pv__email">
@@ -175,6 +177,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 import { useLeadModal } from '@/composables/useLeadModal'
 import MKLeadModal from '@/components/mediakit/MKLeadModal.vue'
+import { t, enIngles } from '@/composables/useIdioma'
 
 const { openModalStep2 } = useLeadModal()
 const STORAGE_KEY = 'mk_contact_given'
@@ -195,26 +198,26 @@ const gform = ref({
 const countryDial = ref('+593')
 const phoneNumber = ref('')
 
-interface Country { country: string; dial: string; flag: string; name: string }
+interface Country { country: string; dial: string; flag: string; name: string; nameEn: string }
 const countryCodes: Country[] = [
-  { country: 'EC', dial: '+593', flag: '🇪🇨', name: 'Ecuador' },
-  { country: 'CO', dial: '+57',  flag: '🇨🇴', name: 'Colombia' },
-  { country: 'VE', dial: '+58',  flag: '🇻🇪', name: 'Venezuela' },
-  { country: 'MX', dial: '+52',  flag: '🇲🇽', name: 'México' },
-  { country: 'US', dial: '+1',   flag: '🇺🇸', name: 'EE.UU.' },
-  { country: 'CA', dial: '+1',   flag: '🇨🇦', name: 'Canadá' },
-  { country: 'ES', dial: '+34',  flag: '🇪🇸', name: 'España' },
-  { country: 'AR', dial: '+54',  flag: '🇦🇷', name: 'Argentina' },
-  { country: 'CL', dial: '+56',  flag: '🇨🇱', name: 'Chile' },
-  { country: 'PE', dial: '+51',  flag: '🇵🇪', name: 'Perú' },
-  { country: 'PA', dial: '+507', flag: '🇵🇦', name: 'Panamá' },
-  { country: 'CR', dial: '+506', flag: '🇨🇷', name: 'Costa Rica' },
-  { country: 'GT', dial: '+502', flag: '🇬🇹', name: 'Guatemala' },
-  { country: 'DO', dial: '+1',   flag: '🇩🇴', name: 'R. Dominicana' },
-  { country: 'BO', dial: '+591', flag: '🇧🇴', name: 'Bolivia' },
-  { country: 'PY', dial: '+595', flag: '🇵🇾', name: 'Paraguay' },
-  { country: 'UY', dial: '+598', flag: '🇺🇾', name: 'Uruguay' },
-  { country: 'PR', dial: '+1',   flag: '🇵🇷', name: 'Puerto Rico' },
+  { country: 'EC', dial: '+593', flag: '🇪🇨', name: 'Ecuador', nameEn: 'Ecuador' },
+  { country: 'CO', dial: '+57',  flag: '🇨🇴', name: 'Colombia', nameEn: 'Colombia' },
+  { country: 'VE', dial: '+58',  flag: '🇻🇪', name: 'Venezuela', nameEn: 'Venezuela' },
+  { country: 'MX', dial: '+52',  flag: '🇲🇽', name: 'México', nameEn: 'Mexico' },
+  { country: 'US', dial: '+1',   flag: '🇺🇸', name: 'EE.UU.', nameEn: 'United States' },
+  { country: 'CA', dial: '+1',   flag: '🇨🇦', name: 'Canadá', nameEn: 'Canada' },
+  { country: 'ES', dial: '+34',  flag: '🇪🇸', name: 'España', nameEn: 'Spain' },
+  { country: 'AR', dial: '+54',  flag: '🇦🇷', name: 'Argentina', nameEn: 'Argentina' },
+  { country: 'CL', dial: '+56',  flag: '🇨🇱', name: 'Chile', nameEn: 'Chile' },
+  { country: 'PE', dial: '+51',  flag: '🇵🇪', name: 'Perú', nameEn: 'Peru' },
+  { country: 'PA', dial: '+507', flag: '🇵🇦', name: 'Panamá', nameEn: 'Panama' },
+  { country: 'CR', dial: '+506', flag: '🇨🇷', name: 'Costa Rica', nameEn: 'Costa Rica' },
+  { country: 'GT', dial: '+502', flag: '🇬🇹', name: 'Guatemala', nameEn: 'Guatemala' },
+  { country: 'DO', dial: '+1',   flag: '🇩🇴', name: 'R. Dominicana', nameEn: 'Dominican Rep.' },
+  { country: 'BO', dial: '+591', flag: '🇧🇴', name: 'Bolivia', nameEn: 'Bolivia' },
+  { country: 'PY', dial: '+595', flag: '🇵🇾', name: 'Paraguay', nameEn: 'Paraguay' },
+  { country: 'UY', dial: '+598', flag: '🇺🇾', name: 'Uruguay', nameEn: 'Uruguay' },
+  { country: 'PR', dial: '+1',   flag: '🇵🇷', name: 'Puerto Rico', nameEn: 'Puerto Rico' },
 ]
 
 const selectedCountry = computed(() =>
@@ -318,80 +321,82 @@ async function submitGate() {
   unlocked.value = true
 }
 
-const pricingRows = [
+// Textos en español idénticos a los de siempre; t() da la versión en inglés.
+// computed para que cambie al elegir idioma.
+const pricingRows = computed(() => [
   {
-    name:  'Comercial IA Ultrarealista en el Programa',
-    desc:  'Producción completa con IA. Distribución en YT · FB · IG · TikTok · Spotify. 22 ep/mes. Mínimo 6 meses. Solo 5 marcas simultáneas.',
-    reach: '~10M impresiones/mes',
+    name:  t('Comercial IA Ultrarealista en el Programa', 'Ultra-Realistic AI Commercial on the Show'),
+    desc:  t('Producción completa con IA. Distribución en YT · FB · IG · TikTok · Spotify. 22 ep/mes. Mínimo 6 meses. Solo 5 marcas simultáneas.', 'Full AI production. Runs on YT · FB · IG · TikTok · Spotify. 22 episodes/month. 6-month minimum. Only 5 brands at a time.'),
+    reach: t('~10M impresiones/mes', '~10M impressions/month'),
     price: '$3,000',
-    unit:  '/mes',
+    unit:  t('/mes', '/month'),
     star:  true,
   },
   {
-    name:  'Diario de Boscán para la Marca',
-    desc:  'El intro viral diario de Andersson relata una historia donde tu marca aparece integrada con naturalidad, siempre rotulada como contenido pagado.',
-    reach: '~500K reprod.',
+    name:  t('Diario de Boscán para la Marca', 'Boscán\'s Diary for Your Brand'),
+    desc:  t('El intro viral diario de Andersson relata una historia donde tu marca aparece integrada con naturalidad, siempre rotulada como contenido pagado.', 'Andersson\'s viral daily intro tells a story with your brand woven in naturally, always labeled as paid content.'),
+    reach: t('~500K reprod.', '~500K views'),
     price: '$3,000',
-    unit:  'única vez',
+    unit:  t('única vez', 'one-time'),
     star:  false,
   },
   {
-    name:  'TikTok Patrocinado',
-    desc:  'Video 30–90 seg. Audiencia 18–35 años. Mayor viralidad del portafolio. Guion por nuestro equipo, aprobado por el tuyo.',
-    reach: '~200K reprod.',
+    name:  t('TikTok Patrocinado', 'Sponsored TikTok'),
+    desc:  t('Video 30–90 seg. Audiencia 18–35 años. Mayor viralidad del portafolio. Guion por nuestro equipo, aprobado por el tuyo.', '30–90 sec video. Audience aged 18–35. Our most viral format. Scripted by our team, approved by yours.'),
+    reach: t('~200K reprod.', '~200K views'),
     price: '$2,500',
-    unit:  'por video',
+    unit:  t('por video', 'per video'),
     star:  false,
   },
   {
-    name:  'Video Culinario · 1 video/mes',
-    desc:  'Andersson + Mónica. Publicado simultáneamente en ambos canales YT + TikTok.',
-    reach: '+1M reprod.',
+    name:  t('Video Culinario · 1 video/mes', 'Cooking Video · 1 video/month'),
+    desc:  t('Andersson + Mónica. Publicado simultáneamente en ambos canales YT + TikTok.', 'Andersson + Mónica. Published at the same time on both YT + TikTok channels.'),
+    reach: t('+1M reprod.', '1M+ views'),
     price: '$2,000',
-    unit:  '/mes',
+    unit:  t('/mes', '/month'),
     star:  false,
   },
   {
-    name:  'Video Culinario · Paquete mensual',
-    desc:  '2 videos al mes en ambos canales. Mayor exposición y presencia continua. Mínimo 6 meses.',
-    reach: '+2M reprod./mes',
+    name:  t('Video Culinario · Paquete mensual', 'Cooking Video · Monthly package'),
+    desc:  t('2 videos al mes en ambos canales. Mayor exposición y presencia continua. Mínimo 6 meses.', '2 videos a month on both channels. More exposure and an ongoing presence. 6-month minimum.'),
+    reach: t('+2M reprod./mes', '2M+ views/month'),
     price: '$2,000',
-    unit:  '/mes · 2 videos',
+    unit:  t('/mes · 2 videos', '/month · 2 videos'),
     star:  false,
   },
   {
-    name:  'Video Dedicado YouTube',
-    desc:  'Video completo en el que explicamos algo a la audiencia, alineado a los valores de tu marca.',
-    reach: '100K vistas/día canal',
+    name:  t('Video Dedicado YouTube', 'Dedicated YouTube Video'),
+    desc:  t('Video completo en el que explicamos algo a la audiencia, alineado a los valores de tu marca.', 'A full video where we explain something to our audience, aligned with your brand\'s values.'),
+    reach: t('100K vistas/día canal', '100K channel views/day'),
     price: '$1,200',
-    unit:  'única vez',
+    unit:  t('única vez', 'one-time'),
     star:  false,
   },
   {
-    name:  'Auspiciante Exclusivo Podcast Boscán · Spotify',
-    desc:  'Mención exclusiva al inicio de los 22 episodios del mes. Sin competencia — único auspiciante.',
-    reach: '+150K reprod./mes',
+    name:  t('Auspiciante Exclusivo Podcast Boscán · Spotify', 'Exclusive Boscán Podcast Partner · Spotify'),
+    desc:  t('Mención exclusiva al inicio de los 22 episodios del mes. Sin competencia — único auspiciante.', 'Exclusive mention at the top of all 22 episodes that month. No competitors — you\'re the only partner.'),
+    reach: t('+150K reprod./mes', '150K+ plays/month'),
     price: '$1,200',
-    unit:  '/mes',
+    unit:  t('/mes', '/month'),
     star:  false,
   },
   {
-    name:  'Plan PYMEs · Leads Automatizados',
-    desc:  'Mención en Reel + automatización de DM. Cada comentario genera un lead directo a tu WhatsApp o sitio web.',
-    reach: '200–500 leads directos',
+    name:  t('Plan PYMEs · Leads Automatizados', 'Small Business Plan · Automated Leads'),
+    desc:  t('Mención en Reel + automatización de DM. Cada comentario genera un lead directo a tu WhatsApp o sitio web.', 'Reel mention + DM automation. Every comment becomes a lead sent straight to your WhatsApp or website.'),
+    reach: t('200–500 leads directos', '200–500 direct leads'),
     price: '$1,500',
-    unit:  'campaña única',
+    unit:  t('campaña única', 'single campaign'),
     star:  false,
   },
   {
-    name:  'Mención Stories',
-    desc:  'Recomendamos tu producto o servicio en stories si se ajusta a nuestra audiencia.',
-    reach: 'Orgánico',
-    price: 'Consultar',
+    name:  t('Mención Stories', 'Stories Mention'),
+    desc:  t('Recomendamos tu producto o servicio en stories si se ajusta a nuestra audiencia.', 'We recommend your product or service in our stories if it fits our audience.'),
+    reach: t('Orgánico', 'Organic'),
+    price: t('Consultar', 'Ask us'),
     unit:  '',
     star:  false,
   },
-]
+])
 </script>
 
 <style lang="scss" scoped>

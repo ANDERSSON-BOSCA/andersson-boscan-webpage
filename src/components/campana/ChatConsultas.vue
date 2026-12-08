@@ -5,22 +5,22 @@
       v-show="!isOpen"
       class="adc-launcher"
       type="button"
-      aria-label="Tengo una pregunta"
+      :aria-label="t('Tengo una pregunta', 'I have a question')"
       @click="open"
     >
       <span class="adc-launcher__dot"></span>
-      Tengo una pregunta
+      {{ t('Tengo una pregunta', 'I have a question') }}
     </button>
 
     <!-- Panel -->
     <Transition name="adc">
-      <section v-if="isOpen" class="adc" role="dialog" aria-label="Chat comercial">
+      <section v-if="isOpen" class="adc" :aria-label="t('Chat comercial', 'Sales chat')" role="dialog">
         <header class="adc__head">
           <div>
-            <div class="adc__title">Tengo una pregunta</div>
-            <div class="adc__sub">Respuesta inmediata · humano si hace falta</div>
+            <div class="adc__title">{{ t('Tengo una pregunta', 'I have a question') }}</div>
+            <div class="adc__sub">{{ t('Respuesta inmediata · humano si hace falta', 'Instant answers · a human when needed') }}</div>
           </div>
-          <button class="adc__close" type="button" aria-label="Cerrar" @click="close">×</button>
+          <button class="adc__close" type="button" :aria-label="t('Cerrar', 'Close')" @click="close">×</button>
         </header>
 
         <div class="adc__body" ref="bodyEl">
@@ -29,26 +29,26 @@
             :key="m.ts + '-' + i"
             class="adc__msg"
             :class="`adc__msg--${m.role}`"
-          >{{ m.text }}</div>
+          >{{ msgText(m) }}</div>
 
           <!-- Escalamiento humano -->
           <form v-if="escalating" class="adc__esc" @submit.prevent="submitEscalation">
-            <input v-model.trim="esc.first_name" type="text" placeholder="Nombre" required />
-            <input v-model.trim="esc.company" type="text" placeholder="Empresa" required />
-            <input v-model.trim="esc.email" type="email" placeholder="Correo" required />
-            <input v-model.trim="esc.whatsapp" type="tel" placeholder="WhatsApp (opcional)" />
-            <textarea v-model.trim="esc.question" rows="2" placeholder="Tu pregunta, tal cual" required></textarea>
-            <button type="submit" :disabled="sending">{{ sending ? 'Enviando…' : 'Enviar a Andersson y Mónica' }}</button>
+            <input v-model.trim="esc.first_name" type="text" :placeholder="t('Nombre', 'First name')" required />
+            <input v-model.trim="esc.company" type="text" :placeholder="t('Empresa', 'Company')" required />
+            <input v-model.trim="esc.email" type="email" :placeholder="t('Correo', 'Email')" required />
+            <input v-model.trim="esc.whatsapp" type="tel" :placeholder="t('WhatsApp (opcional)', 'WhatsApp (optional)')" />
+            <textarea v-model.trim="esc.question" rows="2" :placeholder="t('Tu pregunta, tal cual', 'Your question, in your own words')" required></textarea>
+            <button type="submit" :disabled="sending">{{ sending ? t('Enviando…', 'Sending…') : t('Enviar a Andersson y Mónica', 'Send to Andersson and Mónica') }}</button>
           </form>
 
           <div v-if="messages.length <= 1" class="adc__chips">
-            <button v-for="s in suggestions" :key="s" type="button" class="adc__chip" @click="ask(s)">{{ s }}</button>
+            <button v-for="s in suggestions" :key="s" type="button" class="adc__chip" @click="ask(s)">{{ tx(s) }}</button>
           </div>
         </div>
 
         <form class="adc__input" @submit.prevent="send">
-          <input v-model="draft" type="text" placeholder="Escribe tu pregunta…" :disabled="escalating" />
-          <button type="submit" :disabled="!draft.trim() || escalating" aria-label="Enviar">→</button>
+          <input v-model="draft" type="text" :placeholder="t('Escribe tu pregunta…', 'Type your question…')" :disabled="escalating" />
+          <button type="submit" :disabled="!draft.trim() || escalating" :aria-label="t('Enviar', 'Send')">→</button>
         </form>
       </section>
     </Transition>
@@ -57,7 +57,8 @@
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import { useAdChat } from '@/composables/useConsultas'
+import { useAdChat, type ChatMessage } from '@/composables/useConsultas'
+import { t, tx, enIngles } from '@/composables/useIdioma'
 import { useAdFunnel } from '@/composables/useCampana'
 
 const { isOpen, messages, escalating, sending, suggestions, open, close, ask, escalate } = useAdChat()
@@ -68,9 +69,15 @@ const bodyEl = ref<HTMLElement | null>(null)
 const esc = ref({ first_name: state.value.first_name, company: state.value.brand, email: state.value.email, whatsapp: state.value.phone, question: '' })
 
 function send() {
-  const t = draft.value
+  const q = draft.value
   draft.value = ''
-  ask(t)
+  ask(q)
+}
+
+/** Mensajes fijos se guardan en español y se traducen al pintarlos; los armados con datos traen su `en`. */
+function msgText(m: ChatMessage) {
+  if (enIngles.value && m.en) return m.en
+  return tx(m.text)
 }
 
 watch(escalating, (v) => {

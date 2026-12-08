@@ -6,6 +6,7 @@
  * cada 3 minutos y al volver a la pestaña. En dev no hace nada.
  */
 import { ref, onMounted, onUnmounted } from 'vue'
+import { t } from '@/composables/useIdioma'
 
 const hayVersionNueva = ref(false)
 let intervalo: ReturnType<typeof setInterval> | undefined
@@ -47,11 +48,11 @@ onUnmounted(() => {
     <div v-if="hayVersionNueva" class="aviso-overlay" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo">
       <div class="aviso-caja">
         <div class="aviso-icono"><i class="fa-solid fa-rotate"></i></div>
-        <h2 id="aviso-titulo" class="aviso-titulo">El sitio se ha actualizado</h2>
+        <h2 id="aviso-titulo" class="aviso-titulo">{{ t('El sitio se ha actualizado', 'The site has been updated') }}</h2>
         <p class="aviso-texto">
-          Hay una versión nueva disponible. Actualiza para seguir navegando con la última versión.
+          {{ t('Hay una versión nueva disponible. Actualiza para seguir navegando con la última versión.', 'A new version is available. Refresh to keep browsing the latest one.') }}
         </p>
-        <button class="aviso-boton" @click="actualizar">Actualizar ahora</button>
+        <button class="aviso-boton" @click="actualizar">{{ t('Actualizar ahora', 'Refresh now') }}</button>
       </div>
     </div>
   </Transition>

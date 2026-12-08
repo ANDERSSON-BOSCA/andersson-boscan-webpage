@@ -2,14 +2,15 @@
   <div class="fill" :class="{ 'is-full': done === total }" role="status" aria-live="polite">
     <div class="fill__bar"><span :style="{ transform: `scaleX(${total ? done / total : 0})` }"></span></div>
     <span class="fill__txt">
-      <template v-if="done === total">Todo listo <i aria-hidden="true">✓</i></template>
-      <template v-else><b :key="done">{{ done }}</b> de {{ total }} datos listos</template>
+      <template v-if="done === total">{{ t('Todo listo', 'All set') }} <i aria-hidden="true">✓</i></template>
+      <template v-else><b :key="done">{{ done }}</b> {{ t(`de ${total} datos listos`, `of ${total} fields done`) }}</template>
     </span>
   </div>
 </template>
 
 <script setup lang="ts">
 /** Cuántos campos obligatorios lleva el formulario: da sensación de avance mientras se llena */
+import { t } from '@/composables/useIdioma'
 defineProps<{ done: number; total: number }>()
 </script>
 

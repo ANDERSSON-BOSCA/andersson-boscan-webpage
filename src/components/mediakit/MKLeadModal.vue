@@ -8,18 +8,18 @@
           <div v-if="showConfirm" class="lm-confirm-overlay" @click.self="showConfirm = false">
             <div class="lm-confirm">
               <div class="lm-confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-              <p class="lm-confirm-title">¿Estás seguro de cerrar?</p>
-              <p class="lm-confirm-sub">Se borrarán todos los datos ingresados.</p>
+              <p class="lm-confirm-title">{{ t('¿Estás seguro de cerrar?', 'Are you sure you want to close?') }}</p>
+              <p class="lm-confirm-sub">{{ t('Se borrarán todos los datos ingresados.', 'Everything you entered will be erased.') }}</p>
               <div class="lm-confirm-btns">
-                <button class="lm-btn-ghost" @click="showConfirm = false">Seguir llenando</button>
-                <button class="lm-btn-danger" @click="forceClose">Sí, cerrar</button>
+                <button class="lm-btn-ghost" @click="showConfirm = false">{{ t('Seguir llenando', 'Keep going') }}</button>
+                <button class="lm-btn-danger" @click="forceClose">{{ t('Sí, cerrar', 'Yes, close') }}</button>
               </div>
             </div>
           </div>
         </Transition>
 
         <div class="lm-card-wrapper">
-          <button class="lm-close" @click="tryClose" aria-label="Cerrar">
+          <button class="lm-close" @click="tryClose" :aria-label="t('Cerrar', 'Close')">
             <i class="fa-solid fa-xmark"></i>
           </button>
 
@@ -35,21 +35,21 @@
             <!-- ── STEP 1 ── -->
             <Transition name="slide-up" mode="out-in">
               <div v-if="step === 1 && !showQualifyGate" key="s1" class="lm-body">
-                <div class="lm-eyebrow">Paso 1 de 2</div>
-                <h2 class="lm-title">CUÉNTANOS<br>SOBRE TI</h2>
-                <p class="lm-subtitle">Solo nos tomará un momento</p>
+                <div class="lm-eyebrow">{{ t('Paso 1 de 2', 'Step 1 of 2') }}</div>
+                <h2 class="lm-title"><template v-if="enIngles">TELL US<br>ABOUT YOU</template><template v-else>CUÉNTANOS<br>SOBRE TI</template></h2>
+                <p class="lm-subtitle">{{ t('Solo nos tomará un momento', 'It only takes a moment') }}</p>
 
                 <div class="lm-grid">
-                  <input v-model="form.nombre"   type="text"  class="lm-input" placeholder="Tu nombre"   />
-                  <input v-model="form.apellido" type="text"  class="lm-input" placeholder="Tu apellido" />
-                  <input v-model="form.correo"   type="email" class="lm-input lm-input--full" placeholder="Correo electrónico" />
+                  <input v-model="form.nombre"   type="text"  class="lm-input" :placeholder="t('Tu nombre', 'First name')"   />
+                  <input v-model="form.apellido" type="text"  class="lm-input" :placeholder="t('Tu apellido', 'Last name')" />
+                  <input v-model="form.correo"   type="email" class="lm-input lm-input--full" :placeholder="t('Correo electrónico', 'Email')" />
 
                   <!-- Phone with country code -->
                   <div class="lm-phone-wrap lm-input--full">
                     <div class="lm-phone-flag">{{ selectedCountry?.flag }}</div>
                     <select v-model="countryDial" class="lm-phone-select">
                       <option v-for="c in countryCodes" :key="c.country + c.dial" :value="c.dial">
-                        {{ c.flag }} {{ c.name }} ({{ c.dial }})
+                        {{ c.flag }} {{ t(c.name, c.en) }} ({{ c.dial }})
                       </option>
                     </select>
                     <span class="lm-phone-dial">{{ countryDial }}</span>
@@ -57,7 +57,7 @@
                       v-model="phoneNumber"
                       type="tel"
                       class="lm-phone-input"
-                      placeholder="Número celular"
+                      :placeholder="t('Número celular', 'Mobile number')"
                     />
                   </div>
                 </div>
@@ -67,8 +67,8 @@
                 </div>
 
                 <button class="lm-btn-primary" @click="goToStep2" :disabled="sendingContact">
-                  <span v-if="!sendingContact">Siguiente <i class="fa-solid fa-arrow-right"></i></span>
-                  <span v-else><i class="fa-solid fa-circle-notch fa-spin"></i> Un momento…</span>
+                  <span v-if="!sendingContact">{{ t('Siguiente', 'Next') }} <i class="fa-solid fa-arrow-right"></i></span>
+                  <span v-else><i class="fa-solid fa-circle-notch fa-spin"></i> {{ t('Un momento…', 'One moment…') }}</span>
                 </button>
               </div>
             </Transition>
@@ -79,25 +79,27 @@
                 <div class="lm-qualify-icon">
                   <i class="fa-solid fa-handshake"></i>
                 </div>
-                <h2 class="lm-title lm-title--qualify">CASI<br>LISTO</h2>
+                <h2 class="lm-title lm-title--qualify"><template v-if="enIngles">ALMOST<br>THERE</template><template v-else>CASI<br>LISTO</template></h2>
                 <p class="lm-qualify-intro">
-                  Para asegurarnos de que podemos ayudarte bien, queremos contarte
-                  cómo trabajamos antes de continuar.
+                  <template v-if="enIngles">To make sure we're a good fit, we want to tell you
+                  how we work before you continue.</template>
+                  <template v-else>Para asegurarnos de que podemos ayudarte bien, queremos contarte
+                  cómo trabajamos antes de continuar.</template>
                 </p>
 
                 <div class="lm-qualify-requirements">
                   <div class="lm-qualify-req">
                     <i class="fa-solid fa-dollar-sign lm-qualify-req-icon"></i>
                     <div>
-                      <div class="lm-qualify-req-title">Inversión desde <strong>$1.000 / mes</strong></div>
-                      <div class="lm-qualify-req-sub">Nuestros formatos están diseñados para marcas con presupuesto publicitario real. El mínimo de trabajo es de $1.000/mes.</div>
+                      <div class="lm-qualify-req-title"><template v-if="enIngles">Investment from <strong>$1,000 / month</strong></template><template v-else>Inversión desde <strong>$1.000 / mes</strong></template></div>
+                      <div class="lm-qualify-req-sub">{{ t('Nuestros formatos están diseñados para marcas con presupuesto publicitario real. El mínimo de trabajo es de $1.000/mes.', 'Our formats are designed for brands with a real marketing budget. The minimum engagement is $1,000/month.') }}</div>
                     </div>
                   </div>
                   <div class="lm-qualify-req">
                     <i class="fa-solid fa-calendar-days lm-qualify-req-icon"></i>
                     <div>
-                      <div class="lm-qualify-req-title">Resultados en <strong>6 meses o más</strong></div>
-                      <div class="lm-qualify-req-sub">El branding y la pauta toman tiempo. Trabajamos con marcas que entienden que la consistencia genera resultados.</div>
+                      <div class="lm-qualify-req-title"><template v-if="enIngles">Results in <strong>6 months or more</strong></template><template v-else>Resultados en <strong>6 meses o más</strong></template></div>
+                      <div class="lm-qualify-req-sub">{{ t('El branding y la pauta toman tiempo. Trabajamos con marcas que entienden que la consistencia genera resultados.', 'Branding and paid media take time. We work with brands that understand consistency drives results.') }}</div>
                     </div>
                   </div>
                 </div>
@@ -107,17 +109,17 @@
                   <template v-if="!isMobile">
                     <div class="lm-qualify-confirm-label">
                       <i class="fa-solid fa-pen-to-square"></i>
-                      Para continuar, escribe exactamente esto:
+                      {{ t('Para continuar, escribe exactamente esto:', 'To continue, type exactly this:') }}
                     </div>
                     <div class="lm-qualify-phrase">
-                      Estoy interesado, <strong>{{ form.nombre }}</strong>
+                      {{ t('Estoy interesado,', 'I\'m interested,') }} <strong>{{ form.nombre }}</strong>
                     </div>
                     <div class="lm-qualify-input-wrap">
                       <input
                         v-model="qualifyInput"
                         type="text"
                         class="lm-input lm-qualify-input"
-                        :placeholder="`Estoy interesado, ${form.nombre}`"
+                        :placeholder="qualifyExpectedPhrase"
                         :class="{ 'lm-qualify-input--ok': qualifyPhraseMatch, 'lm-qualify-input--err': qualifyInput.length > 5 && !qualifyPhraseMatch }"
                         @keydown.tab.prevent="qualifyInput = qualifyExpectedPhrase"
                         spellcheck="false"
@@ -125,14 +127,14 @@
                       />
                       <i v-if="qualifyPhraseMatch" class="fa-solid fa-circle-check lm-qualify-check"></i>
                     </div>
-                    <p class="lm-qualify-hint">Tip: presiona <kbd>Tab</kbd> para autocompletar el texto</p>
+                    <p class="lm-qualify-hint"><template v-if="enIngles">Tip: press <kbd>Tab</kbd> to autocomplete the text</template><template v-else>Tip: presiona <kbd>Tab</kbd> para autocompletar el texto</template></p>
                   </template>
 
                   <!-- Mobile: tap para confirmar -->
                   <template v-else>
                     <div class="lm-qualify-confirm-label">
                       <i class="fa-solid fa-hand-pointer"></i>
-                      Confirma que entiendes las condiciones:
+                      {{ t('Confirma que entiendes las condiciones:', 'Confirm that you understand the terms:') }}
                     </div>
                     <button
                       class="lm-qualify-tap-btn"
@@ -140,7 +142,7 @@
                       @click="qualifyTapped = !qualifyTapped"
                     >
                       <i :class="qualifyTapped ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"></i>
-                      <span>Entiendo: mínimo $1.000/mes · 6 meses de compromiso</span>
+                      <span>{{ t('Entiendo: mínimo $1.000/mes · 6 meses de compromiso', 'I understand: $1,000/month minimum · 6-month commitment') }}</span>
                     </button>
                   </template>
 
@@ -149,22 +151,21 @@
                     :disabled="!qualifyPhraseMatch"
                     @click="acceptQualifyGate"
                   >
-                    <span v-if="qualifyPhraseMatch">Continuar con mi solicitud <i class="fa-solid fa-arrow-right"></i></span>
-                    <span v-else>{{ isMobile ? 'Confirma para continuar' : 'Escribe la frase para continuar' }}</span>
+                    <span v-if="qualifyPhraseMatch">{{ t('Continuar con mi solicitud', 'Continue with my request') }} <i class="fa-solid fa-arrow-right"></i></span>
+                    <span v-else>{{ isMobile ? t('Confirma para continuar', 'Confirm to continue') : t('Escribe la frase para continuar', 'Type the phrase to continue') }}</span>
                   </button>
                 </div>
 
                 <div class="lm-qualify-divider">
-                  <span>o si solo quieres explorar</span>
+                  <span>{{ t('o si solo quieres explorar', 'or if you just want to look around') }}</span>
                 </div>
 
                 <div class="lm-qualify-curious">
                   <p class="lm-qualify-curious-text">
-                    ¿Solo estás curioseando? Sin problema.
-                    Mira nuestras tarifas sin compromiso.
+                    {{ t('¿Solo estás curioseando? Sin problema. Mira nuestras tarifas sin compromiso.', 'Just browsing? No problem. Check out our rates, no strings attached.') }}
                   </p>
                   <button class="lm-btn-ghost" @click="goToPrecios">
-                    <i class="fa-solid fa-table-list"></i> Solo quiero ver los precios
+                    <i class="fa-solid fa-table-list"></i> {{ t('Solo quiero ver los precios', 'I just want to see the prices') }}
                   </button>
                 </div>
               </div>
@@ -173,11 +174,11 @@
             <!-- ── STEP 2 ── -->
             <Transition name="slide-up" mode="out-in">
               <div v-if="step === 2 && !showQualifyGate" key="s2" class="lm-body">
-                <div class="lm-eyebrow">Paso 2 de 2</div>
-                <h2 class="lm-title">UN PASO<br>MÁS</h2>
-                <p class="lm-subtitle">Para darte la mejor propuesta</p>
+                <div class="lm-eyebrow">{{ t('Paso 2 de 2', 'Step 2 of 2') }}</div>
+                <h2 class="lm-title"><template v-if="enIngles">ONE MORE<br>STEP</template><template v-else>UN PASO<br>MÁS</template></h2>
+                <p class="lm-subtitle">{{ t('Para darte la mejor propuesta', 'So we can send you the best proposal') }}</p>
 
-                <div class="lm-field-label">¿Cómo te describes?</div>
+                <div class="lm-field-label">{{ t('¿Cómo te describes?', 'How would you describe yourself?') }}</div>
                 <div class="lm-cards">
                   <button
                     v-for="opt in tipoOpts"
@@ -188,7 +189,7 @@
                     @click="form.tipo_cliente = opt.value"
                   >
                     <i :class="opt.icon" class="lm-card-icon"></i>
-                    <span>{{ opt.label }}</span>
+                    <span>{{ t(opt.label, opt.en) }}</span>
                   </button>
                 </div>
 
@@ -198,12 +199,12 @@
                       v-model="form.tipo_cliente_otro"
                       type="text"
                       class="lm-input lm-input--full"
-                      placeholder="Cuéntanos un poco más sobre ti…"
+                      :placeholder="t('Cuéntanos un poco más sobre ti…', 'Tell us a bit more about yourself…')"
                     />
                   </div>
                 </Transition>
 
-                <div class="lm-field-label">¿Cuándo quieres recibir respuesta?</div>
+                <div class="lm-field-label">{{ t('¿Cuándo quieres recibir respuesta?', 'When would you like to hear back?') }}</div>
                 <div class="lm-pills">
                   <button
                     v-for="opt in tiempoOpts"
@@ -215,7 +216,7 @@
                   >{{ opt.label }}</button>
                 </div>
 
-                <div class="lm-field-label">¿Cuál es tu objetivo principal?</div>
+                <div class="lm-field-label">{{ t('¿Cuál es tu objetivo principal?', 'What is your main goal?') }}</div>
                 <div class="lm-pills">
                   <button
                     v-for="opt in objetivoOpts"
@@ -227,7 +228,7 @@
                   >{{ opt.label }}</button>
                 </div>
 
-                <div class="lm-field-label">¿Presupuesto mensual aproximado?</div>
+                <div class="lm-field-label">{{ t('¿Presupuesto mensual aproximado?', 'Approximate monthly budget?') }}</div>
                 <div class="lm-pills">
                   <button
                     v-for="opt in presupuestoOpts"
@@ -244,7 +245,8 @@
                   <div v-if="!step2Complete" class="lm-step2-missing">
                     <div class="lm-step2-missing-title">
                       <i class="fa-solid fa-circle-exclamation"></i>
-                      Faltan {{ step2Missing.length }} {{ step2Missing.length === 1 ? 'pregunta' : 'preguntas' }} por responder:
+                      <template v-if="enIngles">{{ step2Missing.length }} {{ step2Missing.length === 1 ? 'question' : 'questions' }} left to answer:</template>
+                      <template v-else>Faltan {{ step2Missing.length }} {{ step2Missing.length === 1 ? 'pregunta' : 'preguntas' }} por responder:</template>
                     </div>
                     <ul class="lm-step2-missing-list">
                       <li v-for="m in step2Missing" :key="m">{{ m }}</li>
@@ -258,16 +260,16 @@
 
                 <div class="lm-btn-row">
                   <button class="lm-btn-ghost" @click="step = 1">
-                    <i class="fa-solid fa-arrow-left"></i> Volver
+                    <i class="fa-solid fa-arrow-left"></i> {{ t('Volver', 'Back') }}
                   </button>
                   <button
                     class="lm-btn-primary"
                     @click="handleSubmit"
                     :disabled="loading || !step2Complete"
-                    :title="step2Complete ? '' : 'Responde todas las preguntas para continuar'"
+                    :title="step2Complete ? '' : t('Responde todas las preguntas para continuar', 'Answer every question to continue')"
                   >
-                    <span v-if="!loading">Enviar solicitud <i class="fa-solid fa-paper-plane"></i></span>
-                    <span v-else><i class="fa-solid fa-circle-notch fa-spin"></i> Enviando…</span>
+                    <span v-if="!loading">{{ t('Enviar solicitud', 'Send request') }} <i class="fa-solid fa-paper-plane"></i></span>
+                    <span v-else><i class="fa-solid fa-circle-notch fa-spin"></i> {{ t('Enviando…', 'Sending…') }}</span>
                   </button>
                 </div>
               </div>
@@ -277,23 +279,27 @@
             <Transition name="slide-up" mode="out-in">
               <div v-if="step === 3" key="s3" class="lm-body lm-success">
                 <i class="fa-solid fa-circle-check lm-success-icon"></i>
-                <h2 class="lm-title lm-title--success">¡TODO<br>LISTO!</h2>
+                <h2 class="lm-title lm-title--success"><template v-if="enIngles">ALL<br>SET!</template><template v-else>¡TODO<br>LISTO!</template></h2>
                 <template v-if="!wasDisqualified">
                   <p class="lm-subtitle lm-subtitle--success">
-                    Tu perfil califica para una llamada estratégica con Andersson.<br>
-                    ¡Agenda tu espacio ahora!
+                    <template v-if="enIngles">Your profile qualifies for a strategy call with Andersson.<br>
+                    Book your slot now!</template>
+                    <template v-else>Tu perfil califica para una llamada estratégica con Andersson.<br>
+                    ¡Agenda tu espacio ahora!</template>
                   </p>
                   <button class="lm-btn-primary" @click="goToAgenda">
-                    Agenda tu llamada <i class="fa-solid fa-calendar-check"></i>
+                    {{ t('Agenda tu llamada', 'Book your call') }} <i class="fa-solid fa-calendar-check"></i>
                   </button>
-                  <button class="lm-btn-ghost lm-btn--sm" @click="forceClose">Ahora no</button>
+                  <button class="lm-btn-ghost lm-btn--sm" @click="forceClose">{{ t('Ahora no', 'Not now') }}</button>
                 </template>
                 <template v-else>
                   <p class="lm-subtitle lm-subtitle--success">
-                    Hemos recibido tu información.<br>
-                    ¡Gracias por tu interés en nuestros servicios!
+                    <template v-if="enIngles">We've received your information.<br>
+                    Thanks for your interest in our services!</template>
+                    <template v-else>Hemos recibido tu información.<br>
+                    ¡Gracias por tu interés en nuestros servicios!</template>
                   </p>
-                  <button class="lm-btn-ghost" @click="forceClose">Cerrar</button>
+                  <button class="lm-btn-ghost" @click="forceClose">{{ t('Cerrar', 'Close') }}</button>
                 </template>
               </div>
             </Transition>
@@ -312,6 +318,7 @@ import axios from 'axios'
 import { gsap } from 'gsap'
 import { useRouter } from 'vue-router'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t, enIngles } from '@/composables/useIdioma'
 
 const router = useRouter()
 
@@ -334,27 +341,27 @@ const isMobile         = ref(false)
 const countryDial  = ref('+593')
 const phoneNumber  = ref('')
 
-interface Country { country: string; dial: string; flag: string; name: string }
+interface Country { country: string; dial: string; flag: string; name: string; en: string }
 
 const countryCodes: Country[] = [
-  { country: 'EC', dial: '+593', flag: '🇪🇨', name: 'Ecuador' },
-  { country: 'CO', dial: '+57',  flag: '🇨🇴', name: 'Colombia' },
-  { country: 'VE', dial: '+58',  flag: '🇻🇪', name: 'Venezuela' },
-  { country: 'MX', dial: '+52',  flag: '🇲🇽', name: 'México' },
-  { country: 'US', dial: '+1',   flag: '🇺🇸', name: 'EE.UU.' },
-  { country: 'CA', dial: '+1',   flag: '🇨🇦', name: 'Canadá' },
-  { country: 'ES', dial: '+34',  flag: '🇪🇸', name: 'España' },
-  { country: 'AR', dial: '+54',  flag: '🇦🇷', name: 'Argentina' },
-  { country: 'CL', dial: '+56',  flag: '🇨🇱', name: 'Chile' },
-  { country: 'PE', dial: '+51',  flag: '🇵🇪', name: 'Perú' },
-  { country: 'PA', dial: '+507', flag: '🇵🇦', name: 'Panamá' },
-  { country: 'CR', dial: '+506', flag: '🇨🇷', name: 'Costa Rica' },
-  { country: 'GT', dial: '+502', flag: '🇬🇹', name: 'Guatemala' },
-  { country: 'DO', dial: '+1',   flag: '🇩🇴', name: 'R. Dominicana' },
-  { country: 'BO', dial: '+591', flag: '🇧🇴', name: 'Bolivia' },
-  { country: 'PY', dial: '+595', flag: '🇵🇾', name: 'Paraguay' },
-  { country: 'UY', dial: '+598', flag: '🇺🇾', name: 'Uruguay' },
-  { country: 'PR', dial: '+1',   flag: '🇵🇷', name: 'Puerto Rico' },
+  { country: 'EC', dial: '+593', flag: '🇪🇨', name: 'Ecuador', en: 'Ecuador' },
+  { country: 'CO', dial: '+57',  flag: '🇨🇴', name: 'Colombia', en: 'Colombia' },
+  { country: 'VE', dial: '+58',  flag: '🇻🇪', name: 'Venezuela', en: 'Venezuela' },
+  { country: 'MX', dial: '+52',  flag: '🇲🇽', name: 'México', en: 'Mexico' },
+  { country: 'US', dial: '+1',   flag: '🇺🇸', name: 'EE.UU.', en: 'USA' },
+  { country: 'CA', dial: '+1',   flag: '🇨🇦', name: 'Canadá', en: 'Canada' },
+  { country: 'ES', dial: '+34',  flag: '🇪🇸', name: 'España', en: 'Spain' },
+  { country: 'AR', dial: '+54',  flag: '🇦🇷', name: 'Argentina', en: 'Argentina' },
+  { country: 'CL', dial: '+56',  flag: '🇨🇱', name: 'Chile', en: 'Chile' },
+  { country: 'PE', dial: '+51',  flag: '🇵🇪', name: 'Perú', en: 'Peru' },
+  { country: 'PA', dial: '+507', flag: '🇵🇦', name: 'Panamá', en: 'Panama' },
+  { country: 'CR', dial: '+506', flag: '🇨🇷', name: 'Costa Rica', en: 'Costa Rica' },
+  { country: 'GT', dial: '+502', flag: '🇬🇹', name: 'Guatemala', en: 'Guatemala' },
+  { country: 'DO', dial: '+1',   flag: '🇩🇴', name: 'R. Dominicana', en: 'Dominican Rep.' },
+  { country: 'BO', dial: '+591', flag: '🇧🇴', name: 'Bolivia', en: 'Bolivia' },
+  { country: 'PY', dial: '+595', flag: '🇵🇾', name: 'Paraguay', en: 'Paraguay' },
+  { country: 'UY', dial: '+598', flag: '🇺🇾', name: 'Uruguay', en: 'Uruguay' },
+  { country: 'PR', dial: '+1',   flag: '🇵🇷', name: 'Puerto Rico', en: 'Puerto Rico' },
 ]
 
 const selectedCountry = computed(() =>
@@ -430,7 +437,7 @@ const hasData = computed(() =>
 )
 
 const qualifyExpectedPhrase = computed(() =>
-  `Estoy interesado, ${form.value.nombre}`
+  `${t('Estoy interesado,', "I'm interested,")} ${form.value.nombre}`
 )
 
 const qualifyPhraseMatch = computed(() => {
@@ -441,41 +448,41 @@ const qualifyPhraseMatch = computed(() => {
 // ── STEP 2 VALIDATION ─────────────────────────────────────────
 const step2Missing = computed(() => {
   const missing: string[] = []
-  if (!form.value.tipo_cliente) missing.push('¿Cómo te describes?')
-  if (form.value.tipo_cliente === 'otro' && !form.value.tipo_cliente_otro.trim()) missing.push('Cuéntanos un poco más sobre ti')
-  if (!form.value.tiempo_respuesta) missing.push('¿Cuándo quieres recibir respuesta?')
-  if (!form.value.objetivo) missing.push('¿Cuál es tu objetivo principal?')
-  if (!form.value.presupuesto) missing.push('¿Presupuesto mensual aproximado?')
+  if (!form.value.tipo_cliente) missing.push(t('¿Cómo te describes?', 'How would you describe yourself?'))
+  if (form.value.tipo_cliente === 'otro' && !form.value.tipo_cliente_otro.trim()) missing.push(t('Cuéntanos un poco más sobre ti', 'Tell us a bit more about yourself'))
+  if (!form.value.tiempo_respuesta) missing.push(t('¿Cuándo quieres recibir respuesta?', 'When would you like to hear back?'))
+  if (!form.value.objetivo) missing.push(t('¿Cuál es tu objetivo principal?', 'What is your main goal?'))
+  if (!form.value.presupuesto) missing.push(t('¿Presupuesto mensual aproximado?', 'Approximate monthly budget?'))
   return missing
 })
 const step2Complete = computed(() => step2Missing.value.length === 0)
 
 // ── OPTIONS ───────────────────────────────────────────────────
 const tiempoOpts = [
-  { value: 'inmediato',    label: 'Lo antes posible' },
-  { value: '1_2_dias',     label: 'En 1-2 días' },
-  { value: 'esta_semana',  label: 'Esta semana' },
-  { value: 'sin_urgencia', label: 'Sin urgencia' },
+  { value: 'inmediato',    label: 'Lo antes posible', en: 'As soon as possible' },
+  { value: '1_2_dias',     label: 'En 1-2 días',      en: 'In 1-2 days' },
+  { value: 'esta_semana',  label: 'Esta semana',      en: 'This week' },
+  { value: 'sin_urgencia', label: 'Sin urgencia',     en: 'No rush' },
 ]
 
 const tipoOpts = [
-  { value: 'marca',       label: 'Marca establecida',    icon: 'fa-solid fa-building-columns' },
-  { value: 'agencia',     label: 'Agencia de marketing', icon: 'fa-solid fa-bullhorn' },
-  { value: 'emprendedor', label: 'Emprendedor',           icon: 'fa-solid fa-seedling' },
-  { value: 'otro',        label: 'Otro',                  icon: 'fa-solid fa-user' },
+  { value: 'marca',       label: 'Marca establecida',    en: 'Established brand',  icon: 'fa-solid fa-building-columns' },
+  { value: 'agencia',     label: 'Agencia de marketing', en: 'Marketing agency',   icon: 'fa-solid fa-bullhorn' },
+  { value: 'emprendedor', label: 'Emprendedor',           en: 'Entrepreneur',       icon: 'fa-solid fa-seedling' },
+  { value: 'otro',        label: 'Otro',                  en: 'Other',              icon: 'fa-solid fa-user' },
 ]
 
 const objetivoOpts = [
-  { value: 'ventas',          label: 'Más ventas' },
-  { value: 'awareness',       label: 'Brand awareness' },
-  { value: 'lanzamiento',     label: 'Lanzamiento' },
-  { value: 'posicionamiento', label: 'Posicionamiento' },
+  { value: 'ventas',          label: 'Más ventas',       en: 'More sales' },
+  { value: 'awareness',       label: 'Brand awareness',  en: 'Brand awareness' },
+  { value: 'lanzamiento',     label: 'Lanzamiento',      en: 'Product launch' },
+  { value: 'posicionamiento', label: 'Posicionamiento',  en: 'Positioning' },
 ]
 
 const presupuestoOpts = [
-  { value: 'menos_1000', label: 'Menos de $1,000/mes' },
-  { value: '1000_3000',  label: '$1,000 – $3,000/mes' },
-  { value: 'mas_3000',   label: 'Más de $3,000/mes' },
+  { value: 'menos_1000', label: 'Menos de $1,000/mes', en: 'Under $1,000/month' },
+  { value: '1000_3000',  label: '$1,000 – $3,000/mes', en: '$1,000 – $3,000/month' },
+  { value: 'mas_3000',   label: 'Más de $3,000/mes',   en: 'Over $3,000/month' },
 ]
 
 // ── CLOSE LOGIC ───────────────────────────────────────────────
@@ -509,10 +516,10 @@ function calcScore(): { score: number; pipeline: string; tag: string; disqualifi
   if (p === 'mas_3000')      score += 40
   else if (p === '1000_3000') score += 25
 
-  const t = form.value.tipo_cliente
-  if (t === 'marca')            score += 20
-  else if (t === 'agencia')     score += 15
-  else if (t === 'emprendedor') score += 10
+  const tc = form.value.tipo_cliente
+  if (tc === 'marca')            score += 20
+  else if (tc === 'agencia')     score += 15
+  else if (tc === 'emprendedor') score += 10
 
   if (tr === 'inmediato')        score += 20
   else if (tr === '1_2_dias')    score += 15
@@ -544,7 +551,7 @@ async function goToStep2() {
   step1Error.value = ''
   const f = form.value
   if (!f.nombre || !f.apellido || !f.correo || !phoneNumber.value) {
-    step1Error.value = 'Por favor completa todos los campos.'
+    step1Error.value = t('Por favor completa todos los campos.', 'Please fill in all the fields.')
     return
   }
   sendingContact.value = true
@@ -652,7 +659,7 @@ async function handleSubmit() {
     )
     step.value = 3
   } catch {
-    errorMsg.value = 'Hubo un problema al enviar. Por favor intenta de nuevo.'
+    errorMsg.value = t('Hubo un problema al enviar. Por favor intenta de nuevo.', 'Something went wrong while sending. Please try again.')
   } finally {
     loading.value = false
   }

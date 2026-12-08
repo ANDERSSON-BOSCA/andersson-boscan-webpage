@@ -8,20 +8,20 @@
           <div class="ag-success__icon" style="border-color:rgba(201,168,76,0.3);color:#c9a84c;">
             <i class="fa-solid fa-circle-info"></i>
           </div>
-          <p class="ag-success__eyebrow">UN MOMENTO</p>
-          <h1 v-if="blocked" class="ag-success__title" style="font-size:clamp(2rem,5vw,3.5rem)">NO NECESITAS<br>UNA REUNIÓN</h1>
+          <p class="ag-success__eyebrow">{{ t('UN MOMENTO', 'ONE MOMENT') }}</p>
+          <h1 v-if="blocked && enIngles" class="ag-success__title" style="font-size:clamp(2rem,5vw,3.5rem)">YOU DON'T NEED<br>A MEETING</h1>
+          <h1 v-else-if="blocked" class="ag-success__title" style="font-size:clamp(2rem,5vw,3.5rem)">NO NECESITAS<br>UNA REUNIÓN</h1>
+          <h1 v-else-if="enIngles" class="ag-success__title" style="font-size:clamp(2rem,5vw,3.5rem)">FIRST,<br>COMPLETE YOUR PROFILE</h1>
           <h1 v-else class="ag-success__title" style="font-size:clamp(2rem,5vw,3.5rem)">PRIMERO<br>COMPLETA TU PERFIL</h1>
           <p v-if="blocked" class="ag-success__sub">
-            Tu campaña se resuelve sin llamada: la compras o recibes la propuesta directo
-            en la web, y cualquier duda te la respondemos por escrito. Te llevamos de vuelta…
+            {{ t('Tu campaña se resuelve sin llamada: la compras o recibes la propuesta directo en la web, y cualquier duda te la respondemos por escrito. Te llevamos de vuelta…', 'Your campaign doesn\'t need a call: buy it or get your proposal right on the site, and we\'ll answer any questions in writing. Taking you back…') }}
           </p>
           <p v-else class="ag-success__sub">
-            Para agendar una llamada, necesitamos conocerte un poco.
-            Te redirigimos al inicio en unos segundos…
+            {{ t('Para agendar una llamada, necesitamos conocerte un poco. Te redirigimos al inicio en unos segundos…', 'To book a call, we need to get to know you a little. Taking you to the home page in a few seconds…') }}
           </p>
           <div class="ag-success__actions">
             <button class="ag-btn-primary" @click="router.push(blocked ? '/publicidad' : '/')">
-              <i class="fa-solid fa-house"></i> {{ blocked ? 'Volver a mi campaña' : 'Ir al inicio ahora' }}
+              <i class="fa-solid fa-house"></i> {{ blocked ? t('Volver a mi campaña', 'Back to my campaign') : t('Ir al inicio ahora', 'Go to home page now') }}
             </button>
           </div>
         </div>
@@ -38,23 +38,28 @@
           <div class="ag-success__icon">
             <i class="fa-solid fa-calendar-check"></i>
           </div>
-          <p class="ag-success__eyebrow">¡CONFIRMADO!</p>
-          <h1 class="ag-success__title">TU LLAMADA<br>ESTÁ AGENDADA</h1>
-          <p class="ag-success__sub">
+          <p class="ag-success__eyebrow">{{ t('¡CONFIRMADO!', 'CONFIRMED!') }}</p>
+          <h1 v-if="enIngles" class="ag-success__title">YOUR CALL<br>IS BOOKED</h1>
+          <h1 v-else class="ag-success__title">TU LLAMADA<br>ESTÁ AGENDADA</h1>
+          <p v-if="enIngles" class="ag-success__sub">
+            We'll be in touch soon to build<br>
+            the best communication strategy for your brand together.
+          </p>
+          <p v-else class="ag-success__sub">
             Pronto nos pondremos en contacto contigo para preparar juntos<br>
             la mejor estrategia de comunicación para tu marca.
           </p>
           <div class="ag-success__details" v-if="bookedName">
-            <span class="ag-success__label">Confirmado para</span>
+            <span class="ag-success__label">{{ t('Confirmado para', 'Confirmed for') }}</span>
             <span class="ag-success__value">{{ bookedName }}</span>
           </div>
           <div class="ag-success__actions">
             <button class="ag-btn-primary" @click="router.push('/')">
-              <i class="fa-solid fa-house"></i> Volver al Media Kit
+              <i class="fa-solid fa-house"></i> {{ t('Volver al Media Kit', 'Back to Media Kit') }}
             </button>
           </div>
           <p class="ag-success__note">
-            Revisa tu correo — recibirás una confirmación con todos los detalles.
+            {{ t('Revisa tu correo — recibirás una confirmación con todos los detalles.', 'Check your inbox — you\'ll get a confirmation with all the details.') }}
           </p>
         </div>
         <div class="ag-success__bg-lines" aria-hidden="true">
@@ -68,10 +73,11 @@
       <MKHeader :active-section="-1" />
 
       <section class="ag-hero">
-        <p class="ag-eyebrow">SIGUIENTE PASO</p>
-        <h1 class="ag-title">AGENDA TU<br>LLAMADA ESTRATÉGICA</h1>
+        <p class="ag-eyebrow">{{ t('SIGUIENTE PASO', 'NEXT STEP') }}</p>
+        <h1 v-if="enIngles" class="ag-title">BOOK YOUR<br>STRATEGY CALL</h1>
+        <h1 v-else class="ag-title">AGENDA TU<br>LLAMADA ESTRATÉGICA</h1>
         <p class="ag-subtitle">
-          Selecciona el horario que mejor se adapte a ti. La llamada dura aproximadamente 45 minutos.
+          {{ t('Selecciona el horario que mejor se adapte a ti. La llamada dura aproximadamente 45 minutos.', 'Pick the time that works best for you. The call takes about 45 minutes.') }}
         </p>
       </section>
 
@@ -83,13 +89,14 @@
           :src="calendarUrl"
           :style="{ height: iframeHeight + 'px' }"
           class="ag-iframe"
+          :title="t('Calendario para agendar la llamada', 'Call booking calendar')"
           frameborder="0"
           scrolling="yes"
         />
         <!-- Fallback manual trigger -->
         <p class="ag-fallback-hint">
-          ¿Ya agendaste pero no ves confirmación?
-          <button class="ag-fallback-btn" @click="triggerBooked(null)">Ver pantalla de confirmación</button>
+          {{ t('¿Ya agendaste pero no ves confirmación?', 'Already booked but no confirmation?') }}
+          <button class="ag-fallback-btn" @click="triggerBooked(null)">{{ t('Ver pantalla de confirmación', 'See confirmation screen') }}</button>
         </p>
       </div>
     </div>
@@ -104,6 +111,7 @@ import { useRoute, useRouter } from 'vue-router'
 import MKFooter from '@/components/mediakit/MKFooter.vue'
 import MKHeader from '@/components/mediakit/MKHeader.vue'
 import { ZOOM_KEY, trackAdEvent } from '@/composables/useCampana'
+import { t, enIngles } from '@/composables/useIdioma'
 
 const route = useRoute()
 const router = useRouter()

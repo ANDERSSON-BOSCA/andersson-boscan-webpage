@@ -5,9 +5,9 @@
     <div class="nf__content" ref="contentEl">
       <div class="nf__code" ref="codeEl">404</div>
       <div class="nf__rule" ref="ruleEl"></div>
-      <div class="nf__title" ref="titleEl">Página no encontrada</div>
-      <p class="nf__sub" ref="subEl">Esta ruta no existe. Te redirigimos al inicio en <span class="nf__count">{{ countdown }}</span>s</p>
-      <router-link to="/" class="nf__btn" ref="btnEl">Volver al inicio →</router-link>
+      <div class="nf__title" ref="titleEl">{{ t('Página no encontrada', 'Page not found') }}</div>
+      <p class="nf__sub" ref="subEl">{{ t('Esta ruta no existe. Te redirigimos al inicio en', 'This page does not exist. Taking you home in') }} <span class="nf__count">{{ countdown }}</span>s</p>
+      <router-link to="/" class="nf__btn" ref="btnEl">{{ t('Volver al inicio', 'Back to home') }} →</router-link>
     </div>
   </div>
 </template>
@@ -16,6 +16,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { gsap } from 'gsap'
+import { t } from '@/composables/useIdioma'
 
 const router = useRouter()
 const codeEl    = ref<HTMLElement | null>(null)

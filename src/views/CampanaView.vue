@@ -4,129 +4,129 @@
       <RouterLink to="/" class="pub__brand">Boscán <span>&amp;</span> La Moni</RouterLink>
       <nav class="pub__nav">
         <RouterLink to="/media-kit">Media kit</RouterLink>
-        <button type="button" @click="chat.open()">Tengo una pregunta</button>
+        <button type="button" @click="chat.open()">{{ t('Tengo una pregunta', 'I have a question') }}</button>
       </nav>
     </header>
 
     <Transition :name="`stage-${dir}`" mode="out-in" @after-leave="toTop">
     <!-- ══ HERO ═══════════════════════════════════════════════ -->
     <section v-if="state.stage === 'hero'" class="pub__hero">
-      <p class="pub__eyebrow">Publicidad</p>
-      <h1>Publicidad con<br>Boscán <span>&amp;</span> La Moni</h1>
+      <p class="pub__eyebrow">{{ t('Publicidad', 'Advertising') }}</p>
+      <h1>{{ t('Publicidad con', 'Advertise with') }}<br>Boscán <span>&amp;</span> La Moni</h1>
       <p class="pub__lead">
-        No necesitas una reunión para empezar.<br>
-        Dinos qué quieres conseguir y te mostraremos la campaña que mejor encaja.
+        {{ t('No necesitas una reunión para empezar.', 'You don’t need a meeting to get started.') }}<br>
+        {{ t('Dinos qué quieres conseguir y te mostraremos la campaña que mejor encaja.', 'Tell us what you want to achieve and we’ll show you the campaign that fits best.') }}
       </p>
       <div class="pub__hero-ctas">
-        <button class="btn btn--dark" type="button" @click="start">Armar mi campaña <span>→</span></button>
-        <button class="pub__link" type="button" @click="chat.open()">Tengo una pregunta</button>
+        <button class="btn btn--dark" type="button" @click="start">{{ t('Armar mi campaña', 'Build my campaign') }} <span>→</span></button>
+        <button class="pub__link" type="button" @click="chat.open()">{{ t('Tengo una pregunta', 'I have a question') }}</button>
       </div>
       <ul class="pub__proof">
-        <li><strong>88,7M</strong> impresiones / mes</li>
-        <li><strong>926K</strong> seguidores TikTok</li>
-        <li><strong>22</strong> episodios / mes</li>
-        <li><strong>5</strong> plataformas</li>
+        <li><strong>{{ t('88,7M', '88.7M') }}</strong> {{ t('impresiones / mes', 'impressions / month') }}</li>
+        <li><strong>926K</strong> {{ t('seguidores TikTok', 'TikTok followers') }}</li>
+        <li><strong>22</strong> {{ t('episodios / mes', 'episodes / month') }}</li>
+        <li><strong>5</strong> {{ t('plataformas', 'platforms') }}</li>
       </ul>
       <p v-if="hasProgress" class="pub__resume">
-        Tienes una campaña a medio armar. <button type="button" @click="resume">Continuar donde la dejé →</button>
+        {{ t('Tienes una campaña a medio armar.', 'You have a campaign in progress.') }} <button type="button" @click="resume">{{ t('Continuar donde la dejé →', 'Pick up where I left off →') }}</button>
       </p>
     </section>
 
     <!-- ══ CONFIGURADOR ═══════════════════════════════════════ -->
     <section v-else-if="isConfig" class="pub__wrap">
       <div class="meter" aria-hidden="true"><span :style="{ transform: `scaleX(${(stepIndex + 1) / 4})` }"></span></div>
-      <ol class="steps" aria-label="Progreso">
-        <li :class="{ on: state.stage === 'goal', done: stepIndex > 0 }">Objetivo</li>
-        <li :class="{ on: state.stage === 'duration', done: stepIndex > 1 }">Duración</li>
-        <li :class="{ on: state.stage === 'details', done: stepIndex > 2 }">Tu marca</li>
-        <li :class="{ on: stepIndex >= 3 }">Recomendación</li>
+      <ol class="steps" :aria-label="t('Progreso', 'Progress')">
+        <li :class="{ on: state.stage === 'goal', done: stepIndex > 0 }">{{ t('Objetivo', 'Goal') }}</li>
+        <li :class="{ on: state.stage === 'duration', done: stepIndex > 1 }">{{ t('Duración', 'Duration') }}</li>
+        <li :class="{ on: state.stage === 'details', done: stepIndex > 2 }">{{ t('Tu marca', 'Your brand') }}</li>
+        <li :class="{ on: stepIndex >= 3 }">{{ t('Recomendación', 'Recommendation') }}</li>
       </ol>
 
       <Transition :name="`step-${dir}`" mode="out-in">
       <!-- Paso 1 -->
       <div v-if="state.stage === 'goal'" class="card">
-        <h2>¿Qué quieres conseguir?</h2>
+        <h2>{{ t('¿Qué quieres conseguir?', 'What do you want to achieve?') }}</h2>
         <div class="opts">
           <button
             v-for="(g, i) in AD_GOALS" :key="g.value" type="button"
             class="opt" :class="{ on: state.goal === g.value }" :style="{ '--i': i }" :disabled="picking"
             @click="pickGoal(g.value)"
           >
-            <span class="opt__t">{{ g.label }}</span>
-            <span class="opt__h">{{ g.hint }}</span>
+            <span class="opt__t">{{ tx(g.label) }}</span>
+            <span class="opt__h">{{ tx(g.hint) }}</span>
           </button>
         </div>
       </div>
 
       <!-- Paso 2 -->
       <div v-else-if="state.stage === 'duration'" class="card">
-        <h2>¿Durante cuánto tiempo?</h2>
+        <h2>{{ t('¿Durante cuánto tiempo?', 'For how long?') }}</h2>
         <div class="opts opts--3">
           <button
             v-for="(d, i) in AD_DURATIONS" :key="d.value" type="button"
             class="opt" :class="{ on: state.duration === d.value }" :style="{ '--i': i }" :disabled="picking"
             @click="pickDuration(d.value)"
           >
-            <span class="opt__t">{{ d.label }}</span>
-            <span class="opt__h">{{ d.hint }}</span>
+            <span class="opt__t">{{ tx(d.label) }}</span>
+            <span class="opt__h">{{ tx(d.hint) }}</span>
           </button>
         </div>
-        <button class="back" type="button" @click="go('goal')">← Cambiar objetivo</button>
+        <button class="back" type="button" @click="go('goal')">{{ t('← Cambiar objetivo', '← Change goal') }}</button>
       </div>
 
       <!-- Paso 3 -->
       <form v-else-if="state.stage === 'details'" class="card" @submit.prevent="submitDetails">
-        <h2>Datos mínimos para recomendarte bien</h2>
+        <h2>{{ t('Datos mínimos para recomendarte bien', 'Just enough to recommend the right fit') }}</h2>
         <Fill :done="detailsFill.done" :total="detailsFill.total" />
         <div class="grid">
-          <label>Marca / empresa<input v-model.trim="state.brand" type="text" required placeholder="Nombre comercial" /></label>
-          <label>Web o Instagram<input v-model.trim="state.website" type="text" placeholder="https://… o @usuario" /></label>
-          <label>Categoría
+          <label>{{ t('Marca / empresa', 'Brand / company') }}<input v-model.trim="state.brand" type="text" required :placeholder="t('Nombre comercial', 'Brand name')" /></label>
+          <label>{{ t('Web o Instagram', 'Website or Instagram') }}<input v-model.trim="state.website" type="text" :placeholder="t('https://… o @usuario', 'https://… or @handle')" /></label>
+          <label>{{ t('Categoría', 'Category') }}
             <select v-model="state.category" required>
-              <option value="" disabled>Elige una</option>
-              <option v-for="c in AD_CATEGORIES" :key="c.value" :value="c.value">{{ c.label }}</option>
+              <option value="" disabled>{{ t('Elige una', 'Choose one') }}</option>
+              <option v-for="c in AD_CATEGORIES" :key="c.value" :value="c.value">{{ tx(c.label) }}</option>
             </select>
           </label>
-          <label>País principal
+          <label>{{ t('País principal', 'Main country') }}
             <select v-model="state.country">
-              <option v-for="c in AD_COUNTRIES" :key="c" :value="c">{{ c }}</option>
+              <option v-for="c in AD_COUNTRIES" :key="c" :value="c">{{ tx(c) }}</option>
             </select>
           </label>
-          <label>Fecha tentativa de inicio<input v-model="state.start_date" type="date" :min="today" /></label>
-          <label>Presupuesto mensual estimado
+          <label>{{ t('Fecha tentativa de inicio', 'Tentative start date') }}<input v-model="state.start_date" type="date" :min="today" /></label>
+          <label>{{ t('Presupuesto mensual estimado', 'Estimated monthly budget') }}
             <select v-model="state.budget" required>
-              <option value="" disabled>Elige un rango</option>
-              <option v-for="b in AD_BUDGETS" :key="b.value" :value="b.value">{{ b.label }}</option>
+              <option value="" disabled>{{ t('Elige un rango', 'Choose a range') }}</option>
+              <option v-for="b in AD_BUDGETS" :key="b.value" :value="b.value">{{ tx(b.label) }}</option>
             </select>
           </label>
           <template v-if="state.duration >= 6">
-            <label>Tu cargo<input v-model.trim="state.role" type="text" required placeholder="Ej. Gerente de marketing" /></label>
-            <label>¿Eres quien decide la compra?
+            <label>{{ t('Tu cargo', 'Your role') }}<input v-model.trim="state.role" type="text" required :placeholder="t('Ej. Gerente de marketing', 'e.g. Marketing manager')" /></label>
+            <label>{{ t('¿Eres quien decide la compra?', 'Are you the one who signs off?') }}
               <select v-model="state.decision_power" required>
-                <option value="" disabled>Elige</option>
-                <option value="decision_maker">Sí, decido yo</option>
-                <option value="co_decision_maker">Participo en la decisión</option>
-                <option value="influencer">No, la decide otra persona</option>
+                <option value="" disabled>{{ t('Elige', 'Choose') }}</option>
+                <option value="decision_maker">{{ t('Sí, decido yo', 'Yes, it’s my call') }}</option>
+                <option value="co_decision_maker">{{ t('Participo en la decisión', 'I’m part of the decision') }}</option>
+                <option value="influencer">{{ t('No, la decide otra persona', 'No, someone else decides') }}</option>
               </select>
             </label>
-            <label>¿Compites con alguna marca que ya nos auspicia?
+            <label>{{ t('¿Compites con alguna marca que ya nos auspicia?', 'Do you compete with any brand that already sponsors us?') }}
               <select v-model="state.exclusivity_conflict" required>
-                <option value="" disabled>Elige</option>
-                <option value="none">No, que yo sepa</option>
-                <option value="possible">Puede ser, revísenlo</option>
-                <option value="unknown">No lo sé</option>
+                <option value="" disabled>{{ t('Elige', 'Choose') }}</option>
+                <option value="none">{{ t('No, que yo sepa', 'Not that I know of') }}</option>
+                <option value="possible">{{ t('Puede ser, revísenlo', 'Maybe, please check') }}</option>
+                <option value="unknown">{{ t('No lo sé', 'I don’t know') }}</option>
               </select>
             </label>
           </template>
-          <label v-if="state.goal === 'especial'" class="grid__full">Cuéntanos qué tienes en mente
-            <textarea v-model.trim="state.special_notes" rows="3" placeholder="Formato, idea, fecha…"></textarea>
+          <label v-if="state.goal === 'especial'" class="grid__full">{{ t('Cuéntanos qué tienes en mente', 'Tell us what you have in mind') }}
+            <textarea v-model.trim="state.special_notes" rows="3" :placeholder="t('Formato, idea, fecha…', 'Format, idea, date…')"></textarea>
           </label>
         </div>
         <div class="row">
-          <button class="back" type="button" @click="go('duration')">← Atrás</button>
+          <button class="back" type="button" @click="go('duration')">{{ t('← Atrás', '← Back') }}</button>
           <button class="btn btn--dark" type="submit" :disabled="thinking">
-            <template v-if="thinking"><i class="spin" aria-hidden="true"></i> Armando tu recomendación</template>
-            <template v-else>Ver mi recomendación <span>→</span></template>
+            <template v-if="thinking"><i class="spin" aria-hidden="true"></i> {{ t('Armando tu recomendación', 'Building your recommendation') }}</template>
+            <template v-else>{{ t('Ver mi recomendación', 'See my recommendation') }} <span>→</span></template>
           </button>
         </div>
       </form>
@@ -135,12 +135,12 @@
 
     <!-- ══ RESULTADO ══════════════════════════════════════════ -->
     <section v-else-if="state.stage === 'result'" class="pub__wrap pub__wrap--wide">
-      <p class="pub__eyebrow">Recomendación para {{ state.brand }}</p>
+      <p class="pub__eyebrow">{{ t('Recomendación para', 'Recommendation for') }} {{ state.brand }}</p>
       <h2 class="pub__h2">{{ resultTitle }}</h2>
       <p class="pub__muted">{{ laneCopy }}</p>
 
       <div v-if="needsManualReview" class="notice">
-        Tu campaña necesita una revisión rápida antes del pago. Ya tenemos toda tu información; no necesitas agendar una reunión.
+        {{ t('Tu campaña necesita una revisión rápida antes del pago. Ya tenemos toda tu información; no necesitas agendar una reunión.', 'Your campaign needs a quick review before payment. We already have everything we need; no meeting required.') }}
       </div>
 
       <div class="products">
@@ -150,98 +150,98 @@
           @click="state.selected_product = p.product_id"
         >
           <header>
-            <span v-if="p.featured" class="prod__tag">Más solicitado</span>
-            <h3>{{ p.name }}</h3>
-            <p class="prod__result">{{ p.result }}</p>
+            <span v-if="p.featured" class="prod__tag">{{ t('Más solicitado', 'Most requested') }}</span>
+            <h3>{{ tx(p.name) }}</h3>
+            <p class="prod__result">{{ tx(p.result) }}</p>
           </header>
-          <div class="prod__price">{{ formatPrice(p) }}</div>
+          <div class="prod__price">{{ priceLabel(p) }}</div>
           <dl>
-            <dt>Entregables</dt>
-            <dd><ul><li v-for="d in p.deliverables" :key="d">{{ d }}</li></ul></dd>
-            <dt>Plataformas</dt><dd>{{ p.platforms.join(' · ') }}</dd>
-            <dt>Frecuencia</dt><dd>{{ p.frequency }}</dd>
-            <dt>Producción</dt><dd>{{ p.production_included ? 'Incluida' : 'No incluida' }}<span v-if="p.production_note"> · {{ p.production_note }}</span></dd>
-            <dt>Revisiones</dt><dd>{{ p.revision_limit }}</dd>
-            <dt>Métricas</dt><dd>{{ p.metrics_included.join(' · ') }}</dd>
-            <dt>Alcance</dt><dd>{{ p.reach }}</dd>
-            <dt>Disponibilidad</dt><dd>{{ p.availability }}</dd>
+            <dt>{{ t('Entregables', 'Deliverables') }}</dt>
+            <dd><ul><li v-for="d in p.deliverables" :key="d">{{ tx(d) }}</li></ul></dd>
+            <dt>{{ t('Plataformas', 'Platforms') }}</dt><dd>{{ p.platforms.join(' · ') }}</dd>
+            <dt>{{ t('Frecuencia', 'Frequency') }}</dt><dd>{{ tx(p.frequency) }}</dd>
+            <dt>{{ t('Producción', 'Production') }}</dt><dd>{{ p.production_included ? t('Incluida', 'Included') : t('No incluida', 'Not included') }}<span v-if="p.production_note"> · {{ tx(p.production_note) }}</span></dd>
+            <dt>{{ t('Revisiones', 'Revisions') }}</dt><dd>{{ p.revision_limit }}</dd>
+            <dt>{{ t('Métricas', 'Metrics') }}</dt><dd>{{ p.metrics_included.map(m => tx(m)).join(' · ') }}</dd>
+            <dt>{{ t('Alcance', 'Reach') }}</dt><dd>{{ tx(p.reach) }}</dd>
+            <dt>{{ t('Disponibilidad', 'Availability') }}</dt><dd>{{ tx(p.availability) }}</dd>
           </dl>
-          <p v-if="p.min_months && state.duration < p.min_months" class="prod__warn">Requiere mínimo {{ p.min_months }} meses.</p>
+          <p v-if="p.min_months && state.duration < p.min_months" class="prod__warn">{{ t(`Requiere mínimo ${p.min_months} meses.`, `Requires a ${p.min_months}-month minimum.`) }}</p>
           <footer>
             <button class="btn btn--dark btn--full" type="button" @click.stop="choose(p.product_id)">{{ ctaFor(p) }} <span>→</span></button>
-            <button class="pub__link" type="button" @click.stop="chat.open()">Tengo una pregunta</button>
+            <button class="pub__link" type="button" @click.stop="chat.open()">{{ t('Tengo una pregunta', 'I have a question') }}</button>
           </footer>
         </article>
       </div>
 
-      <p v-if="recommendations.length === 0" class="pub__muted">No encontramos un formato estándar para esa combinación. Pregúntanos y lo resolvemos por escrito.</p>
-      <button class="back" type="button" @click="go('details')">← Ajustar datos</button>
+      <p v-if="recommendations.length === 0" class="pub__muted">{{ t('No encontramos un formato estándar para esa combinación. Pregúntanos y lo resolvemos por escrito.', 'We don’t have a standard format for that combination. Ask us and we’ll sort it out in writing.') }}</p>
+      <button class="back" type="button" @click="go('details')">{{ t('← Ajustar datos', '← Adjust details') }}</button>
     </section>
 
     <!-- ══ CHECKOUT / PROPUESTA / KEY ACCOUNT ═════════════════ -->
     <section v-else-if="state.stage === 'checkout'" class="pub__wrap">
-      <p class="pub__eyebrow">{{ lane === 'A' ? 'Comprar ahora' : lane === 'B' ? 'Recibir propuesta' : 'Cuenta estratégica' }}</p>
+      <p class="pub__eyebrow">{{ lane === 'A' ? t('Comprar ahora', 'Buy now') : lane === 'B' ? t('Recibir propuesta', 'Get a proposal') : t('Cuenta estratégica', 'Strategic account') }}</p>
       <h2 class="pub__h2">{{ checkoutTitle }}</h2>
 
       <div class="summary">
-        <div><span>Formato</span><strong>{{ selectedProduct?.name }}</strong></div>
-        <div><span>Duración</span><strong>{{ state.duration }} mes{{ state.duration > 1 ? 'es' : '' }}</strong></div>
-        <div><span>Inicio</span><strong>{{ state.start_date || 'Por definir' }}</strong></div>
-        <div><span>Total estimado</span><strong>{{ contractValue ? 'USD ' + contractValue.toLocaleString('es-EC') : 'A cotizar' }}</strong></div>
+        <div><span>{{ t('Formato', 'Format') }}</span><strong>{{ tx(selectedProduct?.name) }}</strong></div>
+        <div><span>{{ t('Duración', 'Duration') }}</span><strong>{{ state.duration }} {{ state.duration > 1 ? t('meses', 'months') : t('mes', 'month') }}</strong></div>
+        <div><span>{{ t('Inicio', 'Start') }}</span><strong>{{ state.start_date || t('Por definir', 'TBD') }}</strong></div>
+        <div><span>{{ t('Total estimado', 'Estimated total') }}</span><strong>{{ contractValue ? 'USD ' + contractValue.toLocaleString(locale()) : t('A cotizar', 'To be quoted') }}</strong></div>
       </div>
 
       <form class="card" @submit.prevent="submit">
         <Fill :done="checkoutFill.done" :total="checkoutFill.total" />
         <div class="grid">
-          <label>Nombre<input v-model.trim="state.first_name" type="text" required /></label>
-          <label>Apellido<input v-model.trim="state.last_name" type="text" required /></label>
-          <label>Correo<input v-model.trim="state.email" type="email" required /></label>
+          <label>{{ t('Nombre', 'First name') }}<input v-model.trim="state.first_name" type="text" required /></label>
+          <label>{{ t('Apellido', 'Last name') }}<input v-model.trim="state.last_name" type="text" required /></label>
+          <label>{{ t('Correo', 'Email') }}<input v-model.trim="state.email" type="email" required /></label>
           <label>WhatsApp<input v-model.trim="state.phone" type="tel" required placeholder="+593…" /></label>
         </div>
         <label class="check">
           <input v-model="state.accepted_terms" type="checkbox" required />
-          <span>Acepto los <RouterLink to="/terminos-y-condiciones" target="_blank">términos y condiciones</RouterLink> y la <RouterLink to="/politica-de-privacidad" target="_blank">política de privacidad</RouterLink>.</span>
+          <span>{{ t('Acepto los', 'I accept the') }} <RouterLink to="/terminos-y-condiciones" target="_blank">{{ t('términos y condiciones', 'terms and conditions') }}</RouterLink> {{ t('y la', 'and the') }} <RouterLink to="/politica-de-privacidad" target="_blank">{{ t('política de privacidad', 'privacy policy') }}</RouterLink>.</span>
         </label>
         <p v-if="lane === 'A'" class="pub__fine">
           {{ needsManualReview
-            ? 'Revisamos tu campaña y, si todo está bien, te enviamos el enlace de pago al correo. No necesitas agendar nada.'
-            : 'Al confirmar te enviamos al correo el enlace de pago y los términos. Después completas un briefing corto aquí mismo.' }}
+            ? t('Revisamos tu campaña y, si todo está bien, te enviamos el enlace de pago al correo. No necesitas agendar nada.', 'We review your campaign and, if all looks good, email you the payment link. Nothing to schedule.')
+            : t('Al confirmar te enviamos al correo el enlace de pago y los términos. Después completas un briefing corto aquí mismo.', 'Once you confirm, we email you the payment link and the terms. Then you fill out a short brief right here.') }}
         </p>
         <p v-else-if="lane === 'B'" class="pub__fine">
-          Generamos tu propuesta con estos datos. Andersson o Mónica la revisan en su próximo bloque comercial y la recibes por correo para firmar y pagar en línea. Sin reunión.
+          {{ t('Generamos tu propuesta con estos datos. Andersson o Mónica la revisan en su próximo bloque comercial y la recibes por correo para firmar y pagar en línea. Sin reunión.', 'We build your proposal from these details. Andersson or Mónica review it in their next sales window, and you get it by email to sign and pay online. No meeting.') }}
         </p>
         <p v-else class="pub__fine">
-          Tu cuenta califica para una llamada de cierre de 25 minutos con Boscán &amp; La Moni. Al confirmar se habilita el calendario con tus datos ya cargados.
+          {{ t('Tu cuenta califica para una llamada de cierre de 25 minutos con Boscán & La Moni. Al confirmar se habilita el calendario con tus datos ya cargados.', 'Your account qualifies for a 25-minute closing call with Boscán & La Moni. Once you confirm, the calendar opens with your details already filled in.') }}
         </p>
         <div class="row">
-          <button class="back" type="button" @click="go('result')">← Volver</button>
+          <button class="back" type="button" @click="go('result')">{{ t('← Volver', '← Back') }}</button>
           <button class="btn btn--dark" type="submit" :disabled="sending">
-            <template v-if="sending"><i class="spin" aria-hidden="true"></i> Enviando</template>
+            <template v-if="sending"><i class="spin" aria-hidden="true"></i> {{ t('Enviando', 'Sending') }}</template>
             <template v-else>{{ submitLabel }} <span>→</span></template>
           </button>
         </div>
-        <button class="pub__link pub__link--center" type="button" @click="chat.open()">Tengo una pregunta antes de continuar</button>
+        <button class="pub__link pub__link--center" type="button" @click="chat.open()">{{ t('Tengo una pregunta antes de continuar', 'I have a question before I continue') }}</button>
       </form>
     </section>
 
     <!-- ══ BRIEFING (carril A) ═══════════════════════════════ -->
     <section v-else-if="state.stage === 'briefing'" class="pub__wrap">
-      <p class="pub__eyebrow">Paso final</p>
-      <h2 class="pub__h2">Briefing de tu campaña</h2>
-      <p class="pub__muted">Tres respuestas y arrancamos producción.</p>
+      <p class="pub__eyebrow">{{ t('Paso final', 'Final step') }}</p>
+      <h2 class="pub__h2">{{ t('Briefing de tu campaña', 'Your campaign brief') }}</h2>
+      <p class="pub__muted">{{ t('Tres respuestas y arrancamos producción.', 'Three answers and we start production.') }}</p>
       <form class="card" @submit.prevent="finishBriefing">
-        <label class="grid__full">¿Cuál es el mensaje clave que la audiencia debe recordar?
+        <label class="grid__full">{{ t('¿Cuál es el mensaje clave que la audiencia debe recordar?', 'What’s the key message the audience should remember?') }}
           <textarea v-model.trim="state.brief_message" rows="3" required></textarea>
         </label>
-        <label class="grid__full">Enlaces a tus assets (logo, producto, referencias)
+        <label class="grid__full">{{ t('Enlaces a tus assets (logo, producto, referencias)', 'Links to your assets (logo, product, references)') }}
           <textarea v-model.trim="state.brief_assets" rows="2" placeholder="Drive, Dropbox, WeTransfer…"></textarea>
         </label>
-        <label class="grid__full">Notas para el equipo
-          <textarea v-model.trim="state.brief_notes" rows="2" placeholder="Qué evitar, tono, fechas clave…"></textarea>
+        <label class="grid__full">{{ t('Notas para el equipo', 'Notes for the team') }}
+          <textarea v-model.trim="state.brief_notes" rows="2" :placeholder="t('Qué evitar, tono, fechas clave…', 'What to avoid, tone, key dates…')"></textarea>
         </label>
         <div class="row row--end">
-          <button class="btn btn--dark" type="submit" :disabled="sending"><template v-if="sending"><i class="spin" aria-hidden="true"></i> Enviando</template>
-            <template v-else>Enviar briefing <span>→</span></template></button>
+          <button class="btn btn--dark" type="submit" :disabled="sending"><template v-if="sending"><i class="spin" aria-hidden="true"></i> {{ t('Enviando', 'Sending') }}</template>
+            <template v-else>{{ t('Enviar briefing', 'Send brief') }} <span>→</span></template></button>
         </div>
       </form>
     </section>
@@ -249,22 +249,22 @@
     <!-- ══ DONE ═══════════════════════════════════════════════ -->
     <section v-else class="pub__wrap pub__done">
       <svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
-      <p class="pub__eyebrow">Listo</p>
+      <p class="pub__eyebrow">{{ t('Listo', 'Done') }}</p>
       <h2 class="pub__h2">{{ doneTitle }}</h2>
       <p class="pub__muted">{{ doneCopy }}</p>
       <div class="row row--center">
         <RouterLink v-if="state.submitted_lane === 'C'" :to="`/agendar?${agendarQuery}`" class="btn btn--dark">
-          Reservar 25 min con Boscán &amp; La Moni <span>→</span>
+          {{ t('Reservar 25 min con Boscán & La Moni', 'Book 25 min with Boscán & La Moni') }} <span>→</span>
         </RouterLink>
-        <RouterLink to="/" class="btn btn--ghost">Volver al inicio</RouterLink>
+        <RouterLink to="/" class="btn btn--ghost">{{ t('Volver al inicio', 'Back to home') }}</RouterLink>
       </div>
-      <button class="pub__link pub__link--center" type="button" @click="restart">Armar otra campaña</button>
+      <button class="pub__link pub__link--center" type="button" @click="restart">{{ t('Armar otra campaña', 'Build another campaign') }}</button>
     </section>
     </Transition>
 
     <footer class="pub__foot">
       <span>Eureka Productions Cía. Ltda. · Toronto</span>
-      <span><RouterLink to="/terminos-y-condiciones">Términos</RouterLink> · <RouterLink to="/politica-de-privacidad">Privacidad</RouterLink></span>
+      <span><RouterLink to="/terminos-y-condiciones">{{ t('Términos', 'Terms') }}</RouterLink> · <RouterLink to="/politica-de-privacidad">{{ t('Privacidad', 'Privacy') }}</RouterLink></span>
     </footer>
 
     <ChatConsultas />
@@ -281,6 +281,7 @@ import {
   AD_GOALS, AD_DURATIONS, AD_CATEGORIES, AD_COUNTRIES, AD_BUDGETS, formatPrice,
   type AdGoal, type AdDuration, type AdProduct,
 } from '@/config/catalogo'
+import { t, tx, locale, enIngles } from '@/composables/useIdioma'
 
 const funnel = useAdFunnel()
 const {
@@ -373,43 +374,63 @@ async function finishBriefing() {
 }
 
 const resultTitle = computed(() =>
-  recommendations.value.length > 1 ? 'Dos formatos que encajan. Elige uno.' : 'El formato que encaja.')
+  recommendations.value.length > 1
+    ? t('Dos formatos que encajan. Elige uno.', 'Two formats that fit. Pick one.')
+    : t('El formato que encaja.', 'The format that fits.'))
 
 const laneCopy = computed(() => {
-  if (lane.value === 'A') return 'Campaña puntual: se compra aquí mismo, sin reunión.'
-  if (lane.value === 'B') return 'Contrato de varios meses: te enviamos una propuesta automática, revisada por Andersson o Mónica, para firmar y pagar en línea.'
-  return 'Tu cuenta califica como estratégica. Completamos tus datos y al final se habilita una llamada de cierre de 25 minutos.'
+  if (lane.value === 'A') return t('Campaña puntual: se compra aquí mismo, sin reunión.', 'One-off campaign: buy it right here, no meeting.')
+  if (lane.value === 'B') return t('Contrato de varios meses: te enviamos una propuesta automática, revisada por Andersson o Mónica, para firmar y pagar en línea.', 'Multi-month contract: we send you an automatic proposal, reviewed by Andersson or Mónica, to sign and pay online.')
+  return t('Tu cuenta califica como estratégica. Completamos tus datos y al final se habilita una llamada de cierre de 25 minutos.', 'Your account qualifies as strategic. We complete your details, and at the end a 25-minute closing call opens up.')
 })
 
+/** Precio en el idioma de la página. En español es exactamente formatPrice() del catálogo. */
+function priceLabel(p: AdProduct): string {
+  if (!enIngles.value) return formatPrice(p)
+  if (p.price === null) return 'On request'
+  const n = `USD ${p.price.toLocaleString(locale())}`
+  switch (p.price_unit) {
+    case 'mes':       return `${n} / month`
+    case 'unica_vez': return `${n} · one-time`
+    case 'por_video': return `${n} · per video`
+    case 'campana':   return `${n} · per campaign`
+    default:          return n
+  }
+}
+
 const primaryCta = computed(() =>
-  lane.value === 'A' ? 'Comprar ahora' : lane.value === 'B' ? 'Recibir propuesta' : 'Continuar')
+  lane.value === 'A' ? t('Comprar ahora', 'Buy now') : lane.value === 'B' ? t('Recibir propuesta', 'Get a proposal') : t('Continuar', 'Continue'))
 
 /** Un formato sin precio fijo o fuera de autoservicio no se "compra": se cotiza */
 function ctaFor(p: AdProduct) {
-  if (lane.value === 'A' && (!p.self_serve_enabled || p.price === null)) return 'Pedir cotización'
+  if (lane.value === 'A' && (!p.self_serve_enabled || p.price === null)) return t('Pedir cotización', 'Request a quote')
   return primaryCta.value
 }
 
 const checkoutTitle = computed(() =>
-  lane.value === 'A' ? 'Confirma y te enviamos el pago.' : lane.value === 'B' ? 'Tu propuesta, sin reunión.' : 'Último paso antes de la llamada.')
+  lane.value === 'A' ? t('Confirma y te enviamos el pago.', 'Confirm and we’ll send you the payment link.')
+  : lane.value === 'B' ? t('Tu propuesta, sin reunión.', 'Your proposal, no meeting.')
+  : t('Último paso antes de la llamada.', 'Last step before the call.'))
 
 const submitLabel = computed(() =>
-  lane.value === 'A' ? (needsManualReview.value ? 'Enviar para revisión' : 'Comprar ahora')
-  : lane.value === 'B' ? 'Recibir propuesta' : 'Habilitar calendario')
+  lane.value === 'A' ? (needsManualReview.value ? t('Enviar para revisión', 'Send for review') : t('Comprar ahora', 'Buy now'))
+  : lane.value === 'B' ? t('Recibir propuesta', 'Get a proposal') : t('Habilitar calendario', 'Unlock calendar'))
 
 const doneTitle = computed(() => {
   const l = state.value.submitted_lane
-  if (l === 'A') return needsManualReview.value ? 'Recibido. Revisamos y te escribimos.' : 'Campaña confirmada.'
-  if (l === 'B') return 'Propuesta en camino.'
-  return 'Calendario habilitado.'
+  if (l === 'A') return needsManualReview.value
+    ? t('Recibido. Revisamos y te escribimos.', 'Got it. We’ll review and get back to you.')
+    : t('Campaña confirmada.', 'Campaign confirmed.')
+  if (l === 'B') return t('Propuesta en camino.', 'Your proposal is on its way.')
+  return t('Calendario habilitado.', 'Calendar unlocked.')
 })
 const doneCopy = computed(() => {
   const l = state.value.submitted_lane
   if (l === 'A') return needsManualReview.value
-    ? 'Tu campaña pasa por una revisión rápida. Si todo está bien, recibes el enlace de pago por correo en el próximo bloque comercial.'
-    : 'Te enviamos al correo el enlace de pago, los términos y el estado de producción. Con el briefing listo, arrancamos.'
-  if (l === 'B') return 'Andersson o Mónica revisan tu propuesta en su próximo bloque comercial. La recibes por correo con firma y pago en línea. Si tienes dudas mientras tanto, usa "Tengo una pregunta".'
-  return 'Elige un espacio de 25 minutos. Ya tenemos todos tus datos: la llamada es para cerrar, no para empezar de cero.'
+    ? t('Tu campaña pasa por una revisión rápida. Si todo está bien, recibes el enlace de pago por correo en el próximo bloque comercial.', 'Your campaign goes through a quick review. If all looks good, you’ll get the payment link by email in our next sales window.')
+    : t('Te enviamos al correo el enlace de pago, los términos y el estado de producción. Con el briefing listo, arrancamos.', 'We’ve emailed you the payment link, the terms and the production status. Once the brief is in, we get started.')
+  if (l === 'B') return t('Andersson o Mónica revisan tu propuesta en su próximo bloque comercial. La recibes por correo con firma y pago en línea. Si tienes dudas mientras tanto, usa "Tengo una pregunta".', 'Andersson or Mónica will review your proposal in their next sales window. You’ll get it by email, ready to sign and pay online. Questions in the meantime? Use "I have a question".')
+  return t('Elige un espacio de 25 minutos. Ya tenemos todos tus datos: la llamada es para cerrar, no para empezar de cero.', 'Pick a 25-minute slot. We already have all your details: the call is to close the deal, not to start from scratch.')
 })
 
 onMounted(() => {

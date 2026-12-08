@@ -10,16 +10,16 @@
       <div class="qs__intro-inner">
         <div class="qs__intro-eyebrow" ref="eyebrowEl">EUREKA MEDIA EC · 2026</div>
         <h1 class="qs__intro-title">
-          <span class="qs__intro-title-line">EL EQUIPO</span>
-          <span class="qs__intro-title-line qs__intro-title-line--accent">DETRÁS DEL</span>
-          <span class="qs__intro-title-line">IMPACTO</span>
+          <span class="qs__intro-title-line">{{ t('EL EQUIPO', 'THE TEAM') }}</span>
+          <span class="qs__intro-title-line qs__intro-title-line--accent">{{ t('DETRÁS DEL', 'BEHIND THE') }}</span>
+          <span class="qs__intro-title-line">{{ t('IMPACTO', 'IMPACT') }}</span>
         </h1>
         <p class="qs__intro-sub" ref="subEl">
-          Dos voces que mueven audiencias. Un programa noticioso. Ochenta y ocho millones de alcance mensual.
+          {{ t('Dos voces que mueven audiencias. Un programa noticioso. Ochenta y ocho millones de alcance mensual.', 'Two voices that move audiences. One news show. Eighty-eight million in monthly reach.') }}
         </p>
         <div class="qs__intro-rule" ref="ruleEl"></div>
         <div class="qs__intro-scroll" ref="scrollEl">
-          <span>Descubre quiénes son</span>
+          <span>{{ t('Descubre quiénes son', 'Meet the team') }}</span>
           <i class="fa-solid fa-arrow-down"></i>
         </div>
       </div>
@@ -35,8 +35,8 @@
 
       <div class="qs__profile-content" ref="contentAEl">
         <div class="qs__profile-meta">
-          <span class="qs__profile-country"><i class="fa-solid fa-location-dot"></i> Toronto, Canadá</span>
-          <span class="qs__profile-role">Periodista · Investigador · Fundador</span>
+          <span class="qs__profile-country"><i class="fa-solid fa-location-dot"></i> {{ t('Toronto, Canadá', 'Toronto, Canada') }}</span>
+          <span class="qs__profile-role">{{ t('Periodista · Investigador · Fundador', 'Journalist · Investigator · Founder') }}</span>
         </div>
 
         <h2 class="qs__profile-name">
@@ -45,31 +45,39 @@
         </h2>
 
         <p class="qs__profile-bio">
+          <template v-if="enIngles">
+            Investigative journalist with more than 15 years breaking stories others don't dare to tell.
+            Founder of the most-followed morning news show in Latin America, streaming simultaneously on
+            5 platforms to an audience that exceeds <strong>88 million in monthly reach</strong>.
+            Latin Emmy nominee. National Digital Journalism Award winner.
+          </template>
+          <template v-else>
           Periodista de investigación con más de 15 años rompiendo noticias que otros no se atreven a contar.
           Fundador del programa noticioso matutino más seguido de Latinoamérica, con presencia simultánea en
           5 plataformas y una audiencia que supera los <strong>88 millones de alcance mensual</strong>.
           Candidato al Emmy Latino. Premio Nacional de Periodismo Digital.
+          </template>
         </p>
 
         <div class="qs__profile-awards">
           <div class="qs__profile-award">
             <i class="fa-solid fa-award"></i>
-            <span>Candidato al Emmy Latino</span>
+            <span>{{ t('Candidato al Emmy Latino', 'Latin Emmy nominee') }}</span>
           </div>
           <div class="qs__profile-award">
             <i class="fa-solid fa-trophy"></i>
-            <span>Premio Nacional Periodismo Digital</span>
+            <span>{{ t('Premio Nacional Periodismo Digital', 'National Digital Journalism Award') }}</span>
           </div>
           <div class="qs__profile-award">
             <i class="fa-solid fa-shield-halved"></i>
-            <span>Cuenta verificada · 5 plataformas</span>
+            <span>{{ t('Cuenta verificada · 5 plataformas', 'Verified account · 5 platforms') }}</span>
           </div>
         </div>
 
         <div class="qs__profile-stats">
           <div class="qs__profile-stat" v-for="stat in statsA" :key="stat.label">
             <div class="qs__profile-stat-n">{{ stat.n }}</div>
-            <div class="qs__profile-stat-l">{{ stat.label }}</div>
+            <div class="qs__profile-stat-l">{{ t(stat.label, stat.en) }}</div>
           </div>
         </div>
 
@@ -85,48 +93,48 @@
             <i class="fa-brands fa-tiktok"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@anderssonboscan</span>
-              <span class="qs__social-stat">TikTok · 910K seguidores</span>
+              <span class="qs__social-stat">{{ t('TikTok · 910K seguidores', 'TikTok · 910K followers') }}</span>
             </div>
           </a>
           <a href="https://www.youtube.com/@anderssonboscan" target="_blank" rel="noopener" class="qs__social qs__social--yt">
             <i class="fa-brands fa-youtube"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@anderssonboscan</span>
-              <span class="qs__social-stat">YouTube · 500K reprod/día</span>
+              <span class="qs__social-stat">{{ t('YouTube · 500K reprod/día', 'YouTube · 500K views/day') }}</span>
             </div>
           </a>
           <a href="https://x.com/AnderssonBoscan" target="_blank" rel="noopener" class="qs__social qs__social--x">
             <i class="fa-brands fa-x-twitter"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@AnderssonBoscan</span>
-              <span class="qs__social-stat">404K · Verificado</span>
+              <span class="qs__social-stat">{{ t('404K · Verificado', '404K · Verified') }}</span>
             </div>
           </a>
           <a href="https://www.facebook.com/AnderssonBoscan/" target="_blank" rel="noopener" class="qs__social qs__social--fb">
             <i class="fa-brands fa-facebook"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">AnderssonBoscan</span>
-              <span class="qs__social-stat">Facebook · 42.4M imp./año</span>
+              <span class="qs__social-stat">{{ t('Facebook · 42.4M imp./año', 'Facebook · 42.4M impr./year') }}</span>
             </div>
           </a>
           <a href="https://open.spotify.com/show/3wDoVhiPD63OxI0YZ4Ymh7" target="_blank" rel="noopener" class="qs__social qs__social--sp">
             <i class="fa-brands fa-spotify"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">Podcast Boscán</span>
-              <span class="qs__social-stat">Spotify · 85K reprod/mes</span>
+              <span class="qs__social-stat">{{ t('Spotify · 85K reprod/mes', 'Spotify · 85K plays/month') }}</span>
             </div>
           </a>
           <a href="https://wa.me/593969097841" target="_blank" rel="noopener" class="qs__social qs__social--wa">
             <i class="fa-brands fa-whatsapp"></i>
             <div class="qs__social-info">
-              <span class="qs__social-handle">WhatsApp directo</span>
-              <span class="qs__social-stat">Contacto comercial</span>
+              <span class="qs__social-handle">{{ t('WhatsApp directo', 'Direct WhatsApp') }}</span>
+              <span class="qs__social-stat">{{ t('Contacto comercial', 'Business inquiries') }}</span>
             </div>
           </a>
         </div>
 
         <button class="qs__profile-cta" @click="openModal">
-          <span>Publicitar con Andersson</span>
+          <span>{{ t('Publicitar con Andersson', 'Advertise with Andersson') }}</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
@@ -144,7 +152,7 @@
       <div class="qs__profile-content qs__profile-content--m" ref="contentMEl">
         <div class="qs__profile-meta">
           <span class="qs__profile-country qs__profile-country--gold"><i class="fa-solid fa-location-dot"></i> Venezuela · LATAM</span>
-          <span class="qs__profile-role">Presentadora · Productora · Creadora</span>
+          <span class="qs__profile-role">{{ t('Presentadora · Productora · Creadora', 'Host · Producer · Creator') }}</span>
         </div>
 
         <h2 class="qs__profile-name">
@@ -153,31 +161,39 @@
         </h2>
 
         <p class="qs__profile-bio">
+          <template v-if="enIngles">
+            Known as <strong>"La Moni"</strong>, she blends charisma, authenticity and visual storytelling to
+            connect brands with real communities. A host, producer and content creator with
+            an energy that wins over audiences in seconds. Her channel is a content lab with
+            millions of views and <strong>organic engagement more than 70× her follower base</strong>.
+          </template>
+          <template v-else>
           Conocida como <strong>"La Moni"</strong>, combina carisma, autenticidad y narrativa visual para
           conectar marcas con comunidades reales. Presentadora, productora y creadora de contenido con
           una energía que conquista audiencias en segundos. Su canal es un laboratorio de contenido con
           millones de reproducciones y <strong>engagement orgánico que supera el 70× su base de seguidores</strong>.
+          </template>
         </p>
 
         <div class="qs__profile-awards">
           <div class="qs__profile-award qs__profile-award--gold">
             <i class="fa-solid fa-fire"></i>
-            <span>13.7M vistas semanales en Instagram</span>
+            <span>{{ t('13.7M vistas semanales en Instagram', '13.7M weekly views on Instagram') }}</span>
           </div>
           <div class="qs__profile-award qs__profile-award--gold">
             <i class="fa-solid fa-chart-line"></i>
-            <span>Engagement 70× su base orgánica</span>
+            <span>{{ t('Engagement 70× su base orgánica', 'Engagement 70× her organic base') }}</span>
           </div>
           <div class="qs__profile-award qs__profile-award--gold">
             <i class="fa-solid fa-star"></i>
-            <span>Canal en explosión · Crecimiento sostenido</span>
+            <span>{{ t('Canal en explosión · Crecimiento sostenido', 'Booming channel · Sustained growth') }}</span>
           </div>
         </div>
 
         <div class="qs__profile-stats">
           <div class="qs__profile-stat qs__profile-stat--gold" v-for="stat in statsM" :key="stat.label">
             <div class="qs__profile-stat-n">{{ stat.n }}</div>
-            <div class="qs__profile-stat-l">{{ stat.label }}</div>
+            <div class="qs__profile-stat-l">{{ t(stat.label, stat.en) }}</div>
           </div>
         </div>
 
@@ -186,7 +202,7 @@
             <i class="fa-brands fa-instagram"></i>
             <div class="qs__social-info">
               <span class="qs__social-handle">@monivelasquezv</span>
-              <span class="qs__social-stat">Instagram · 13.7M vistas/sem</span>
+              <span class="qs__social-stat">{{ t('Instagram · 13.7M vistas/sem', 'Instagram · 13.7M views/week') }}</span>
             </div>
           </a>
           <a href="https://www.tiktok.com/@monivelasquezv" target="_blank" rel="noopener" class="qs__social qs__social--tk">
@@ -227,7 +243,7 @@
         </div>
 
         <button class="qs__profile-cta qs__profile-cta--gold" @click="openModal">
-          <span>Publicitar con La Moni</span>
+          <span>{{ t('Publicitar con La Moni', 'Advertise with La Moni') }}</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
@@ -243,11 +259,13 @@
     <section class="qs__closing" ref="closingEl">
       <div class="qs__closing-inner">
         <p class="qs__closing-quote">
-          "Juntos alcanzan más de <em>88 millones</em> de personas al mes.<br>
-          Tu marca, en el centro de la conversación."
+          <template v-if="enIngles">"Together they reach more than <em>88 million</em> people a month.<br>
+          Your brand, at the center of the conversation."</template>
+          <template v-else>"Juntos alcanzan más de <em>88 millones</em> de personas al mes.<br>
+          Tu marca, en el centro de la conversación."</template>
         </p>
         <button class="qs__closing-cta" @click="openModal">
-          <i class="fa-solid fa-handshake"></i> Hablemos de tu campaña
+          <i class="fa-solid fa-handshake"></i> {{ t('Hablemos de tu campaña', 'Let\'s talk about your campaign') }}
         </button>
       </div>
     </section>
@@ -260,6 +278,7 @@ import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t, enIngles } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -280,16 +299,16 @@ const contentMEl = ref<HTMLElement | null>(null)
 const closingEl  = ref<HTMLElement | null>(null)
 
 const statsA = [
-  { n: '910K', label: 'TikTok' },
-  { n: '404K', label: 'X verificado' },
-  { n: '88.7M', label: 'Alcance/mes' },
-  { n: '500K', label: 'Reprod/día' },
+  { n: '910K', label: 'TikTok', en: 'TikTok' },
+  { n: '404K', label: 'X verificado', en: 'Verified on X' },
+  { n: '88.7M', label: 'Alcance/mes', en: 'Reach/month' },
+  { n: '500K', label: 'Reprod/día', en: 'Views/day' },
 ]
 
 const statsM = [
-  { n: '13.7M', label: 'Vistas/sem IG' },
-  { n: '70×', label: 'Alcance orgánico' },
-  { n: '2', label: 'Canales activos' },
+  { n: '13.7M', label: 'Vistas/sem IG', en: 'IG views/week' },
+  { n: '70×', label: 'Alcance orgánico', en: 'Organic reach' },
+  { n: '2', label: 'Canales activos', en: 'Active channels' },
 ]
 
 onMounted(() => {

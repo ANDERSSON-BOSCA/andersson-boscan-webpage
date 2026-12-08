@@ -1,5 +1,6 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw, type RouteLocationNormalized } from 'vue-router'
 import { sesion } from '../services/AuthService'
+import { idioma, forzarEspanol } from '../composables/useIdioma'
 
 const BASE_TITLE = 'Boscán & La Moni'
 const CANONICAL_BASE = 'https://boscanymoni.com'
@@ -24,6 +25,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/PortadaView.vue'),
     meta: {
       title: `Boscán & La Moni — Periodismo de investigación y publicidad`,
+      titleEn: `Boscán & La Moni — Investigative journalism and advertising`,
+      descriptionEn: 'Andersson Boscán and Mónica Velásquez. Choose: I want journalism or I want advertising.',
       description: 'Andersson Boscán y Mónica Velásquez. Elige: quiero periodismo o quiero publicidad.',
     },
   },
@@ -33,6 +36,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/CampanaView.vue'),
     meta: {
       title: `Publicidad con Boscán & La Moni — Arma tu campaña sin reunión`,
+      titleEn: `Advertise with Boscán & La Moni — Build your campaign without a meeting`,
+      descriptionEn: 'Pick your goal, see the campaign that fits best and buy without booking a meeting. Formats, prices and availability in one place.',
       description: 'Elige tu objetivo, mira la campaña que mejor encaja y compra sin agendar una reunión. Formatos, precios y disponibilidad en un solo lugar.',
     },
   },
@@ -51,6 +56,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/QuienesSomosView.vue'),
     meta: {
       title: `Quiénes somos — Andersson Boscán y Mónica Velásquez`,
+      titleEn: `About us — Andersson Boscán and Mónica Velásquez`,
+      descriptionEn: 'Meet Andersson Boscán and Mónica Velásquez, investigative journalists and hosts of the daily show Boscán & La Moni.',
       description: 'Conoce a Andersson Boscán y Mónica Velásquez, periodistas de investigación y conductores del programa diario Boscán & La Moni.',
     },
   },
@@ -60,6 +67,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/PreciosView.vue'),
     meta: {
       title: `Tarifas 2026 — Boscán & La Moni`,
+      titleEn: `2026 Rates — Boscán & La Moni`,
+      descriptionEn: 'Rate card and sponsorship formats from Boscán & La Moni. See prices and available formats for your brand.',
       description: 'Tabla de tarifas y formatos de pauta de Boscán & La Moni. Accede a precios y formatos disponibles para tu marca.',
     },
   },
@@ -69,6 +78,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/AgendarView.vue'),
     meta: {
       title: `Agenda tu llamada — Boscán & La Moni`,
+      titleEn: `Book your call — Boscán & La Moni`,
+      descriptionEn: 'Book a strategy call with the Boscán & La Moni team.',
       description: 'Agenda tu llamada estratégica con el equipo de Boscán & La Moni.',
     },
   },
@@ -78,6 +89,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/TerminosCondicionesView.vue'),
     meta: {
       title: `Términos y Condiciones — Boscán & La Moni`,
+      titleEn: `Terms and Conditions — Boscán & La Moni`,
+      descriptionEn: 'Terms and conditions of use and privacy.',
       description: 'Términos y condiciones de uso y privacidad.',
     },
   },
@@ -87,6 +100,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/PoliticaPrivacidadView.vue'),
     meta: {
       title: `Política de Privacidad — Boscán & La Moni`,
+      titleEn: `Privacy Policy — Boscán & La Moni`,
+      descriptionEn: 'Privacy and data protection policy.',
       description: 'Política de privacidad y protección de datos.',
     },
   },
@@ -131,6 +146,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/NotFoundView.vue'),
     meta: {
       title: `404 — Página no encontrada | ${BASE_TITLE}`,
+      titleEn: `404 — Page not found | Boscán & La Moni`,
+      descriptionEn: 'The page you are looking for does not exist.',
       description: 'La página que buscas no existe.',
       noindex: true,
     },
@@ -155,15 +172,23 @@ const setAttr = (selector: string, value: string) => {
   document.head.querySelector(selector)?.setAttribute('content', value)
 }
 
-router.beforeEach((to, _from, next) => {
+/**
+ * Pone título, description, canonical y hreflang de la ruta en el idioma
+ * actual. Se llama en cada navegación y cuando cambia el idioma (App.vue).
+ */
+export function aplicarMetas(to: RouteLocationNormalized) {
+  // El media kit va siempre en español
+  forzarEspanol.value = to.name === 'MediaKit'
+  const en = idioma.value === 'en'
+
   // Título por ruta, también en las tarjetas de compartir
-  const title = (to.meta?.title as string | undefined) ?? BASE_TITLE
+  const title = ((en ? to.meta?.titleEn : undefined) ?? to.meta?.title ?? BASE_TITLE) as string
   document.title = title
   setAttr('meta[property="og:title"]', title)
   setAttr('meta[name="twitter:title"]', title)
 
   // Description por ruta
-  const desc = to.meta?.description as string | undefined
+  const desc = ((en ? to.meta?.descriptionEn : undefined) ?? to.meta?.description) as string | undefined
   if (desc) {
     setAttr('meta[name="description"]', desc)
     setAttr('meta[property="og:description"]', desc)
@@ -178,8 +203,21 @@ router.beforeEach((to, _from, next) => {
     canonicalLink.setAttribute('rel', 'canonical')
     document.head.appendChild(canonicalLink)
   }
-  canonicalLink.setAttribute('href', canonical)
-  setAttr('meta[property="og:url"]', canonical)
+  canonicalLink.setAttribute('href', en ? canonical + '?lang=en' : canonical)
+  setAttr('meta[property="og:url"]', en ? canonical + '?lang=en' : canonical)
+  setAttr('meta[property="og:locale"]', en ? 'en_US' : 'es_EC')
+
+  // hreflang: la misma página en español y en inglés (?lang=en)
+  for (const [lang, href] of [['es', canonical], ['en', canonical + '?lang=en'], ['x-default', canonical]] as const) {
+    let link = document.head.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)
+    if (!link) {
+      link = document.createElement('link')
+      link.setAttribute('rel', 'alternate')
+      link.setAttribute('hreflang', lang)
+      document.head.appendChild(link)
+    }
+    link.setAttribute('href', href)
+  }
 
   // Rutas internas y 404 fuera del índice
   setAttr(
@@ -188,6 +226,10 @@ router.beforeEach((to, _from, next) => {
       ? 'noindex, nofollow'
       : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
   )
+}
+
+router.beforeEach((to, _from, next) => {
+  aplicarMetas(to)
 
   const hasToken = !!sesion() // sesión firmada y vigente (no basta con que exista)
   const requiresAuth = to.matched.some((record) => record.meta?.requiresAuth)

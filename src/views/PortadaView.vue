@@ -17,6 +17,9 @@
 
     <a href="/media-kit" class="pt__mk">Media kit 2026</a>
 
+    <!-- Idioma: bien visible -->
+    <SelectorIdioma variante="portada" />
+
     <!-- Hilos rojos -->
     <svg class="pt__threads" ref="svgEl" aria-hidden="true">
       <line
@@ -49,7 +52,7 @@
           <div class="folder__tab"></div>
           <div class="folder__body">
             <div class="folder__photo"></div>
-            <div class="folder__label">{{ f.label }}</div>
+            <div class="folder__label">{{ enIngles ? f.labelEn : f.label }}</div>
           </div>
           <div class="folder__edge"></div>
         </div>
@@ -58,32 +61,32 @@
 
     <!-- Pareja -->
     <figure class="pt__photo" ref="photoEl">
-      <img src="/images/portada-pareja.png" alt="Andersson Boscán y Mónica Velásquez" draggable="false" />
+      <img src="/images/portada-pareja.png" :alt="t('Andersson Boscán y Mónica Velásquez', 'Andersson Boscán and Mónica Velásquez')" draggable="false" />
     </figure>
 
     <!-- CTAs -->
-    <nav class="pt__ctas" ref="ctasEl" aria-label="Elige tu camino">
-      <a href="/periodismo/" class="pt__cta pt__cta--light">
+    <nav class="pt__ctas" ref="ctasEl" :aria-label="t('Elige tu camino', 'Choose your path')">
+      <a :href="rutaPeriodismo()" class="pt__cta pt__cta--light">
         <span class="pt__cta-dash"></span>
-        <span class="pt__cta-text">Quiero periodismo</span>
+        <span class="pt__cta-text">{{ t('Quiero periodismo', 'I want journalism') }}</span>
         <span class="pt__cta-arrow">→</span>
       </a>
       <a href="/publicidad" class="pt__cta pt__cta--dark">
         <span class="pt__cta-dash"></span>
-        <span class="pt__cta-text">Quiero publicidad</span>
+        <span class="pt__cta-text">{{ t('Quiero publicidad', 'I want advertising') }}</span>
         <span class="pt__cta-arrow">→</span>
       </a>
     </nav>
 
     <div class="pt__reflection" aria-hidden="true">
-      <span class="pt__cta pt__cta--light"><span class="pt__cta-dash"></span><span class="pt__cta-text">Quiero periodismo</span><span class="pt__cta-arrow">→</span></span>
-      <span class="pt__cta pt__cta--dark"><span class="pt__cta-dash"></span><span class="pt__cta-text">Quiero publicidad</span><span class="pt__cta-arrow">→</span></span>
+      <span class="pt__cta pt__cta--light"><span class="pt__cta-dash"></span><span class="pt__cta-text">{{ t('Quiero periodismo', 'I want journalism') }}</span><span class="pt__cta-arrow">→</span></span>
+      <span class="pt__cta pt__cta--dark"><span class="pt__cta-dash"></span><span class="pt__cta-text">{{ t('Quiero publicidad', 'I want advertising') }}</span><span class="pt__cta-arrow">→</span></span>
     </div>
 
-    <p class="pt__hint" :class="{ 'is-hidden': revealed }" ref="hintEl">Pasa el cursor para abrir los expedientes</p>
+    <p class="pt__hint" :class="{ 'is-hidden': revealed }" ref="hintEl">{{ t('Pasa el cursor para abrir los expedientes', 'Hover to open the case files') }}</p>
 
     <footer class="pt__foot">
-      <span>Periodismo de investigación · Toronto</span>
+      <span>{{ t('Periodismo de investigación · Toronto', 'Investigative journalism · Toronto') }}</span>
       <span>© 2026 Eureka Productions</span>
     </footer>
 
@@ -93,6 +96,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { gsap } from 'gsap'
+import SelectorIdioma from '@/components/SelectorIdioma.vue'
+import { t, enIngles, rutaPeriodismo } from '@/composables/useIdioma'
 
 
 interface Folder {
@@ -102,6 +107,10 @@ interface Folder {
   /** Enlace propio cuando la carpeta no es un expediente de /periodismo/ (p. ej. un especial). */
   href?: string
   label: string
+  /** Rótulo en inglés (el mismo nombre que usa /periodismo/en/). */
+  labelEn: string
+  /** Enlace en inglés cuando la carpeta lleva href propio. */
+  hrefEn?: string
   variant: 'black' | 'manila'
   left: string
   top: string
@@ -112,16 +121,16 @@ interface Folder {
 }
 
 const folders: Folder[] = [
-  { id: 'narcobabies', slug: 'narco-babies', label: 'Narcobabies',        variant: 'black',  left: '6%',  top: '16%', rot: -8,  depth: 1.0, side: 'l' },
-  { id: 'odebrecht', slug: 'bribery-division',   label: 'Odebrecht',          variant: 'manila', left: '22%', top: '24%', rot: 5,   depth: 0.6, side: 'l', mobileHide: true },
-  { id: 'padrino', slug: 'el-gran-padrino',     label: 'Caso Gran Padrino',  variant: 'black',  left: '9%',  top: '44%', rot: -4,  depth: 0.8, side: 'l' },
-  { id: 'albanesa', slug: 'mafia-albanesa',    label: 'La Mafia Albanesa',  variant: 'manila', left: '20%', top: '60%', rot: 7,   depth: 0.5, side: 'l', mobileHide: true },
-  { id: 'caminosca', slug: 'caminosca',   label: 'Caminosca',          variant: 'black',  left: '64%', top: '18%', rot: 6,   depth: 0.7, side: 'r', mobileHide: true },
-  { id: 'madrina', slug: 'madrina-narcogenerales',     label: 'La Madrina',         variant: 'manila', left: '80%', top: '22%', rot: -6,  depth: 1.0, side: 'r' },
-  { id: 'choneros', slug: 'caida-de-fito',    label: 'Los Choneros',       variant: 'manila', left: '66%', top: '44%', rot: -3,  depth: 0.6, side: 'r', mobileHide: true },
-  { id: 'pazoplomo', slug: 'paz-o-plomo',   label: 'Paz o Plomo',        variant: 'black',  left: '82%', top: '48%', rot: 8,   depth: 0.9, side: 'r' },
+  { id: 'narcobabies', slug: 'narco-babies', label: 'Narcobabies',        labelEn: 'Narco Babies', variant: 'black',  left: '6%',  top: '16%', rot: -8,  depth: 1.0, side: 'l' },
+  { id: 'odebrecht', slug: 'bribery-division',   label: 'Odebrecht',          labelEn: 'Odebrecht', variant: 'manila', left: '22%', top: '24%', rot: 5,   depth: 0.6, side: 'l', mobileHide: true },
+  { id: 'padrino', slug: 'el-gran-padrino',     label: 'Caso Gran Padrino',  labelEn: 'The Gran Padrino Case', variant: 'black',  left: '9%',  top: '44%', rot: -4,  depth: 0.8, side: 'l' },
+  { id: 'albanesa', slug: 'mafia-albanesa',    label: 'La Mafia Albanesa',  labelEn: 'The Albanian Mafia', variant: 'manila', left: '20%', top: '60%', rot: 7,   depth: 0.5, side: 'l', mobileHide: true },
+  { id: 'caminosca', slug: 'caminosca',   label: 'Caminosca',          labelEn: 'Caminosca', variant: 'black',  left: '64%', top: '18%', rot: 6,   depth: 0.7, side: 'r', mobileHide: true },
+  { id: 'madrina', slug: 'madrina-narcogenerales',     label: 'La Madrina',         labelEn: 'The Godmother', variant: 'manila', left: '80%', top: '22%', rot: -6,  depth: 1.0, side: 'r' },
+  { id: 'choneros', slug: 'caida-de-fito',    label: 'Los Choneros',       labelEn: 'Los Choneros', variant: 'manila', left: '66%', top: '44%', rot: -3,  depth: 0.6, side: 'r', mobileHide: true },
+  { id: 'pazoplomo', slug: 'paz-o-plomo',   label: 'Paz o Plomo',        labelEn: 'Peace or Lead', variant: 'black',  left: '82%', top: '48%', rot: 8,   depth: 0.9, side: 'r' },
   // Seccionales del 29-nov-2026: toda la cobertura vive en /elecciones/
-  { id: 'elecciones', slug: '', href: '/elecciones/', label: 'Especial Elecciones 29N', variant: 'black', left: '2%', top: '60%', rot: -5, depth: 0.9, side: 'l' },
+  { id: 'elecciones', slug: '', href: '/elecciones/', label: 'Especial Elecciones 29N', labelEn: 'Election Special Nov. 29', hrefEn: '/elecciones/?lang=en', variant: 'black', left: '2%', top: '60%', rot: -5, depth: 0.9, side: 'l' },
 ]
 
 const rootEl  = ref<HTMLElement | null>(null)
@@ -297,7 +306,11 @@ function onDragEnd() {
   dragId.value = null
   if (clicked) {
     const f = folders.find(x => x.id === id)
-    window.location.assign(f ? (f.href ?? `/periodismo/investigaciones/${f.slug}/`) : '/periodismo/')
+    const en = enIngles.value
+    const base = en ? '/periodismo/en/' : '/periodismo/'
+    window.location.assign(f
+      ? (f.href ? ((en && f.hrefEn) || f.href) : `${base}investigaciones/${f.slug}/`)
+      : base)
   }
 }
 

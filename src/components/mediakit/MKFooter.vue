@@ -10,36 +10,36 @@
             <span class="brand-amp">&amp;</span>
             <span class="brand-moni">LA MONI</span>
           </div>
-          <p class="mk-footer__tagline">Cuento historias que otros no.</p>
+          <p class="mk-footer__tagline">{{ t('Cuento historias que otros no.', 'I tell the stories others won\'t.') }}</p>
           <p class="mk-footer__subtext">EUREKA Media EC · Media Kit 2026</p>
         </div>
 
         <!-- Column 2: Navegación -->
         <div class="mk-footer__col">
-          <h4 class="mk-footer__section-title">NAVEGACIÓN</h4>
+          <h4 class="mk-footer__section-title">{{ t('NAVEGACIÓN', 'NAVIGATION') }}</h4>
           <nav class="mk-footer__links">
-            <button class="mk-footer__link" @click="scrollTo('.p2')">Quiénes somos</button>
-            <button class="mk-footer__link" @click="scrollTo('.p3')">Nuestra audiencia</button>
-            <button class="mk-footer__link" @click="scrollTo('.p4')">Plataformas</button>
-            <button class="mk-footer__link" @click="scrollTo('.p5')">Contenido comercial</button>
-            <button class="mk-footer__link" @click="scrollTo('.p6')">Periodismo</button>
-            <button class="mk-footer__link" @click="scrollTo('.p7')">PYMEs</button>
+            <button class="mk-footer__link" @click="scrollTo('.p2')">{{ t('Quiénes somos', 'About us') }}</button>
+            <button class="mk-footer__link" @click="scrollTo('.p3')">{{ t('Nuestra audiencia', 'Our audience') }}</button>
+            <button class="mk-footer__link" @click="scrollTo('.p4')">{{ t('Plataformas', 'Platforms') }}</button>
+            <button class="mk-footer__link" @click="scrollTo('.p5')">{{ t('Contenido comercial', 'Branded content') }}</button>
+            <button class="mk-footer__link" @click="scrollTo('.p6')">{{ t('Periodismo', 'Journalism') }}</button>
+            <button class="mk-footer__link" @click="scrollTo('.p7')">{{ t('PYMEs', 'Small businesses') }}</button>
           </nav>
         </div>
 
         <!-- Column 3: Trabaja con nosotros -->
         <div class="mk-footer__col">
-          <h4 class="mk-footer__section-title">TRABAJA CON NOSOTROS</h4>
+          <h4 class="mk-footer__section-title">{{ t('TRABAJA CON NOSOTROS', 'WORK WITH US') }}</h4>
           <nav class="mk-footer__links">
-            <button class="mk-footer__link" @click="scrollTo('.p-form')">Publicitar con nosotros</button>
-            <a class="mk-footer__link" href="mailto:andersson@otr.com.ec">Solicitar media kit</a>
-            <button class="mk-footer__link" @click="scrollTo('.p-form')">Propuesta personalizada</button>
+            <button class="mk-footer__link" @click="scrollTo('.p-form')">{{ t('Publicitar con nosotros', 'Advertise with us') }}</button>
+            <a class="mk-footer__link" href="mailto:andersson@otr.com.ec">{{ t('Solicitar media kit', 'Request the media kit') }}</a>
+            <button class="mk-footer__link" @click="scrollTo('.p-form')">{{ t('Propuesta personalizada', 'Custom proposal') }}</button>
           </nav>
         </div>
 
         <!-- Column 4: Contacto -->
         <div class="mk-footer__col">
-          <h4 class="mk-footer__section-title">CONTACTO</h4>
+          <h4 class="mk-footer__section-title">{{ t('CONTACTO', 'CONTACT') }}</h4>
           <ul class="mk-footer__contact-list">
             <li class="mk-footer__contact-item">
               <i class="fa-solid fa-envelope"></i>
@@ -51,7 +51,7 @@
             </li>
             <li class="mk-footer__contact-item">
               <i class="fa-solid fa-location-dot"></i>
-              <span>Toronto, Canadá</span>
+              <span>{{ t('Toronto, Canadá', 'Toronto, Canada') }}</span>
             </li>
           </ul>
           <div class="mk-footer__social">
@@ -83,9 +83,9 @@
     <div class="mk-footer__bottom">
       <div class="mk-footer__bottom-inner">
         <span class="mk-footer__bottom-copy">
-          &copy; 2026 Boscán &amp; La Moni · EUREKA Media EC. Todos los derechos reservados.
+          &copy; 2026 Boscán &amp; La Moni · EUREKA Media EC. {{ t('Todos los derechos reservados.', 'All rights reserved.') }}
         </span>
-        <span class="mk-footer__bottom-love">Hecho con amor desde Toronto 🍁</span>
+        <span class="mk-footer__bottom-love">{{ t('Hecho con amor desde Toronto 🍁', 'Made with love in Toronto 🍁') }}</span>
       </div>
     </div>
   </footer>
@@ -96,6 +96,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 

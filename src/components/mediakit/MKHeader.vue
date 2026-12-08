@@ -7,7 +7,7 @@
 
     <!-- Desktop inline nav — always visible -->
     <nav class="mkh__inline-nav">
-      <button class="mkh__inline-cta" @click="openModal">Publicitar</button>
+      <button class="mkh__inline-cta" @click="openModal">{{ t('Publicitar', 'Advertise') }}</button>
     </nav>
 
     <!-- Hamburger -->
@@ -15,7 +15,7 @@
       class="mkh__burger"
       :class="{ open: menuOpen }"
       @click="toggleMenu"
-      :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
+      :aria-label="menuOpen ? t('Cerrar menú', 'Close menu') : t('Abrir menú', 'Open menu')"
     >
       <span class="mkh__burger-bar mkh__burger-bar--top"></span>
       <span class="mkh__burger-bar mkh__burger-bar--mid"></span>
@@ -39,13 +39,13 @@
           class="mkh__menu-item"
           :class="{ 'mkh__menu-item--active': isActive(item) }"
           v-for="item in navItems"
-          :key="item.label"
+          :key="item.num"
           ref="itemEls"
           @click="handleNav(item)"
         >
           <span class="mkh__menu-num">{{ item.num }}</span>
           <span class="mkh__menu-label">
-            {{ item.label }}
+            {{ t(item.label, item.en) }}
             <span v-if="item.action === 'scroll' && route.path !== '/publicidad'" class="mkh__menu-hint">↗ Home</span>
           </span>
           <span class="mkh__menu-arrow"><i class="fa-solid fa-arrow-right"></i></span>
@@ -54,7 +54,7 @@
         <!-- CTA special item -->
         <div class="mkh__menu-item mkh__menu-item--cta" ref="ctaItemEl" @click="handleCta">
           <span class="mkh__menu-num">06</span>
-          <span class="mkh__menu-label">Publicitar</span>
+          <span class="mkh__menu-label">{{ t('Publicitar', 'Advertise') }}</span>
           <span class="mkh__menu-arrow"><i class="fa-solid fa-handshake"></i></span>
         </div>
       </nav>
@@ -87,6 +87,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollToPlugin)
 
@@ -104,11 +105,11 @@ const ctaItemEl = ref<HTMLElement | null>(null)
 const footerEl  = ref<HTMLElement | null>(null)
 
 const navItems = [
-  { num: '01', label: 'Inicio',        action: 'home',   target: '/publicidad' },
-  { num: '02', label: 'Quiénes somos', action: 'route',  target: '/quienes-somos' },
-  { num: '03', label: 'Audiencia',     action: 'scroll', target: '.p3' },
-  { num: '04', label: 'Formatos',      action: 'scroll', target: '.p5' },
-  { num: '05', label: 'Contacto',      action: 'scroll', target: '.p10' },
+  { num: '01', label: 'Inicio',        en: 'Home',      action: 'home',   target: '/publicidad' },
+  { num: '02', label: 'Quiénes somos', en: 'About us',  action: 'route',  target: '/quienes-somos' },
+  { num: '03', label: 'Audiencia',     en: 'Audience',  action: 'scroll', target: '.p3' },
+  { num: '04', label: 'Formatos',      en: 'Formats',   action: 'scroll', target: '.p5' },
+  { num: '05', label: 'Contacto',      en: 'Contact',   action: 'scroll', target: '.p10' },
 ]
 
 function onScroll() { scrolled.value = window.scrollY > 60 }

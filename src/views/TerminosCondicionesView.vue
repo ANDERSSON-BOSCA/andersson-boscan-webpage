@@ -1,12 +1,30 @@
 <script setup lang="ts">
 // Términos y Condiciones
+import { enIngles } from '@/composables/useIdioma'
 </script>
 
 <template>
   <main class="terms-container">
     <div class="content-wrapper">
-      <h1 class="title">Términos y Condiciones</h1>
-      <div class="card">
+      <h1 class="title">{{ enIngles ? 'Terms and Conditions' : 'Términos y Condiciones' }}</h1>
+      <div v-if="enIngles" class="card">
+        <p class="description">
+          All data and information collected on this website are strictly confidential
+          and the exclusive property of <strong>Andersson Boscán</strong> and <strong>Mónica Velásquez</strong>.
+        </p>
+        <p class="description">
+          Any unauthorized use, reproduction or distribution of its content is strictly prohibited.
+        </p>
+        <p class="description">
+          Our internal tool "Andersson Publicador" uses the YouTube API Services to
+          publish on our own channels. By using it, you agree to the
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>
+          and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.
+          How we handle data is explained in our
+          <a href="/politica-de-privacidad">Privacy Policy</a>.
+        </p>
+      </div>
+      <div v-else class="card">
         <p class="description">
           Todos los datos e información recopilados en este sitio web son estrictamente reservados 
           y propiedad exclusiva de <strong>Andersson Boscán</strong> y <strong>Mónica Velásquez</strong>.
