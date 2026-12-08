@@ -9,8 +9,8 @@ import { idioma } from '@/composables/useIdioma'
 const route = useRoute()
 
 // El selector flotante va en las páginas públicas; la portada trae el suyo
-// (grande), el media kit va siempre en español y el panel interno no lo usa.
-const SIN_FLOTANTE = new Set(['Portada', 'MediaKit', 'Login', 'Conector', 'Metricas', 'Integraciones'])
+// (grande) y el panel interno no lo usa.
+const SIN_FLOTANTE = new Set(['Portada', 'Login', 'Conector', 'Metricas', 'Integraciones'])
 const mostrarFlotante = computed(() => !!route.name && !SIN_FLOTANTE.has(String(route.name)))
 
 watchEffect(() => {
@@ -21,7 +21,7 @@ watchEffect(() => {
 // ?lang=en para que un enlace copiado abra en inglés.
 watch([idioma, () => route.fullPath], () => {
   aplicarMetas(route)
-  if (typeof window === 'undefined' || route.name === 'MediaKit') return
+  if (typeof window === 'undefined') return
   const url = new URL(window.location.href)
   const tiene = url.searchParams.get('lang') === 'en'
   if (idioma.value === 'en' && !tiene) url.searchParams.set('lang', 'en')

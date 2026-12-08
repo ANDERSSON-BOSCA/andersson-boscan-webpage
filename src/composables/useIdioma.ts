@@ -6,7 +6,8 @@
  * - Se recuerda en localStorage y se puede forzar con ?lang=en / ?lang=es
  *   (así se comparte un enlace en inglés). No hay rutas /en/ porque
  *   vercel.json enumera las rutas de la SPA.
- * - El media kit queda siempre en español (forzarEspanol desde el router).
+ * - forzarEspanol (router) sirve para una página que deba ir solo en español;
+ *   hoy ninguna lo usa: desde el 8-dic-2026 el media kit también va en inglés.
  *
  * Uso en un componente:
  *   import { t, tx, enIngles } from '@/composables/useIdioma'

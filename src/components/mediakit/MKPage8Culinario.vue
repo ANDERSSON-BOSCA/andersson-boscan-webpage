@@ -5,25 +5,24 @@
 
     <div class="p8__inner">
       <div class="p8__left" ref="leftEl">
-        <div class="p8__badge">Andersson y Moni + Mónica · Ambos canales</div>
-        <h2 class="p8__title">CONTENIDO<br>CULINARIO</h2>
+        <div class="p8__badge">{{ t('Andersson y Moni + Mónica · Ambos canales', 'Andersson and Moni + Mónica · Both channels') }}</div>
+        <h2 class="p8__title">{{ t('CONTENIDO', 'CULINARY') }}<br>{{ t('CULINARIO', 'CONTENT') }}</h2>
         <p class="p8__desc">
-          Dos periodistas de investigación que también cocinan. Publicado simultáneamente en ambos canales.
-          Una marca, dos audiencias, más de un millón de reproducciones.
+          {{ t('Dos periodistas de investigación que también cocinan. Publicado simultáneamente en ambos canales. Una marca, dos audiencias, más de un millón de reproducciones.', 'Two investigative journalists who also cook. Published on both channels at once. One brand, two audiences, over a million views.') }}
         </p>
       </div>
 
       <div class="p8__right" ref="rightEl">
         <div class="p8__option" v-for="opt in options" :key="opt.label" :class="{ 'p8__option--gold': opt.gold }">
 
-          <div class="p8__opt-label" :style="opt.gold ? { color: 'var(--mk-gold)' } : {}">{{ opt.label }}</div>
+          <div class="p8__opt-label" :style="opt.gold ? { color: 'var(--mk-gold)' } : {}">{{ t(opt.label, opt.labelEn) }}</div>
           <div class="p8__opt-row">
-            <div class="p8__opt-desc">{{ opt.desc }}</div>
+            <div class="p8__opt-desc">{{ t(opt.desc, opt.descEn) }}</div>
           </div>
-          <div class="p8__opt-reach">{{ opt.reach }}</div>
+          <div class="p8__opt-reach">{{ t(opt.reach, opt.reachEn) }}</div>
         </div>
         <button class="p8__cta-btn" @click="openModal">
-          <i class="fa-solid fa-arrow-right"></i> Me interesa este formato
+          <i class="fa-solid fa-arrow-right"></i> {{ t('Me interesa este formato', 'I’m interested in this format') }}
         </button>
       </div>
     </div>
@@ -35,6 +34,7 @@ import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -47,13 +47,19 @@ const options = [
   {
     label: 'Opción A · Video único',
     desc: '1 video al mes con mención de marca. Publicado en ambos canales YT + TikTok.',
+    labelEn: 'Option A · Single video',
+    descEn: '1 video a month with a brand mention. Published on both channels, YT + TikTok.',
     reach: '+1M reproducciones totales promedio por video',
+    reachEn: '+1M total views on average per video',
     gold: false,
   },
   {
     label: 'Opción B · Paquete mensual · Mínimo 6 meses',
     desc: '2 videos al mes con mención de marca. Mayor exposición y presencia continua.',
+    labelEn: 'Option B · Monthly package · 6-month minimum',
+    descEn: '2 videos a month with a brand mention. More exposure and an always-on presence.',
     reach: '+2M reproducciones totales promedio al mes',
+    reachEn: '+2M total views on average per month',
     gold: true,
   },
 ]

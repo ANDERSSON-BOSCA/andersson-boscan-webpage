@@ -5,44 +5,46 @@
     <div class="mk-sep__ticker" aria-hidden="true">
       <div class="mk-sep__ticker-track">
         <!-- Two identical halves so translateX(-50%) loops seamlessly -->
-        <span v-for="n in 12" :key="`a${n}`">¿QUÉ MISMO HACEMOS?&nbsp;&nbsp;·&nbsp;&nbsp;</span>
-        <span v-for="n in 12" :key="`b${n}`">¿QUÉ MISMO HACEMOS?&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+        <span v-for="n in 12" :key="`a${n}`">{{ t('¿QUÉ MISMO HACEMOS?', 'WHAT DO WE REALLY DO?') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+        <span v-for="n in 12" :key="`b${n}`">{{ t('¿QUÉ MISMO HACEMOS?', 'WHAT DO WE REALLY DO?') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
       </div>
     </div>
 
     <!-- Main content -->
     <div class="mk-sep__inner">
       <h2 class="mk-sep__title" ref="titleEl">
-        <span class="mk-sep__word">¿Qué</span>
-        <span class="mk-sep__word">mismo</span>
-        <span class="mk-sep__word mk-sep__word--accent">hacemos?</span>
+        <span class="mk-sep__word">{{ t('¿Qué', 'What') }}</span>
+        <span class="mk-sep__word">{{ t('mismo', 'do we') }}</span>
+        <span class="mk-sep__word mk-sep__word--accent">{{ t('hacemos?', 'really do?') }}</span>
       </h2>
 
       <div class="mk-sep__tags" ref="tagsEl">
         <span class="mk-sep__tag" v-for="tag in tags" :key="tag.text" :class="tag.mod">
           <i :class="tag.icon" />
-          {{ tag.text }}
+          {{ t(tag.text, tag.en) }}
         </span>
       </div>
 
       <p class="mk-sep__body" ref="bodyEl">
-        El noticiero más viral de Ecuador — lunes a viernes en 5 plataformas.
-        Comerciales cinematográficos con IA, auspicio en Spotify, leads directos con Plan PYMES
-        y contenido culinario en ambos canales.
-        Todo desde <strong>88.7 millones</strong> de alcance mensual.
+        {{ t(
+          'El noticiero más viral de Ecuador — lunes a viernes en 5 plataformas. Comerciales cinematográficos con IA, auspicio en Spotify, leads directos con Plan PYMES y contenido culinario en ambos canales. Todo desde',
+          'Ecuador’s most viral newscast — Monday to Friday on 5 platforms. Cinematic AI commercials, Spotify sponsorship, direct leads with the SME Plan (Plan PYMES) and food content on both channels. All backed by'
+        ) }}
+        <strong>{{ t('88.7 millones', '88.7 million') }}</strong>
+        {{ t('de alcance mensual.', 'in monthly reach.') }}
       </p>
 
       <button class="mk-sep__cta" ref="ctaEl" @click="openModal">
         <i class="fa-solid fa-rocket"></i>
-        Quiero publicidad con ustedes
+        {{ t('Quiero publicidad con ustedes', 'Advertise with us') }}
       </button>
     </div>
 
     <!-- Bottom ticker (reverse) -->
     <div class="mk-sep__ticker mk-sep__ticker--reverse" aria-hidden="true">
       <div class="mk-sep__ticker-track">
-        <span v-for="n in 8" :key="`c${n}`">88M DE ALCANCE&nbsp;&nbsp;·&nbsp;&nbsp;LEADS REALES&nbsp;&nbsp;·&nbsp;&nbsp;COMERCIAL IA&nbsp;&nbsp;·&nbsp;&nbsp;PERIODISMO VIRAL&nbsp;&nbsp;·&nbsp;&nbsp;</span>
-        <span v-for="n in 8" :key="`d${n}`">88M DE ALCANCE&nbsp;&nbsp;·&nbsp;&nbsp;LEADS REALES&nbsp;&nbsp;·&nbsp;&nbsp;COMERCIAL IA&nbsp;&nbsp;·&nbsp;&nbsp;PERIODISMO VIRAL&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+        <span v-for="n in 8" :key="`c${n}`">{{ t('88M DE ALCANCE', '88M REACH') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('LEADS REALES', 'REAL LEADS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('COMERCIAL IA', 'AI COMMERCIALS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('PERIODISMO VIRAL', 'VIRAL JOURNALISM') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+        <span v-for="n in 8" :key="`d${n}`">{{ t('88M DE ALCANCE', '88M REACH') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('LEADS REALES', 'REAL LEADS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('COMERCIAL IA', 'AI COMMERCIALS') }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ t('PERIODISMO VIRAL', 'VIRAL JOURNALISM') }}&nbsp;&nbsp;·&nbsp;&nbsp;</span>
       </div>
     </div>
 
@@ -54,6 +56,7 @@ import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -66,11 +69,11 @@ const bodyEl  = ref<HTMLElement | null>(null)
 const ctaEl   = ref<HTMLElement | null>(null)
 
 const tags = [
-  { text: 'Periodismo Viral',    icon: 'fa-solid fa-newspaper',  mod: '' },
-  { text: 'Comercial con IA',    icon: 'fa-solid fa-robot',      mod: 'mk-sep__tag--accent' },
-  { text: 'Plan PYMES · Leads',  icon: 'fa-solid fa-bolt',       mod: '' },
-  { text: 'Podcast Spotify',     icon: 'fa-brands fa-spotify',   mod: '' },
-  { text: 'Contenido Culinario', icon: 'fa-solid fa-utensils',   mod: '' },
+  { text: 'Periodismo Viral',    en: 'Viral Journalism',  icon: 'fa-solid fa-newspaper',  mod: '' },
+  { text: 'Comercial con IA',    en: 'AI Commercials',    icon: 'fa-solid fa-robot',      mod: 'mk-sep__tag--accent' },
+  { text: 'Plan PYMES · Leads',  en: 'SME Plan · Leads',  icon: 'fa-solid fa-bolt',       mod: '' },
+  { text: 'Podcast Spotify',     en: 'Spotify Podcast',   icon: 'fa-brands fa-spotify',   mod: '' },
+  { text: 'Contenido Culinario', en: 'Food Content',      icon: 'fa-solid fa-utensils',   mod: '' },
 ]
 
 onMounted(() => {

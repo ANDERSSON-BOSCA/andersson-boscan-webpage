@@ -6,31 +6,33 @@
     </div>
 
     <div class="p2__content" ref="contentEl">
-      <div class="p2__label" ref="labelEl">Por qué las marcas los eligen</div>
+      <div class="p2__label" ref="labelEl">{{ t('Por qué las marcas los eligen', 'Why brands choose them') }}</div>
       <h2 class="p2__title" ref="titleEl">
-        EL PROGRAMA DE NOTICIAS<br>MÁS VIRAL<br>DE ECUADOR
+        {{ t('EL PROGRAMA DE NOTICIAS', 'THE MOST VIRAL') }}<br>{{ t('MÁS VIRAL', 'NEWS SHOW') }}<br>{{ t('DE ECUADOR', 'IN ECUADOR') }}
       </h2>
 
       <div class="p2__stats" ref="statsEl">
         <div class="p2__stat" v-for="stat in stats" :key="stat.num">
           <div class="p2__stat-n">{{ stat.num }}</div>
           <div class="p2__stat-body">
-            <div class="p2__stat-title">{{ stat.title }}</div>
-            <div class="p2__stat-sub">{{ stat.sub }}</div>
+            <div class="p2__stat-title">{{ t(stat.title, stat.titleEn) }}</div>
+            <div class="p2__stat-sub">{{ t(stat.sub, stat.subEn) }}</div>
           </div>
         </div>
       </div>
 
       <div class="p2__awards" ref="awardsEl">
-        <div class="p2__awards-label">Presencia</div>
+        <div class="p2__awards-label">{{ t('Presencia', 'Presence') }}</div>
         <div class="p2__awards-text">
-          Lunes a viernes en YouTube · Facebook · Instagram · TikTok · Spotify
-          · 22 episodios al mes, sin interrupciones, desde Toronto, Canadá
+          {{ t(
+            'Lunes a viernes en YouTube · Facebook · Instagram · TikTok · Spotify · 22 episodios al mes, sin interrupciones, desde Toronto, Canadá',
+            'Monday to Friday on YouTube · Facebook · Instagram · TikTok · Spotify · 22 episodes a month, never missing a beat, from Toronto, Canada'
+          ) }}
         </div>
       </div>
 
       <div class="p2__social-section" ref="socialEl">
-        <div class="p2__social-intro">Las redes hablan por ellos.</div>
+        <div class="p2__social-intro">{{ t('Las redes hablan por ellos.', 'Their numbers speak for themselves.') }}</div>
         <div class="p2__social-cards">
           <div class="p2__social-person">
             <div class="p2__social-name">Andersson Boscán</div>
@@ -61,6 +63,7 @@
 import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -75,17 +78,23 @@ const stats = [
   {
     num: '1.07M',
     title: 'Vistas por día solo en TikTok',
+    titleEn: 'Daily views on TikTok alone',
     sub: 'Con un 95.4% de audiencia recurrente. No es tráfico de paso: es una comunidad que vuelve todos los días.',
+    subEn: 'With a 95.4% returning audience. Not drive-by traffic: a community that comes back every single day.',
   },
   {
     num: '3.04M',
     title: 'Horas de reproducción en YouTube en 90 días',
+    titleEn: 'YouTube watch hours in 90 days',
     sub: 'Promedio de 20 minutos por vista, cuando la industria celebra 2. Audiencia que no salta, que termina lo que empieza.',
+    subEn: 'An average of 20 minutes per view, while the industry celebrates 2. An audience that doesn’t skip: they finish what they start.',
   },
   {
     num: '1.4M',
     title: 'Personas alcanzadas por día',
+    titleEn: 'People reached every day',
     sub: 'Sumando TikTok, YouTube y Facebook combinados — sin publicidad pagada.',
+    subEn: 'TikTok, YouTube and Facebook combined — with zero paid promotion.',
   },
 ]
 

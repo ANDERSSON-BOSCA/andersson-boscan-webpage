@@ -3,16 +3,16 @@
     <MKHeader :active-section="activeSection" />
 
     <!-- Navigation dots -->
-    <nav class="mk-nav" aria-label="Secciones">
+    <nav class="mk-nav" :aria-label="t('Secciones', 'Sections')">
       <button
         v-for="(page, i) in pages"
         :key="i"
         class="mk-nav__dot"
         :class="{ active: activeSection === i }"
-        :aria-label="page.label"
+        :aria-label="t(page.label, page.en)"
         @click="scrollTo(i)"
       >
-        <span class="mk-nav__tooltip">{{ page.label }}</span>
+        <span class="mk-nav__tooltip">{{ t(page.label, page.en) }}</span>
       </button>
     </nav>
 
@@ -35,6 +35,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { gsap } from 'gsap'
+import { t } from '@/composables/useIdioma'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 
@@ -58,16 +59,16 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 const activeSection = ref(0)
 
 const pages = [
-  { label: 'Portada' },
-  { label: 'Perfil' },
-  { label: 'Audiencia' },
-  { label: 'Plataformas' },
-  { label: 'Comercial IA' },
-  { label: 'Periodístico' },
-  { label: 'PYMEs' },
-  { label: 'Culinario' },
-  { label: 'Publicidad' },
-  { label: 'Contacto' },
+  { label: 'Portada', en: 'Cover' },
+  { label: 'Perfil', en: 'Profile' },
+  { label: 'Audiencia', en: 'Audience' },
+  { label: 'Plataformas', en: 'Platforms' },
+  { label: 'Comercial IA', en: 'AI commercial' },
+  { label: 'Periodístico', en: 'Journalism' },
+  { label: 'PYMEs', en: 'SMEs' },
+  { label: 'Culinario', en: 'Food' },
+  { label: 'Publicidad', en: 'Advertising' },
+  { label: 'Contacto', en: 'Contact' },
 ]
 
 function scrollTo(index: number) {

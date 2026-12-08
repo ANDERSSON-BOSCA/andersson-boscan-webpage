@@ -6,45 +6,49 @@
     <div class="p5__inner">
       <!-- IA Comercial -->
       <div class="p5__col p5__col--ia" ref="iaColEl">
-        <div class="p5__badge"><i class="fa-solid fa-robot"></i> El espacio estrella — solo 5 cupos</div>
-        <h2 class="p5__title">COMERCIAL IA<br>ULTRAREALISTA<br>EN EL PROGRAMA</h2>
+        <div class="p5__badge"><i class="fa-solid fa-robot"></i> {{ t('El espacio estrella — solo 5 cupos', 'The star spot — only 5 slots') }}</div>
+        <h2 class="p5__title">{{ t('COMERCIAL IA', 'ULTRAREALISTIC') }}<br>{{ t('ULTRAREALISTA', 'AI COMMERCIAL') }}<br>{{ t('EN EL PROGRAMA', 'ON THE SHOW') }}</h2>
         <p class="p5__body">
-          Nos encargamos de la idea creativa y de producir con IA un comercial cinematográfico con Moni y Boscán como protagonistas.
-          Tu marca frente a 500,000 personas todos los días en 5 plataformas simultáneas. Contrato mínimo de 6 meses.
+          {{ t(
+            'Nos encargamos de la idea creativa y de producir con IA un comercial cinematográfico con Moni y Boscán como protagonistas. Tu marca frente a 500,000 personas todos los días en 5 plataformas simultáneas. Contrato mínimo de 6 meses.',
+            'We handle the creative idea and produce a cinematic AI commercial starring Moni and Boscán. Your brand in front of 500,000 people every day across 5 platforms at once. 6-month minimum contract.'
+          ) }}
         </p>
         <ul class="p5__list">
-          <li>Producción completa del comercial con IA incluida</li>
-          <li>Distribución en YT · FB · IG · TikTok · Spotify cada día</li>
-          <li>22 episodios al mes · rotación diaria garantizada</li>
-          <li>Reporte mensual de alcance e impresiones</li>
-          <li>Solo 5 marcas simultáneas · exclusividad de categoría</li>
+          <li>{{ t('Producción completa del comercial con IA incluida', 'Full AI commercial production included') }}</li>
+          <li>{{ t('Distribución en YT · FB · IG · TikTok · Spotify cada día', 'Daily distribution on YT · FB · IG · TikTok · Spotify') }}</li>
+          <li>{{ t('22 episodios al mes · rotación diaria garantizada', '22 episodes a month · guaranteed daily rotation') }}</li>
+          <li>{{ t('Reporte mensual de alcance e impresiones', 'Monthly reach and impressions report') }}</li>
+          <li>{{ t('Solo 5 marcas simultáneas · exclusividad de categoría', 'Only 5 brands at a time · category exclusivity') }}</li>
         </ul>
         <button class="p5__cta-btn" @click="openModal">
-          <i class="fa-solid fa-arrow-right"></i> Solicitar propuesta
+          <i class="fa-solid fa-arrow-right"></i> {{ t('Solicitar propuesta', 'Request a proposal') }}
         </button>
-        <div class="p5__reach">~10M impresiones estimadas por mes</div>
-        <div class="p5__cupos"><i class="fa-solid fa-triangle-exclamation"></i> Solo quedan 5 cupos disponibles</div>
+        <div class="p5__reach">{{ t('~10M impresiones estimadas por mes', '~10M estimated impressions per month') }}</div>
+        <div class="p5__cupos"><i class="fa-solid fa-triangle-exclamation"></i> {{ t('Solo quedan 5 cupos disponibles', 'Only 5 slots left') }}</div>
       </div>
 
       <div class="p5__separator" ref="separatorEl"></div>
 
       <!-- Spotify -->
       <div class="p5__col p5__col--spotify" ref="spotifyColEl">
-        <div class="p5__badge p5__badge--gold"><i class="fa-brands fa-spotify"></i> Podcast Boscán · Patrocinador único</div>
-        <h2 class="p5__spotify-title">AUSPICIANTE EXCLUSIVO<br>DEL PODCAST BOSCÁN</h2>
+        <div class="p5__badge p5__badge--gold"><i class="fa-brands fa-spotify"></i> {{ t('Podcast Boscán · Patrocinador único', 'Boscán Podcast · Sole sponsor') }}</div>
+        <h2 class="p5__spotify-title">{{ t('AUSPICIANTE EXCLUSIVO', 'EXCLUSIVE SPONSOR') }}<br>{{ t('DEL PODCAST BOSCÁN', 'OF THE BOSCÁN PODCAST') }}</h2>
         <p class="p5__body">
-          Tu marca como único patrocinador de los 22 episodios mensuales en Spotify. Mención al inicio
-          de cada episodio. 85,000 oyentes que escuchan completo — 94,900 horas de consumo en los últimos 90 días.
+          {{ t(
+            'Tu marca como único patrocinador de los 22 episodios mensuales en Spotify. Mención al inicio de cada episodio. 85,000 oyentes que escuchan completo — 94,900 horas de consumo en los últimos 90 días.',
+            'Your brand as the sole sponsor of all 22 monthly episodes on Spotify. A mention at the top of every episode. 85,000 listeners who stay to the end — 94,900 hours listened in the last 90 days.'
+          ) }}
         </p>
         <ul class="p5__list">
-          <li>Mención exclusiva al inicio de cada episodio</li>
-          <li>Sin competencia — eres el único auspiciante del mes</li>
-          <li>+150K reproducciones mes verificadas</li>
+          <li>{{ t('Mención exclusiva al inicio de cada episodio', 'Exclusive mention at the top of every episode') }}</li>
+          <li>{{ t('Sin competencia — eres el único auspiciante del mes', 'No competition — you’re the only sponsor that month') }}</li>
+          <li>{{ t('+150K reproducciones mes verificadas', '150K+ verified plays a month') }}</li>
         </ul>
         <button class="p5__cta-btn p5__cta-btn--gold" @click="openModal">
-          <i class="fa-solid fa-arrow-right"></i> Solicitar propuesta
+          <i class="fa-solid fa-arrow-right"></i> {{ t('Solicitar propuesta', 'Request a proposal') }}
         </button>
-        <div class="p5__spotify-foot">85,000 oyentes que escuchan completo — 100,460 horas de consumo en 90 días</div>
+        <div class="p5__spotify-foot">{{ t('85,000 oyentes que escuchan completo — 100,460 horas de consumo en 90 días', '85,000 listeners who stay to the end — 100,460 hours listened in 90 days') }}</div>
       </div>
     </div>
   </section>
@@ -55,6 +59,7 @@ import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 

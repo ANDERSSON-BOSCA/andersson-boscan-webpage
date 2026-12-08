@@ -15,7 +15,7 @@
             </div>
             <div class="p4__bar-meta">
               <div class="p4__bar-n">{{ p.n }}</div>
-              <div class="p4__bar-l">{{ p.label }}</div>
+              <div class="p4__bar-l">{{ t(p.label, p.en) }}</div>
             </div>
           </div>
         </div>
@@ -40,7 +40,7 @@
             </div>
             <div class="p4__bar-meta">
               <div class="p4__bar-n">{{ p.n }}</div>
-              <div class="p4__bar-l">{{ p.label }}</div>
+              <div class="p4__bar-l">{{ t(p.label, p.en) }}</div>
             </div>
           </div>
         </div>
@@ -53,6 +53,7 @@
 import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -62,18 +63,18 @@ const rightEl   = ref<HTMLElement | null>(null)
 const dividerEl = ref<HTMLElement | null>(null)
 
 const platformsLeft = [
-  { name: 'TikTok',      n: '926K',  label: 'seguidores',   width: 100, icon: 'fa-brands fa-tiktok' },
-  { name: 'X (Twitter)', n: '404K',  label: 'verificado',   width: 44,  icon: 'fa-brands fa-x-twitter' },
-  { name: 'Facebook',    n: '289K',  label: 'seguidores',   width: 31,  icon: 'fa-brands fa-facebook' },
-  { name: 'YouTube',     n: '198K',  label: 'suscriptores', width: 21,  icon: 'fa-brands fa-youtube' },
-  { name: 'Instagram',   n: '190K',  label: 'seguidores',   width: 21,  icon: 'fa-brands fa-instagram' },
-  { name: 'Spotify',     n: '85K',   label: 'oyentes/mes',  width: 9,   icon: 'fa-brands fa-spotify' },
+  { name: 'TikTok',      n: '926K',  label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-tiktok' },
+  { name: 'X (Twitter)', n: '404K',  label: 'verificado',   en: 'verified',     width: 44,  icon: 'fa-brands fa-x-twitter' },
+  { name: 'Facebook',    n: '289K',  label: 'seguidores',   en: 'followers',    width: 31,  icon: 'fa-brands fa-facebook' },
+  { name: 'YouTube',     n: '198K',  label: 'suscriptores', en: 'subscribers',  width: 21,  icon: 'fa-brands fa-youtube' },
+  { name: 'Instagram',   n: '190K',  label: 'seguidores',   en: 'followers',    width: 21,  icon: 'fa-brands fa-instagram' },
+  { name: 'Spotify',     n: '85K',   label: 'oyentes/mes',  en: 'listeners/mo', width: 9,   icon: 'fa-brands fa-spotify' },
 ]
 
 const platformsRight = [
-  { name: 'Instagram', n: '114K', label: 'seguidores',   width: 100, icon: 'fa-brands fa-instagram' },
-  { name: 'TikTok',    n: '126K', label: 'seguidores',   width: 100, icon: 'fa-brands fa-tiktok' },
-  { name: 'Facebook',  n: '76K',  label: 'seguidores',   width: 67,  icon: 'fa-brands fa-facebook' },
+  { name: 'Instagram', n: '114K', label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-instagram' },
+  { name: 'TikTok',    n: '126K', label: 'seguidores',   en: 'followers',    width: 100, icon: 'fa-brands fa-tiktok' },
+  { name: 'Facebook',  n: '76K',  label: 'seguidores',   en: 'followers',    width: 67,  icon: 'fa-brands fa-facebook' },
 ]
 
 onMounted(() => {

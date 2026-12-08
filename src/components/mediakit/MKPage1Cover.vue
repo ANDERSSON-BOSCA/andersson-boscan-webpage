@@ -9,12 +9,12 @@
       <h1 class="p1__title" ref="titleEl">
         BOSCÁN<span class="amp"> &amp; </span><span class="moni">LA MONI</span>
       </h1>
-      <p class="p1__tagline" ref="taglineEl">"Cuento historias que otros no." — Boscán &amp; La Moni</p>
+      <p class="p1__tagline" ref="taglineEl">{{ t('"Cuento historias que otros no."', '“We tell the stories others won’t.”') }} — Boscán &amp; La Moni</p>
 
       <div class="p1__ctas" ref="ctasEl">
         <button class="p1__cta p1__cta--solid" @click="scrollToSection('form')">
           <i class="fa-solid fa-handshake"></i>
-          Quiero publicidad con ustedes
+          {{ t('Quiero publicidad con ustedes', 'Advertise with us') }}
         </button>
       </div>
 
@@ -31,13 +31,13 @@
           </div>
           <div class="p1__stat-body">
             <div class="p1__stat-n">{{ stat.number }}</div>
-            <div class="p1__stat-l">{{ stat.label }}</div>
+            <div class="p1__stat-l">{{ t(stat.label, stat.en) }}</div>
           </div>
         </div>
       </div>
 
       <div class="p1__foot" ref="footEl">
-        <div class="p1__byline">Periodismo · Investigación · Toronto, Canadá</div>
+        <div class="p1__byline">{{ t('Periodismo · Investigación · Toronto, Canadá', 'Journalism · Investigations · Toronto, Canada') }}</div>
         <div class="p1__emails">
           <span class="p1__email">andersson@otr.com.ec</span>
           <span class="p1__email">monica@otr.com.ec</span>
@@ -46,7 +46,7 @@
     </div>
 
     <div class="p1__scroll-hint" ref="scrollHintEl">
-      <span>Descubre más</span>
+      <span>{{ t('Descubre más', 'Discover more') }}</span>
       <div class="p1__scroll-line"></div>
     </div>
   </section>
@@ -58,6 +58,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 
@@ -80,11 +81,11 @@ function scrollToSection(target: 'perfil' | 'form') {
 }
 
 const stats = [
-  { number: '88.7M', label: 'Alcance mensual',   icon: 'fa-solid fa-globe' },
-  { number: '500K',  label: 'Reprod. diarias',   icon: 'fa-solid fa-play' },
-  { number: '926K',  label: 'TikTok AB',         icon: 'fa-brands fa-tiktok' },
-  { number: '404K',  label: 'X verificado',      icon: 'fa-brands fa-x-twitter' },
-  { number: '9',     label: 'Formatos de pauta', icon: 'fa-solid fa-layer-group' },
+  { number: '88.7M', label: 'Alcance mensual',   en: 'Monthly reach',     icon: 'fa-solid fa-globe' },
+  { number: '500K',  label: 'Reprod. diarias',   en: 'Daily plays',       icon: 'fa-solid fa-play' },
+  { number: '926K',  label: 'TikTok AB',         en: 'TikTok AB',         icon: 'fa-brands fa-tiktok' },
+  { number: '404K',  label: 'X verificado',      en: 'Verified on X',     icon: 'fa-brands fa-x-twitter' },
+  { number: '9',     label: 'Formatos de pauta', en: 'Ad formats',        icon: 'fa-solid fa-layer-group' },
 ]
 
 onMounted(() => {

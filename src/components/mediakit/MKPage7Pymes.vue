@@ -8,15 +8,13 @@
     <div class="p7__content" ref="contentEl">
       <div class="p7__badge-wrap" ref="badgeEl">
         <span class="p7__badge-dot"></span>
-        <span class="p7__label">Para PYMEs</span>
+        <span class="p7__label">{{ t('Para PYMEs', 'For SMBs') }}</span>
         <span class="p7__badge-sep">·</span>
-        <span class="p7__badge-sub">Resultado medible</span>
+        <span class="p7__badge-sub">{{ t('Resultado medible', 'Measurable results') }}</span>
       </div>
-      <h2 class="p7__title" ref="titleEl">PUBLICIDAD REAL<br><span class="p7__title-accent">LEADS REALES</span></h2>
+      <h2 class="p7__title" ref="titleEl">{{ t('PUBLICIDAD REAL', 'REAL ADVERTISING') }}<br><span class="p7__title-accent">{{ t('LEADS REALES', 'REAL LEADS') }}</span></h2>
       <p class="p7__body">
-        El único formato donde el cliente recibe contactos directos — no impresiones.
-        Andersson y Moni menciona tu marca en el Reel y pide comentar una palabra clave.
-        El comentario activa la automatización: cada persona recibe al instante un DM con el link de tu negocio.
+        {{ t('El único formato donde el cliente recibe contactos directos — no impresiones. Andersson y Moni menciona tu marca en el Reel y pide comentar una palabra clave. El comentario activa la automatización: cada persona recibe al instante un DM con el link de tu negocio.', 'The only format where you get direct contacts — not impressions. Andersson and Moni mention your brand in the Reel and ask viewers to comment a keyword. That comment triggers the automation: every person instantly gets a DM with a link to your business.') }}
       </p>
 
       <div class="p7__flow" ref="flowEl">
@@ -25,17 +23,17 @@
             <i :class="step.icon" class="p7__step-icon"></i>
           </div>
           <div class="p7__step-body">
-            <div class="p7__step-title">{{ step.title }}</div>
-            <div class="p7__step-sub">{{ step.sub }}</div>
+            <div class="p7__step-title">{{ t(step.title, step.titleEn) }}</div>
+            <div class="p7__step-sub">{{ t(step.sub, step.subEn) }}</div>
           </div>
           <div class="p7__step-connector" v-if="step.n !== '03'"></div>
         </div>
       </div>
 
       <div class="p7__cta-wrap" ref="priceWrapEl">
-        <div class="p7__reach">100K+ reproducciones · 200–500 leads directos · CPL de $3–$8 vs $15–$45 de Meta Ads</div>
+        <div class="p7__reach">{{ t('100K+ reproducciones · 200–500 leads directos · CPL de $3–$8 vs $15–$45 de Meta Ads', '100K+ views · 200–500 direct leads · $3–$8 CPL vs $15–$45 on Meta Ads') }}</div>
         <button class="p7__cta-btn" @click="openModal">
-          <i class="fa-solid fa-arrow-right"></i> Consultar disponibilidad
+          <i class="fa-solid fa-arrow-right"></i> {{ t('Consultar disponibilidad', 'Check availability') }}
         </button>
       </div>
     </div>
@@ -45,6 +43,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 const { openModal } = useLeadModal()
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -62,25 +61,33 @@ const steps = [
     n: '01',
     icon: 'fa-brands fa-instagram',
     title: 'Andersson y Moni menciona tu marca en el Reel',
+    titleEn: 'Andersson and Moni mention your brand in the Reel',
     sub: 'Pide a la audiencia comentar una palabra clave específica de tu campaña.',
+    subEn: 'They ask the audience to comment a keyword specific to your campaign.',
   },
   {
     n: '02',
     icon: 'fa-solid fa-bolt',
     title: 'El comentario activa la automatización',
+    titleEn: 'The comment triggers the automation',
     sub: 'Cada persona que comenta recibe al instante un DM automático con el link de tu negocio o WhatsApp.',
+    subEn: 'Everyone who comments instantly gets an automated DM with a link to your business or WhatsApp.',
   },
   {
     n: '03',
     icon: 'fa-brands fa-whatsapp',
     title: 'El lead llega directo a tu WhatsApp o sitio web',
+    titleEn: 'The lead lands straight in your WhatsApp or website',
     sub: 'Sin fricción. Tú recibes el contacto calificado — sin intermediarios.',
+    subEn: 'Zero friction. You get the qualified contact — no middlemen.',
   },
   {
     n: '04',
     icon: 'fa-solid fa-chart-bar',
     title: '200–500 leads directos por campaña',
+    titleEn: '200–500 direct leads per campaign',
     sub: 'CPL de $3–$8 vs $15–$45 del promedio de Meta Ads. Pagas por personas que ya quieren saber más.',
+    subEn: '$3–$8 CPL vs the $15–$45 Meta Ads average. You pay for people who already want to know more.',
   },
 ]
 

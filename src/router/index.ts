@@ -47,6 +47,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/MediaKitView.vue'),
     meta: {
       title: `Media Kit 2026 — Boscán & La Moni`,
+      titleEn: `Media Kit 2026 — Boscán & La Moni`,
+      descriptionEn: 'Official media kit of Andersson Boscán and Mónica Velásquez: audience, platforms and available advertising formats.',
       description: 'Media Kit oficial de Andersson Boscán y Mónica Velásquez: audiencia, plataformas y formatos de pauta disponibles.',
     },
   },
@@ -177,8 +179,8 @@ const setAttr = (selector: string, value: string) => {
  * actual. Se llama en cada navegación y cuando cambia el idioma (App.vue).
  */
 export function aplicarMetas(to: RouteLocationNormalized) {
-  // El media kit va siempre en español
-  forzarEspanol.value = to.name === 'MediaKit'
+  // Hoy ninguna página va forzada a español (el media kit ya está en inglés)
+  forzarEspanol.value = false
   const en = idioma.value === 'en'
 
   // Título por ruta, también en las tarjetas de compartir

@@ -4,24 +4,24 @@
     <div class="p10__overlay"></div>
 
     <div class="p10__content" ref="contentEl">
-      <div class="p10__label" ref="labelEl">Contacto comercial</div>
+      <div class="p10__label" ref="labelEl">{{ t('Contacto comercial', 'Business inquiries') }}</div>
       <h2 class="p10__title" ref="titleEl">
-        ¿TU MARCA QUIERE<br>LLEGAR A <span class="accent">MILLONES?</span>
+        {{ t('¿TU MARCA QUIERE', 'WANT YOUR BRAND') }}<br>{{ t('LLEGAR A', 'TO REACH') }} <span class="accent">{{ t('MILLONES?', 'MILLIONS?') }}</span>
       </h2>
       <div class="p10__rule" ref="ruleEl"></div>
 
       <button class="p10__cta-btn" @click="openModal">
         <i class="fa-solid fa-rocket"></i>
-        Comenzar mi campaña ahora
+        {{ t('Comenzar mi campaña ahora', 'Start my campaign now') }}
       </button>
       <router-link to="/precios" class="p10__precios-link">
-        <i class="fa-solid fa-table-list"></i> Ver tabla de tarifas completa
+        <i class="fa-solid fa-table-list"></i> {{ t('Ver tabla de tarifas completa', 'See the full rate card') }}
       </router-link>
 
       <div class="p10__emails" ref="emailsEl">
-        <p class="p10__emails-label">Escríbenos directamente</p>
+        <p class="p10__emails-label">{{ t('Escríbenos directamente', 'Email us directly') }}</p>
         <div class="p10__email-row" v-for="contact in contacts" :key="contact.who">
-          <div class="p10__email-who">{{ contact.who }}</div>
+          <div class="p10__email-who">{{ t(contact.who, contact.whoEn) }}</div>
           <a :href="`mailto:${contact.email}`" class="p10__email">
             <i class="fa-solid fa-envelope"></i>
             {{ contact.email }}
@@ -39,11 +39,11 @@
       </div>
 
       <div class="p10__sub" ref="subEl">
-        Tiempo de respuesta: 24–48 horas · Propuestas personalizadas disponibles
+        {{ t('Tiempo de respuesta: 24–48 horas · Propuestas personalizadas disponibles', 'Response time: 24–48 hours · Custom proposals available') }}
       </div>
 
       <div class="p10__footer-brand" ref="brandEl">
-        Andersson Boscán y Mónica Velásquez · Eurekaproductions · Media Kit 2026
+        {{ t('Andersson Boscán y Mónica Velásquez · Eurekaproductions · Media Kit 2026', 'Andersson Boscán and Mónica Velásquez · Eurekaproductions · Media Kit 2026') }}
       </div>
     </div>
   </section>
@@ -55,6 +55,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 
@@ -68,8 +69,8 @@ const subEl     = ref<HTMLElement | null>(null)
 const brandEl   = ref<HTMLElement | null>(null)
 
 const contacts = [
-  { who: 'Andersson y Moni', email: 'andersson@otr.com.ec' },
-  { who: 'Mónica',           email: 'monica@otr.com.ec' },
+  { who: 'Andersson y Moni', whoEn: 'Andersson and Moni', email: 'andersson@otr.com.ec' },
+  { who: 'Mónica',           whoEn: 'Mónica',             email: 'monica@otr.com.ec' },
 ]
 
 onMounted(() => {

@@ -4,9 +4,9 @@
       <div class="p3__hero-photo"></div>
       <div class="p3__hero-overlay"></div>
       <div class="p3__hero-text" ref="heroTextEl">
-        <div class="p3__eyebrow">Audiencia</div>
+        <div class="p3__eyebrow">{{ t('Audiencia', 'Audience') }}</div>
         <h2 class="p3__hero-title">
-          45 MILLONES DE VISTAS MENSUALES<br>LO QUE TU INVERSIÓN ALCANZA
+          {{ t('45 MILLONES DE VISTAS MENSUALES', '45 MILLION VIEWS A MONTH') }}<br>{{ t('LO QUE TU INVERSIÓN ALCANZA', 'THAT’S WHAT YOUR INVESTMENT REACHES') }}
         </h2>
       </div>
     </div>
@@ -15,8 +15,8 @@
       <div class="p3__card" v-for="card in cards" :key="card.label">
         <i :class="card.icon" class="p3__card-icon"></i>
         <div class="p3__card-n">{{ card.number }}</div>
-        <div class="p3__card-l">{{ card.label }}</div>
-        <div class="p3__card-s">{{ card.sub }}</div>
+        <div class="p3__card-l">{{ t(card.label, card.labelEn) }}</div>
+        <div class="p3__card-s">{{ t(card.sub, card.subEn) }}</div>
         <div class="p3__card-rule"></div>
       </div>
     </div>
@@ -27,6 +27,7 @@
 import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -35,12 +36,12 @@ const heroTextEl = ref<HTMLElement | null>(null)
 const gridEl     = ref<HTMLElement | null>(null)
 
 const cards = [
-  { number: '1.07M',  label: 'Vistas/día TikTok',        sub: '95.4% audiencia recurrente · pico de 3.6M en un solo día.', icon: 'fa-brands fa-tiktok' },
-  { number: '100K',   label: 'Vistas/día YouTube',        sub: 'CTR del 9.93% · promedio de 20 min por vista. Audiencia que termina lo que empieza.', icon: 'fa-brands fa-youtube' },
-  { number: '317K',   label: 'Espectadores/día Facebook', sub: '1.55M interacciones en 65 días.', icon: 'fa-brands fa-facebook' },
-  { number: '47.5K',  label: 'Clics directos Instagram',  sub: 'Clics directos en enlace en 65 días. Tráfico real.', icon: 'fa-brands fa-instagram' },
-  { number: '100K+',  label: 'Horas en Spotify / 90 días',sub: '100,460 horas de consumo — escuchan completo. 85,000 oyentes.', icon: 'fa-brands fa-spotify' },
-  { number: '+390K',  label: 'Nuevos seguidores / 90 días',sub: 'En todas las plataformas combinadas — sin publicidad pagada.', icon: 'fa-solid fa-users' },
+  { number: '1.07M',  label: 'Vistas/día TikTok',        labelEn: 'TikTok views/day',          sub: '95.4% audiencia recurrente · pico de 3.6M en un solo día.', subEn: '95.4% returning audience · peak of 3.6M in a single day.', icon: 'fa-brands fa-tiktok' },
+  { number: '100K',   label: 'Vistas/día YouTube',        labelEn: 'YouTube views/day',         sub: 'CTR del 9.93% · promedio de 20 min por vista. Audiencia que termina lo que empieza.', subEn: '9.93% CTR · 20 min average per view. An audience that finishes what it starts.', icon: 'fa-brands fa-youtube' },
+  { number: '317K',   label: 'Espectadores/día Facebook', labelEn: 'Facebook viewers/day',      sub: '1.55M interacciones en 65 días.', subEn: '1.55M interactions in 65 days.', icon: 'fa-brands fa-facebook' },
+  { number: '47.5K',  label: 'Clics directos Instagram',  labelEn: 'Instagram direct clicks',   sub: 'Clics directos en enlace en 65 días. Tráfico real.', subEn: 'Direct link clicks in 65 days. Real traffic.', icon: 'fa-brands fa-instagram' },
+  { number: '100K+',  label: 'Horas en Spotify / 90 días',labelEn: 'Spotify hours / 90 days',   sub: '100,460 horas de consumo — escuchan completo. 85,000 oyentes.', subEn: '100,460 hours listened — they stay to the end. 85,000 listeners.', icon: 'fa-brands fa-spotify' },
+  { number: '+390K',  label: 'Nuevos seguidores / 90 días',labelEn: 'New followers / 90 days',  sub: 'En todas las plataformas combinadas — sin publicidad pagada.', subEn: 'Across all platforms combined — with zero paid promotion.', icon: 'fa-solid fa-users' },
 ]
 
 onMounted(() => {

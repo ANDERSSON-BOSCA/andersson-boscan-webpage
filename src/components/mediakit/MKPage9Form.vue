@@ -6,22 +6,22 @@
       <video class="pf__video" :src="videoSrc" autoplay muted loop playsinline />
       <div class="pf__video-overlay" ref="overlayEl"></div>
       <div class="pf__video-text" ref="videoTextEl">
-        <div class="pf__eyebrow">TRABAJA CON NOSOTROS</div>
+        <div class="pf__eyebrow">{{ t('TRABAJA CON NOSOTROS', 'WORK WITH US') }}</div>
         <h2 class="pf__video-headline">
-          TU MARCA, NUESTRA<br>
-          <span>AUDIENCIA</span>
+          {{ t('TU MARCA, NUESTRA', 'YOUR BRAND, OUR') }}<br>
+          <span>{{ t('AUDIENCIA', 'AUDIENCE') }}</span>
         </h2>
-        <p class="pf__video-sub">88.7M de alcance mensual te esperan</p>
+        <p class="pf__video-sub">{{ t('88.7M de alcance mensual te esperan', '88.7M monthly reach is waiting for you') }}</p>
       </div>
     </div>
 
     <!-- ── CTA SECTION ───────────────────────────────────────── -->
     <div class="pf__cta-section" ref="ctaSectionEl">
-      <p class="pf__cta-sub">Tu marca frente a 88.7 millones de personas al mes.</p>
-      <h2 class="pf__cta-title">¿HABLAMOS DE TU<br><span>PRÓXIMA CAMPAÑA?</span></h2>
+      <p class="pf__cta-sub">{{ t('Tu marca frente a 88.7 millones de personas al mes.', 'Your brand in front of 88.7 million people a month.') }}</p>
+      <h2 class="pf__cta-title">{{ t('¿HABLAMOS DE TU', 'SHALL WE TALK ABOUT') }}<br><span>{{ t('PRÓXIMA CAMPAÑA?', 'YOUR NEXT CAMPAIGN?') }}</span></h2>
       <button class="pf__cta-btn" @click="openModal">
         <i class="fa-solid fa-handshake"></i>
-        Quiero publicitar con Boscán &amp; La Moni
+        {{ t('Quiero publicitar con Boscán & La Moni', 'I want to advertise with Boscán & La Moni') }}
       </button>
     </div>
 
@@ -34,6 +34,7 @@ import videoSrc from '@/assets/videos/andersonvideo.mp4'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -114,7 +115,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  triggers.forEach(t => t.kill())
+  triggers.forEach(tr => tr.kill())
 })
 </script>
 

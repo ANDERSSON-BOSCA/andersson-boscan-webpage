@@ -6,33 +6,32 @@
     </div>
 
     <div class="p6__content" ref="contentEl">
-      <div class="p6__eyebrow">Contenido periodístico</div>
-      <h2 class="p6__title" ref="titleEl">FORMATOS<br>EDITORIALES</h2>
+      <div class="p6__eyebrow">{{ t('Contenido periodístico', 'Journalistic content') }}</div>
+      <h2 class="p6__title" ref="titleEl">{{ t('FORMATOS', 'EDITORIAL') }}<br>{{ t('EDITORIALES', 'FORMATS') }}</h2>
 
       <div class="p6__formats" ref="formatsEl">
         <!-- Star format -->
         <div class="p6__format p6__format--star">
           <div class="p6__format-head">
-            <div class="p6__format-tag">Formato más solicitado · ~500K reproducciones</div>
+            <div class="p6__format-tag">{{ t('Formato más solicitado · ~500K reproducciones', 'Most requested format · ~500K views') }}</div>
           </div>
-          <div class="p6__format-title">Diario de Boscán para la Marca</div>
+          <div class="p6__format-title">{{ t('Diario de Boscán para la Marca', 'Diario de Boscán for Your Brand') }}</div>
           <div class="p6__format-desc">
-            El viral diario intro de Andersson relata una historia donde tu marca aparece integrada
-            con naturalidad, siempre rotulada como contenido pagado.
+            {{ t('El viral diario intro de Andersson relata una historia donde tu marca aparece integrada con naturalidad, siempre rotulada como contenido pagado.', 'Andersson’s viral daily intro tells a story where your brand fits in naturally, always labeled as paid content.') }}
           </div>
         </div>
 
         <div class="p6__format" v-for="fmt in formats" :key="fmt.tag">
           <div class="p6__format-head">
-            <div class="p6__format-tag">{{ fmt.tag }}</div>
+            <div class="p6__format-tag">{{ t(fmt.tag, fmt.tagEn) }}</div>
           </div>
-          <div class="p6__format-title">{{ fmt.title }}</div>
-          <div class="p6__format-desc">{{ fmt.desc }}</div>
+          <div class="p6__format-title">{{ t(fmt.title, fmt.titleEn) }}</div>
+          <div class="p6__format-desc">{{ t(fmt.desc, fmt.descEn) }}</div>
         </div>
       </div>
 
       <button class="p6__cta-btn" @click="openModal">
-        <i class="fa-solid fa-arrow-right"></i> Solicitar propuesta editorial
+        <i class="fa-solid fa-arrow-right"></i> {{ t('Solicitar propuesta editorial', 'Request an editorial proposal') }}
       </button>
     </div>
   </section>
@@ -43,6 +42,7 @@ import { ref, onMounted } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLeadModal } from '@/composables/useLeadModal'
+import { t } from '@/composables/useIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -53,18 +53,27 @@ const titleEl   = ref<HTMLElement | null>(null)
 const formats = [
   {
     tag: 'TikTok patrocinado · 926K seguidores',
+    tagEn: 'Sponsored TikTok · 926K followers',
     title: 'TikTok Patrocinado',
+    titleEn: 'Sponsored TikTok',
     desc: 'Video 30–90 seg. Audiencia 18–35 años. Mayor viralidad de todo el portafolio. Guion desarrollado por nuestro equipo y aprobado por el tuyo.',
+    descEn: '30–90 sec video. Audience aged 18–35. The most viral format in our portfolio. Script written by our team and approved by yours.',
   },
   {
     tag: 'YouTube · Video Dedicado',
+    tagEn: 'YouTube · Dedicated Video',
     title: 'Video Dedicado YouTube',
+    titleEn: 'Dedicated YouTube Video',
     desc: 'Video completo en el que explicamos algo a la audiencia, alineado a los valores de la marca.',
+    descEn: 'A full video where we explain something to our audience, aligned with your brand’s values.',
   },
   {
     tag: 'Instagram · Facebook · X',
+    tagEn: 'Instagram · Facebook · X',
     title: 'Mención Stories',
+    titleEn: 'Stories Mention',
     desc: 'Recomendamos tu producto o servicio si se ajusta a nuestra audiencia. Orgánico, creíble y directo.',
+    descEn: 'We recommend your product or service if it’s a fit for our audience. Organic, credible and direct.',
   },
 ]
 
