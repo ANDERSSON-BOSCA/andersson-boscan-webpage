@@ -38,6 +38,8 @@ a{color:var(--rojo)}
 .bajada{padding:1.5rem;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem}
 .bajada p{color:#fff;font-size:1.125rem;max-width:26rem;text-shadow:0 1px 12px rgba(40,20,8,.6)}
 .boton{display:inline-flex;align-items:center;gap:.5rem;background:var(--rojo);color:#fff;text-decoration:none;font-weight:600;font-size:1.0625rem;padding:1rem 1.6rem;border-radius:999px;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,background .15s}
+.acciones{display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.aun{color:#fff;font-weight:600;font-size:.9375rem;text-shadow:0 1px 10px rgba(40,20,8,.7)}
 .boton:hover{transform:translateY(-1px);background:#7a1619}
 
 /* Lo que te llega */
@@ -103,7 +105,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 footer{text-align:center;padding:2rem 1rem 3rem;font-size:.875rem;color:var(--gris)}
 footer a{color:var(--gris)}
 
-@media (max-width:760px){
+@media (max-width:760px), (max-aspect-ratio:1/1){
   .poster picture img{object-position:50% 100%}
   .poster::before{background:linear-gradient(180deg,rgba(52,30,16,.62) 0%,rgba(52,30,16,.3) 26%,rgba(52,30,16,0) 42%,rgba(52,30,16,0) 58%,rgba(40,22,12,.82) 84%,rgba(40,22,12,.9) 100%)}
   .titulo h1{font-size:clamp(2rem,min(12.5vw,5.8vh),4.4rem)}
@@ -112,6 +114,14 @@ footer a{color:var(--gris)}
   .titulo{margin-top:0}
   .bajada{flex-direction:column;align-items:stretch}
   .bajada .boton{justify-content:center}
+  .acciones{align-items:stretch}
+  .aun{text-align:center}
+}
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+  .poster picture img{object-position:50% 12%}
+  .titulo h1{font-size:clamp(2.6rem,min(9vw,6.5vh),6rem)}
+}
+@media (max-width:760px){
   .cosas{grid-template-columns:1fr;gap:2.5rem}
   .cosa.grande{grid-row:auto}
   .llega{padding-top:3.5rem}
@@ -123,14 +133,14 @@ footer a{color:var(--gris)}
 
 <header class="poster">
   <picture>
-    <source media="(max-width:760px)" srcset="/comunidad/escena-vertical.webp">
+    <source media="(max-width:760px), (max-aspect-ratio:1/1)" srcset="/comunidad/escena-vertical.webp">
     <img src="/comunidad/escena.webp" alt="Andersson y la Moni en una mesa junto a la ventana, con una carta sellada con lacre rojo" fetchpriority="high">
   </picture>
   <a class="marca" href="/"><img src="/comunidad/boina-tinta.webp" alt="">Boscán &amp; La Moni</a>
   <div class="titulo"><p class="ante">Solo para suscriptores de pago</p><h1>Déjanos tu contacto</h1></div>
   <div class="bajada">
     <p>Si pagas tu suscripción o membresía en YouTube, Facebook, Instagram o TikTok, queremos estar en contacto contigo. Son dos minutos.</p>
-    <a class="boton" href="#carta">Dejar mis datos ↓</a>
+    <div class="acciones"><a class="boton" href="#carta">Dejar mis datos ↓</a><a class="aun" href="#carta" data-no>¿Todavía no eres suscriptor? Así te unes</a></div>
   </div>
 </header>
 
@@ -170,14 +180,16 @@ footer a{color:var(--gris)}
     </fieldset>
 
     <div class="todavia" id="todavia">
-      <h3>Este espacio es para quienes ya nos sostienen</h3>
-      <p>Las cartas de cumpleaños y los sorteos son para los suscriptores de pago. Si quieres ser parte, te puedes unir aquí:</p>
+      <h3>Así te haces suscriptor</h3>
       <div class="unirse">
         <a class="boton" href="https://www.youtube.com/@anderssonboscan/join" target="_blank" rel="noopener">Hazte miembro en YouTube</a>
         <a class="boton" href="https://www.facebook.com/AnderssonBoscan/subscribe/" target="_blank" rel="noopener">Suscríbete en Facebook</a>
+        <a class="boton claro" href="https://www.instagram.com/anderssonboscan/" target="_blank" rel="noopener">Instagram</a>
+        <a class="boton claro" href="https://www.tiktok.com/@anderssonboscan" target="_blank" rel="noopener">TikTok</a>
       </div>
-      <p class="apps">En <a href="https://www.instagram.com/anderssonboscan/" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@anderssonboscan" target="_blank" rel="noopener">TikTok</a>: en la app, entra al perfil de Andersson y toca Suscribirse.</p>
-      <p>Y mientras tanto, entra a nuestro canal de WhatsApp: ahí te contamos lo que pasa cada día.</p>
+      <p class="apps">En Instagram y TikTok se hace desde la app: entra al perfil de Andersson y toca Suscribirse.</p>
+      <p>Cuando ya seas suscriptor, vuelve aquí, marca “Sí” y déjanos tus datos para la carta de cumpleaños y los sorteos.</p>
+      <p>Mientras tanto, entra a nuestro canal de WhatsApp: ahí te contamos lo que pasa cada día.</p>
       <a class="boton claro" href="https://whatsapp.com/channel/0029VbCnXlvIiRokTGV8HS3o" target="_blank" rel="noopener">Entrar al canal de WhatsApp</a>
     </div>
 
@@ -303,6 +315,7 @@ footer a{color:var(--gris)}
     return ok;
   }
   document.querySelectorAll('[name=pago]').forEach(function(r){r.addEventListener('change',function(){var si=r.value==='si';f.hidden=!si;caja.classList.toggle('no-pago',!si);if(si)document.getElementById('nombre').focus({preventScroll:true})})});
+  document.querySelectorAll('[data-no]').forEach(function(a){a.addEventListener('click',function(){var r=document.querySelector('[name=pago][value=no]');r.checked=true;r.dispatchEvent(new Event('change'))})});
   f.addEventListener('input',function(e){var c=e.target.closest('.campo');if(c&&c.classList.contains('mal'))chequear()});
   f.addEventListener('submit',function(e){
     if(!chequear()){e.preventDefault();return}
