@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suscriptores: déjanos tu contacto · Boscán y la Moni</title>
-<meta name="description" content="Si eres suscriptor de Boscán y la Moni, déjanos tu contacto: cartas de cumpleaños, sorteos y avisos.">
+<title>Suscriptores de pago: déjanos tu contacto · Boscán y la Moni</title>
+<meta name="description" content="Si eres suscriptor de Boscán y la Moni, déjanos tu contacto: una carta firmada por los dos en tu cumpleaños, los sorteos y lo nuevo antes que nadie.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://boscanymoni.com/comunidad">
 <meta property="og:title" content="Si eres suscriptor, déjanos tu contacto">
@@ -12,29 +12,305 @@
 <meta property="og:image" content="https://boscanymoni.com/comunidad/compartir.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F2ED">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
 <style>
-:root{--crema:#F4F2ED;--rojo:#8E1B1E;--tinta:#0A0A0A;--gris:#6B665E}
-*{box-sizing:border-box;margin:0}
-body{background:var(--crema);color:var(--tinta);font-family:'IBM Plex Sans',system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem}
-main{max-width:34rem;text-align:center}
-h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(2.4rem,9vw,3.6rem);line-height:1.02;text-transform:uppercase;color:var(--rojo);margin-bottom:1.25rem}
-p{font-size:1.125rem;line-height:1.55;margin-bottom:1rem}
-.boton{display:inline-block;margin-top:.75rem;background:var(--rojo);color:var(--crema);text-decoration:none;font-weight:600;font-size:1.125rem;padding:1rem 1.75rem;border-radius:.5rem}
-.chico{font-size:.875rem;color:var(--gris);margin-top:1.5rem}
+:root{--crema:#F4F2ED;--papel:#FBF8F1;--rojo:#8E1B1E;--tinta:#1C1814;--gris:#6B665E;--linea:#D9D2C4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--crema);color:var(--tinta);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--rojo)}
+
+/* Póster */
+.poster{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#d9cbb4}
+.poster picture,.poster picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%}
+.poster::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(52,30,16,.62) 0%,rgba(52,30,16,.34) 30%,rgba(52,30,16,0) 52%,rgba(52,30,16,0) 70%,rgba(52,30,16,.7) 100%)}
+.poster>*{position:relative;z-index:2}
+.poster>picture{position:absolute;z-index:0}
+.marca{display:flex;align-items:center;gap:.6rem;padding:1.25rem 1.5rem;color:#fff;font-weight:600;font-size:.9375rem;letter-spacing:.02em;text-decoration:none}
+.marca img{width:2.1rem;height:auto;filter:brightness(0) invert(1)}
+.titulo{padding:0 1.5rem;margin-top:.5rem;flex:1}
+.titulo h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;color:#fff;font-size:clamp(2.6rem,min(7vw,10.5vh),8rem);line-height:1.06;letter-spacing:.005em;max-width:none;text-shadow:0 2px 24px rgba(40,20,8,.35)}
+.ante{color:#fff;font-weight:600;font-size:clamp(1.05rem,1.6vw,1.4rem);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem;text-shadow:0 1px 12px rgba(40,20,8,.5)}
+.bajada{padding:1.5rem;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem}
+.bajada p{color:#fff;font-size:1.125rem;max-width:26rem;text-shadow:0 1px 12px rgba(40,20,8,.6)}
+.boton{display:inline-flex;align-items:center;gap:.5rem;background:var(--rojo);color:#fff;text-decoration:none;font-weight:600;font-size:1.0625rem;padding:1rem 1.6rem;border-radius:999px;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,background .15s}
+.boton:hover{transform:translateY(-1px);background:#7a1619}
+
+/* Lo que te llega */
+.llega{max-width:68rem;margin:0 auto;padding:5rem 1.5rem 3rem}
+.llega h2,.form h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.2rem,7vw,3.6rem);line-height:1;color:var(--tinta);margin-bottom:2.5rem}
+.cosas{display:grid;grid-template-columns:1.3fr 1fr;gap:3rem 4rem;align-items:start}
+.cosa .num{font-family:Anton,Impact,sans-serif;color:var(--rojo);font-size:1rem;letter-spacing:.12em}
+.cosa h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.05;margin:.3rem 0 .6rem}
+.cosa p{color:#3b352e;max-width:30rem}
+.cosa.grande{grid-row:span 2;border-top:3px solid var(--rojo);padding-top:1.5rem}
+.cosa.grande h3{font-size:clamp(2rem,5.5vw,3rem)}
+.cosa.grande .cita{font-family:'IBM Plex Serif',serif;font-style:italic;font-size:1.25rem;line-height:1.45;color:var(--tinta);margin-top:1.5rem;padding-left:1.1rem;border-left:2px solid var(--linea)}
+.cosa.chica{border-top:1px solid var(--linea);padding-top:1.25rem}
+
+/* Formulario como carta */
+.form{padding:2rem 1rem 5rem}
+.carta{max-width:44rem;margin:0 auto;background:var(--papel);border-radius:.25rem;box-shadow:0 1px 0 var(--linea),0 24px 60px -30px rgba(60,40,20,.35);padding:3rem clamp(1.25rem,5vw,3.5rem) 2.5rem;position:relative}
+.carta::before{content:"";position:absolute;top:-1.1rem;right:2.2rem;width:2.6rem;height:2.6rem;border-radius:50%;background:radial-gradient(circle at 38% 35%,#b3302f,#8E1B1E 55%,#6a1214);box-shadow:0 3px 8px rgba(80,10,10,.35)}
+.carta .saludo{font-family:'IBM Plex Serif',serif;font-style:italic;font-size:1.25rem;margin-bottom:2rem;color:#3b352e}
+.campo{margin-bottom:1.6rem}
+.campo>label,.campo>legend{display:block;font-weight:600;font-size:.9375rem;margin-bottom:.45rem}
+.campo .ayuda{font-weight:400;color:var(--gris);font-size:.875rem}
+fieldset{border:0}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:1.0625rem;color:var(--tinta);background:transparent;border:0;border-bottom:1.5px solid #bfb6a5;padding:.55rem .1rem;border-radius:0;outline:none;transition:border-color .15s}
+textarea{border:1.5px solid #bfb6a5;border-radius:.3rem;padding:.7rem;min-height:6.5rem;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--rojo)}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gris) 50%),linear-gradient(135deg,var(--gris) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 9px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:1.6rem}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.fecha{display:grid;grid-template-columns:6rem 1fr;gap:1rem;max-width:22rem}
+.redes{display:flex;flex-wrap:wrap;gap:.6rem}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-block;padding:.55rem 1.1rem;border:1.5px solid #bfb6a5;border-radius:999px;font-weight:500;transition:all .15s}
+.chip input:checked+span{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.chip input:focus-visible+span{outline:2px solid var(--rojo);outline-offset:2px}
+.campo>label.opcion{display:flex;font-weight:400;font-size:1rem;margin-bottom:0;}
+.opcion{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem 0;cursor:pointer}
+.opcion input{accent-color:var(--rojo);width:1.15rem;height:1.15rem;margin-top:.2rem;flex:none}
+.opcionales{margin:2.2rem 0 1.4rem;font-family:'IBM Plex Serif',serif;font-style:italic;color:var(--gris)}
+.error{color:var(--rojo);font-size:.875rem;margin-top:.35rem;display:none}
+.mal .error{display:block}
+.enviar{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
+.firmas{display:flex;gap:1.5rem;align-items:flex-end;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--linea)}
+.firmas img{height:3.2rem;width:auto}
+.firmas small{display:block;font-size:.8125rem;color:var(--gris);margin-top:.2rem}
+.privado{font-size:.875rem;color:var(--gris);margin-top:1.25rem}
+
+/* Gracias */
+.todavia{display:none;margin-top:.5rem}
+.todavia h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.05;margin-bottom:.8rem}
+.todavia p{margin-bottom:1rem}
+.unirse{display:flex;flex-wrap:wrap;gap:.7rem;margin-bottom:.9rem}
+.todavia .apps{font-size:.9375rem;color:var(--gris);margin-bottom:1.6rem}
+.boton.claro{background:transparent;color:var(--rojo);border:1.5px solid var(--rojo)}
+.no-pago .todavia{display:block}
+.gracias{display:none;text-align:center;padding:1rem 0}
+.gracias h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.6rem,9vw,4.2rem);line-height:.98;color:var(--rojo);margin-bottom:1.2rem}
+.gracias p{max-width:30rem;margin:0 auto 1rem;font-size:1.125rem}
+.gracias .firmas{justify-content:center;border:0}
+.listo .gracias{display:block}
+.listo form,.listo .saludo,.listo #t-form,.listo #g-pago{display:none}
+
+footer{text-align:center;padding:2rem 1rem 3rem;font-size:.875rem;color:var(--gris)}
+footer a{color:var(--gris)}
+
+@media (max-width:760px){
+  .poster picture img{object-position:50% 100%}
+  .poster::before{background:linear-gradient(180deg,rgba(52,30,16,.62) 0%,rgba(52,30,16,.3) 26%,rgba(52,30,16,0) 42%,rgba(52,30,16,0) 58%,rgba(40,22,12,.82) 84%,rgba(40,22,12,.9) 100%)}
+  .titulo h1{font-size:clamp(2rem,min(12.5vw,5.8vh),4.4rem)}
+  .ante{font-size:.85rem;letter-spacing:.05em}
+  .marca{padding:1rem 1.5rem .75rem}
+  .titulo{margin-top:0}
+  .bajada{flex-direction:column;align-items:stretch}
+  .bajada .boton{justify-content:center}
+  .cosas{grid-template-columns:1fr;gap:2.5rem}
+  .cosa.grande{grid-row:auto}
+  .llega{padding-top:3.5rem}
+  .dos{grid-template-columns:1fr;gap:0}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Si eres suscriptor, déjanos tu contacto</h1>
-<p>Si nos apoyas en YouTube, Facebook, Instagram o TikTok, queremos poder escribirte: para tu cumpleaños, con una carta firmada por la Moni y por mí, para los sorteos y para contarte primero lo que preparamos.</p>
-<p>Son dos minutos.</p>
-<a class="boton" href="https://docs.google.com/forms/d/e/1FAIpQLSdtX1TvY9KsPnu8UwIzQfmT7ov2jJtP9jOa9nRNsJLprMAqBw/viewform">Dejar mis datos</a>
-<p class="chico">Tus datos solo los vemos nosotros dos.</p>
-</main>
-<script>location.replace('https://docs.google.com/forms/d/e/1FAIpQLSdtX1TvY9KsPnu8UwIzQfmT7ov2jJtP9jOa9nRNsJLprMAqBw/viewform')</script>
+
+<header class="poster">
+  <picture>
+    <source media="(max-width:760px)" srcset="/comunidad/escena-vertical.webp">
+    <img src="/comunidad/escena.webp" alt="Andersson y la Moni en una mesa junto a la ventana, con una carta sellada con lacre rojo" fetchpriority="high">
+  </picture>
+  <a class="marca" href="/"><img src="/comunidad/boina-tinta.webp" alt="">Boscán &amp; La Moni</a>
+  <div class="titulo"><p class="ante">Solo para suscriptores de pago</p><h1>Déjanos tu contacto</h1></div>
+  <div class="bajada">
+    <p>Si pagas tu suscripción o membresía en YouTube, Facebook, Instagram o TikTok, queremos estar en contacto contigo. Son dos minutos.</p>
+    <a class="boton" href="#carta">Dejar mis datos ↓</a>
+  </div>
+</header>
+
+<section class="llega" aria-labelledby="t-llega">
+  <h2 id="t-llega">Lo que te va a llegar</h2>
+  <div class="cosas">
+    <article class="cosa grande">
+      <div class="num">01</div>
+      <h3>Una carta en tu cumpleaños</h3>
+      <p>Escrita para ti y firmada por los dos. Te llega el día que es, no una semana después.</p>
+      <p class="cita">Nos sostienes todos los meses. Lo mínimo es acordarnos de tu día.</p>
+    </article>
+    <article class="cosa chica">
+      <div class="num">02</div>
+      <h3>Los sorteos</h3>
+      <p>Cuando sorteamos algo entre los suscriptores, necesitamos encontrarte. Con tu contacto, si sales, te escribimos ese mismo día.</p>
+    </article>
+    <article class="cosa chica">
+      <div class="num">03</div>
+      <h3>Lo nuevo, antes que nadie</h3>
+      <p>Lo que estamos preparando te lo contamos primero a ti, antes de que salga en redes.</p>
+    </article>
+  </div>
+</section>
+
+<section class="form" id="carta" aria-labelledby="t-form">
+  <div class="carta" id="caja">
+    <h2 id="t-form">Cuéntanos quién eres</h2>
+    <p class="saludo">Querido suscriptor, querida suscriptora: esto es lo que necesitamos para escribirte.</p>
+
+    <fieldset class="campo" id="g-pago">
+      <legend>¿Eres suscriptor de pago de Boscán y la Moni?</legend>
+      <div class="redes">
+        <label class="chip"><input type="radio" name="pago" value="si"><span>Sí</span></label>
+        <label class="chip"><input type="radio" name="pago" value="no"><span>Todavía no</span></label>
+      </div>
+    </fieldset>
+
+    <div class="todavia" id="todavia">
+      <h3>Este espacio es para quienes ya nos sostienen</h3>
+      <p>Las cartas de cumpleaños y los sorteos son para los suscriptores de pago. Si quieres ser parte, te puedes unir aquí:</p>
+      <div class="unirse">
+        <a class="boton" href="https://www.youtube.com/@anderssonboscan/join" target="_blank" rel="noopener">Hazte miembro en YouTube</a>
+        <a class="boton" href="https://www.facebook.com/AnderssonBoscan/subscribe/" target="_blank" rel="noopener">Suscríbete en Facebook</a>
+      </div>
+      <p class="apps">En <a href="https://www.instagram.com/anderssonboscan/" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@anderssonboscan" target="_blank" rel="noopener">TikTok</a>: en la app, entra al perfil de Andersson y toca Suscribirse.</p>
+      <p>Y mientras tanto, entra a nuestro canal de WhatsApp: ahí te contamos lo que pasa cada día.</p>
+      <a class="boton claro" href="https://whatsapp.com/channel/0029VbCnXlvIiRokTGV8HS3o" target="_blank" rel="noopener">Entrar al canal de WhatsApp</a>
+    </div>
+
+    <form id="f" hidden action="https://docs.google.com/forms/d/e/1FAIpQLSdtX1TvY9KsPnu8UwIzQfmT7ov2jJtP9jOa9nRNsJLprMAqBw/formResponse" method="POST" target="buzon" novalidate>
+
+      <div class="campo">
+        <label for="nombre">Nombre y apellido</label>
+        <input type="text" id="nombre" name="entry.2047314112" autocomplete="name" required>
+        <p class="error">Escribe tu nombre.</p>
+      </div>
+
+      <fieldset class="campo" id="g-redes">
+        <legend>¿En qué red eres miembro o suscriptor de pago? <span class="ayuda">Puedes marcar varias.</span></legend>
+        <div class="redes">
+          <label class="chip"><input type="checkbox" name="entry.1293409889" value="YouTube"><span>YouTube</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1293409889" value="Facebook"><span>Facebook</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1293409889" value="Instagram"><span>Instagram</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1293409889" value="TikTok"><span>TikTok</span></label>
+        </div>
+        <p class="error">Marca al menos una red.</p>
+      </fieldset>
+
+      <div class="campo">
+        <label for="usuario">Tu usuario o nombre en esa red</label>
+        <input type="text" id="usuario" name="entry.633901724" required>
+        <p class="error">Lo necesitamos para saber que eres tú.</p>
+      </div>
+
+      <div class="dos">
+        <div class="campo">
+          <label for="correo">Correo</label>
+          <input type="email" id="correo" name="entry.389297111" autocomplete="email" required>
+          <p class="error">Revisa el correo.</p>
+        </div>
+        <div class="campo">
+          <label for="whatsapp">WhatsApp <span class="ayuda">con código de país</span></label>
+          <input type="tel" id="whatsapp" name="entry.1417430469" autocomplete="tel" placeholder="+593 99 123 4567" required>
+          <p class="error">Escribe tu número con el código del país.</p>
+        </div>
+      </div>
+
+      <fieldset class="campo" id="g-cumple">
+        <legend>Tu cumpleaños</legend>
+        <div class="fecha">
+          <select name="entry.1516536612_day" id="dia" aria-label="Día" required><option value="">Día</option></select>
+          <select name="entry.1516536612_month" id="mes" aria-label="Mes" required>
+            <option value="">Mes</option>
+            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <p class="error">Elige el día y el mes.</p>
+      </fieldset>
+
+      <fieldset class="campo" id="g-recibir">
+        <legend>¿Qué quieres recibir?</legend>
+        <label class="opcion"><input type="checkbox" name="entry.863502972" value="“¿Qué pasó? ¿Qué pasará?” en mi correo, cada domingo"><span>“¿Qué pasó? ¿Qué pasará?” en mi correo, cada domingo</span></label>
+        <label class="opcion"><input type="checkbox" name="entry.863502972" value="Mi saludo de cumpleaños y avisos de la comunidad por WhatsApp"><span>Mi saludo de cumpleaños y avisos de la comunidad por WhatsApp</span></label>
+        <p class="error">Marca al menos una.</p>
+      </fieldset>
+
+      <p class="opcionales">Si quieres, cuéntanos un poco más:</p>
+
+      <div class="dos">
+        <div class="campo">
+          <label for="ciudad">Ciudad y país</label>
+          <input type="text" id="ciudad" name="entry.565045244" autocomplete="address-level2">
+        </div>
+        <div class="campo">
+          <label for="oficio">¿A qué te dedicas?</label>
+          <input type="text" id="oficio" name="entry.1459930793">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="algo">Cuéntanos algo de ti</label>
+        <textarea id="algo" name="entry.702392518"></textarea>
+      </div>
+
+      <div class="enviar">
+        <button class="boton" type="submit" id="btn">Enviar mis datos</button>
+      </div>
+      <p class="privado">Tus datos solo los vemos nosotros dos, y puedes pedir que los borremos cuando quieras.</p>
+    </form>
+
+    <div class="gracias" role="status" aria-live="polite">
+      <h2>Ya eres parte del club</h2>
+      <p>Te guardamos. Cuando llegue tu cumpleaños, la carta va a estar lista.</p>
+      <p>Gracias por sostener lo que hacemos.</p>
+      <div class="firmas">
+        <div><img src="/comunidad/firma-andersson-tinta.webp" alt="Firma de Andersson"><small>Andersson</small></div>
+        <div><img src="/comunidad/firma-moni-tinta.webp" alt="Firma de la Moni"><small>La Moni</small></div>
+      </div>
+    </div>
+
+    <div class="firmas" id="firmas-pie">
+      <div><img src="/comunidad/firma-andersson-tinta.webp" alt="Firma de Andersson"><small>Andersson</small></div>
+      <div><img src="/comunidad/firma-moni-tinta.webp" alt="Firma de la Moni"><small>La Moni</small></div>
+    </div>
+  </div>
+</section>
+
+<iframe name="buzon" title="envío" hidden style="display:none"></iframe>
+
+<footer><a href="/">boscanymoni.com</a></footer>
+
+<script>
+(function(){
+  var dia=document.getElementById('dia');
+  for(var i=1;i<=31;i++){var o=document.createElement('option');o.value=i;o.textContent=i;dia.appendChild(o)}
+  var f=document.getElementById('f'),caja=document.getElementById('caja'),btn=document.getElementById('btn');
+  function marcar(el,bien){var c=el.closest('.campo');if(c)c.classList.toggle('mal',!bien);return bien}
+  function chequear(){
+    var ok=true,primero=null;
+    function r(el,bien){if(!marcar(el,bien)){ok=false;if(!primero)primero=el}}
+    r(document.getElementById("nombre"),document.getElementById('nombre').value.trim().length>1);
+    r(document.getElementById('g-redes'),f.querySelectorAll('[name="entry.1293409889"]:checked').length>0);
+    r(document.getElementById('usuario'),document.getElementById('usuario').value.trim().length>0);
+    var c=document.getElementById('correo');r(c,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value.trim()));
+    var w=document.getElementById('whatsapp');r(w,/^\+?[\d\s().-]{7,}$/.test(w.value.trim()));
+    r(document.getElementById('g-cumple'),dia.value&&document.getElementById('mes').value);
+    r(document.getElementById('g-recibir'),f.querySelectorAll('[name="entry.863502972"]:checked').length>0);
+    if(primero)primero.scrollIntoView({behavior:'smooth',block:'center'});
+    return ok;
+  }
+  document.querySelectorAll('[name=pago]').forEach(function(r){r.addEventListener('change',function(){var si=r.value==='si';f.hidden=!si;caja.classList.toggle('no-pago',!si);if(si)document.getElementById('nombre').focus({preventScroll:true})})});
+  f.addEventListener('input',function(e){var c=e.target.closest('.campo');if(c&&c.classList.contains('mal'))chequear()});
+  f.addEventListener('submit',function(e){
+    if(!chequear()){e.preventDefault();return}
+    btn.disabled=true;btn.textContent='Enviando…';
+    setTimeout(function(){caja.classList.add('listo');document.getElementById('firmas-pie').style.display='none';caja.scrollIntoView({behavior:'smooth',block:'start'})},900);
+  });
+})();
+</script>
 <script src="/visita.js" defer></script>
 </body>
 </html>
