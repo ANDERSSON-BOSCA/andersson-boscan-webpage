@@ -11,6 +11,10 @@ https://andersson-boscan.netlify.app/*  https://boscanymoni.com/:splat  301!
 /periodismo                     /periodismo/index.html  200
 /periodismo/                    /periodismo/index.html  200
 /periodismo/investigaciones     /periodismo/            301
+
+# ── Comunidad: formulario de datos de suscriptores ──
+/comunidad                      /comunidad/index.html  200
+/comunidad/                     /comunidad/index.html  200
 /periodismo/investigaciones/    /periodismo/            301
 
 # ── Rutas de la SPA, enumeradas para que lo demás sea un 404 real ───────
