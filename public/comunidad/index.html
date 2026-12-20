@@ -67,6 +67,7 @@ input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;fo
 textarea{border:1.5px solid #bfb6a5;border-radius:.3rem;padding:.7rem;min-height:6.5rem;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--rojo)}
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gris) 50%),linear-gradient(135deg,var(--gris) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 9px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:1.6rem}
+.tel{display:grid;grid-template-columns:6.4rem 1fr;gap:.8rem}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
 .fecha{display:grid;grid-template-columns:6rem 1fr;gap:1rem;max-width:22rem}
 .redes{display:flex;flex-wrap:wrap;gap:.6rem}
@@ -100,6 +101,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .gracias p{max-width:30rem;margin:0 auto 1rem;font-size:1.125rem}
 .gracias .firmas{justify-content:center;border:0}
 .listo .gracias{display:block}
+.pasala{font-size:.9375rem;color:var(--gris)}
+.ya{display:none;text-align:center;padding:.5rem 0 1rem}
+.ya h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.02;color:var(--rojo);margin-bottom:.8rem}
+.ya p{margin-bottom:1.2rem}
+.repetido .ya{display:block}
+.repetido #g-pago,.repetido .saludo,.repetido #t-form{display:none}
 .listo form,.listo .saludo,.listo #t-form,.listo #g-pago{display:none}
 
 footer{text-align:center;padding:2rem 1rem 3rem;font-size:.875rem;color:var(--gris)}
@@ -107,7 +114,7 @@ footer a{color:var(--gris)}
 
 @media (max-width:760px), (max-aspect-ratio:1/1){
   .poster picture img{object-position:50% 100%}
-  .poster::before{background:linear-gradient(180deg,rgba(52,30,16,.62) 0%,rgba(52,30,16,.3) 26%,rgba(52,30,16,0) 42%,rgba(52,30,16,0) 58%,rgba(40,22,12,.82) 84%,rgba(40,22,12,.9) 100%)}
+  .poster::before{background:linear-gradient(180deg,rgba(52,30,16,.62) 0%,rgba(52,30,16,.3) 26%,rgba(52,30,16,0) 42%,rgba(52,30,16,0) 50%,rgba(40,22,12,.78) 66%,rgba(36,20,10,.92) 80%,rgba(36,20,10,.95) 100%)}
   .titulo h1{font-size:clamp(2rem,min(12.5vw,5.8vh),4.4rem)}
   .ante{font-size:.85rem;letter-spacing:.05em}
   .marca{padding:1rem 1.5rem .75rem}
@@ -171,6 +178,12 @@ footer a{color:var(--gris)}
     <h2 id="t-form">Cuéntanos quién eres</h2>
     <p class="saludo">Querido suscriptor, querida suscriptora: esto es lo que necesitamos para escribirte.</p>
 
+    <div class="ya" id="ya">
+      <h3>Ya nos dejaste tus datos</h3>
+      <p>Gracias. ¿Quieres corregir algo?</p>
+      <button class="boton claro" type="button" id="corregir">Abrir el formulario otra vez</button>
+    </div>
+
     <fieldset class="campo" id="g-pago">
       <legend>¿Eres suscriptor de pago de Boscán y la Moni?</legend>
       <div class="redes">
@@ -225,9 +238,12 @@ footer a{color:var(--gris)}
           <p class="error">Revisa el correo.</p>
         </div>
         <div class="campo">
-          <label for="whatsapp">WhatsApp <span class="ayuda">con código de país</span></label>
-          <input type="tel" id="whatsapp" name="entry.1417430469" autocomplete="tel" placeholder="+593 99 123 4567" required>
-          <p class="error">Escribe tu número con el código del país.</p>
+          <label for="whatsapp">WhatsApp</label>
+          <div class="tel"><select id="pais" aria-label="País">
+            <option value="+593" selected>🇪🇨 +593</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option><option value="+57">🇨🇴 +57</option><option value="+51">🇵🇪 +51</option><option value="+58">🇻🇪 +58</option><option value="+56">🇨🇱 +56</option><option value="+52">🇲🇽 +52</option><option value="+54">🇦🇷 +54</option><option value="+39">🇮🇹 +39</option><option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option><option value="+33">🇫🇷 +33</option><option value="+1 CA">🇨🇦 +1</option><option value="otro">Otro</option>
+          </select><input type="tel" id="whatsapp" autocomplete="tel-national" inputmode="tel" placeholder="99 123 4567" required></div>
+          <input type="hidden" name="entry.1417430469" id="wa-final">
+          <p class="error">Revisa el número: solo dígitos, sin el código del país.</p>
         </div>
       </div>
 
@@ -276,8 +292,10 @@ footer a{color:var(--gris)}
 
     <div class="gracias" role="status" aria-live="polite">
       <h2>Ya eres parte del club</h2>
-      <p>Te guardamos. Cuando llegue tu cumpleaños, la carta va a estar lista.</p>
+      <p>Ya te tenemos. Te vamos a escribir en tu cumpleaños, cuando haya sorteo y cuando tengamos algo nuevo.</p>
       <p>Gracias por sostener lo que hacemos.</p>
+      <p><a class="boton" href="https://whatsapp.com/channel/0029VbCnXlvIiRokTGV8HS3o" target="_blank" rel="noopener">Entrar al canal de WhatsApp</a></p>
+      <p class="pasala">¿Conoces a otro suscriptor? <a href="#" id="compartir">Pásale esta página</a>.</p>
       <div class="firmas">
         <div><img src="/comunidad/firma-andersson-tinta.webp" alt="Firma de Andersson"><small>Andersson</small></div>
         <div><img src="/comunidad/firma-moni-tinta.webp" alt="Firma de la Moni"><small>La Moni</small></div>
@@ -293,7 +311,7 @@ footer a{color:var(--gris)}
 
 <iframe name="buzon" title="envío" hidden style="display:none"></iframe>
 
-<footer><a href="/">boscanymoni.com</a></footer>
+<footer><p>¿Quieres cambiar o borrar tus datos? <a href="mailto:andersson@otr.com.ec">Escríbenos</a>.</p><p><a href="/">boscanymoni.com</a></p></footer>
 
 <script>
 (function(){
@@ -308,7 +326,7 @@ footer a{color:var(--gris)}
     r(document.getElementById('g-redes'),f.querySelectorAll('[name="entry.1293409889"]:checked').length>0);
     r(document.getElementById('usuario'),document.getElementById('usuario').value.trim().length>0);
     var c=document.getElementById('correo');r(c,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value.trim()));
-    var w=document.getElementById('whatsapp');r(w,/^\+?[\d\s().-]{7,}$/.test(w.value.trim()));
+    var w=document.getElementById('whatsapp'),pais=document.getElementById('pais').value,dig=w.value.replace(/\D/g,'');if(pais==='+593')dig=dig.replace(/^593/,'').replace(/^0/,'');var okw=pais==='otro'?/^\+?[\d\s().-]{7,}$/.test(w.value.trim()):(dig.length>=7&&dig.length<=11);r(w,okw);document.getElementById('wa-final').value=pais==='otro'?w.value.trim():pais.split(' ')[0]+' '+dig;
     r(document.getElementById('g-cumple'),dia.value&&document.getElementById('mes').value);
     r(document.getElementById('g-recibir'),f.querySelectorAll('[name="entry.863502972"]:checked').length>0);
     if(primero)primero.scrollIntoView({behavior:'smooth',block:'center'});
@@ -316,10 +334,17 @@ footer a{color:var(--gris)}
   }
   document.querySelectorAll('[name=pago]').forEach(function(r){r.addEventListener('change',function(){var si=r.value==='si';f.hidden=!si;caja.classList.toggle('no-pago',!si);if(si)document.getElementById('nombre').focus({preventScroll:true})})});
   document.querySelectorAll('[data-no]').forEach(function(a){a.addEventListener('click',function(){var r=document.querySelector('[name=pago][value=no]');r.checked=true;r.dispatchEvent(new Event('change'))})});
+  document.getElementById('pais').addEventListener('change',function(){document.getElementById('whatsapp').placeholder=this.value==='otro'?'+código y número':'Número sin el código'});
+  try{if(localStorage.getItem('bym-comunidad'))caja.classList.add('repetido')}catch(x){}
+  document.getElementById('corregir').addEventListener('click',function(){caja.classList.remove('repetido');var r=document.querySelector('[name=pago][value=si]');r.checked=true;r.dispatchEvent(new Event('change'))});
+  var red=(new URLSearchParams(location.search).get('red')||'').toLowerCase(),nombres={youtube:'YouTube',facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok'};
+  if(nombres[red]&&!caja.classList.contains('repetido')){var si=document.querySelector('[name=pago][value=si]');si.checked=true;f.hidden=false;var c=f.querySelector('[name="entry.1293409889"][value="'+nombres[red]+'"]');if(c)c.checked=true}
+  document.getElementById('compartir').addEventListener('click',function(e){e.preventDefault();var u='https://boscanymoni.com/comunidad';if(navigator.share){navigator.share({title:'Suscriptores de Boscán y la Moni',text:'Si eres suscriptor, deja tu contacto aquí:',url:u}).catch(function(){})}else{navigator.clipboard&&navigator.clipboard.writeText(u);this.textContent='Enlace copiado'}});
   f.addEventListener('input',function(e){var c=e.target.closest('.campo');if(c&&c.classList.contains('mal'))chequear()});
   f.addEventListener('submit',function(e){
     if(!chequear()){e.preventDefault();return}
     btn.disabled=true;btn.textContent='Enviando…';
+    try{localStorage.setItem('bym-comunidad','enviado')}catch(x){}
     setTimeout(function(){caja.classList.add('listo');document.getElementById('firmas-pie').style.display='none';caja.scrollIntoView({behavior:'smooth',block:'start'})},900);
   });
 })();
