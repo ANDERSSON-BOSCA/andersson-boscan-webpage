@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votación de suscriptores: tú eliges qué investigamos · Boscán y la Moni</title>
+<meta name="description" content="Cada tres meses, los suscriptores de pago de Boscán y la Moni eligen el tema que investigamos a fondo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boscanymoni.com/comunidad/voto">
+<meta property="og:title" content="Tú eliges qué investigamos">
+<meta property="og:description" content="La votación de los suscriptores de pago: cada tres meses eliges el tema que investigamos a fondo.">
+<meta property="og:image" content="https://boscanymoni.com/comunidad/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F2ED">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/comunidad/comun.css">
+<style>
+.estado{display:none}
+.e-antes .estado.antes,.e-abierta .estado.abierta,.e-cerrada .estado.cerrada{display:block}
+.estado.antes,.estado.cerrada{text-align:center;padding:.5rem 0 1rem}
+.estado h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.02;color:var(--rojo);margin-bottom:.8rem}
+.estado.antes p,.estado.cerrada p{margin-bottom:1.3rem}
+.pregunta{font-weight:400!important;font-family:'IBM Plex Serif',serif;font-style:italic;font-size:1.35rem;line-height:1.35;margin-bottom:1.4rem}
+.opciones{display:grid;gap:.9rem}
+.op{position:relative;display:block;cursor:pointer}
+.op input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.op .caja-op{display:block;border:1.5px solid #bfb6a5;border-radius:.4rem;padding:1.1rem 1.2rem 1.1rem 3.2rem;transition:all .15s;position:relative;background:#fff8}
+.op .caja-op::before{content:"";position:absolute;left:1.1rem;top:1.25rem;width:1.3rem;height:1.3rem;border-radius:50%;border:2px solid #bfb6a5;background:#fff}
+.op b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:1.45rem;line-height:1.08;color:var(--tinta)}
+.op small{display:block;color:#3b352e;font-size:.975rem;margin-top:.35rem}
+.op input:checked+.caja-op{border-color:var(--rojo);background:#fff;box-shadow:0 0 0 1px var(--rojo)}
+.op input:checked+.caja-op::before{border-color:var(--rojo);background:radial-gradient(circle,var(--rojo) 45%,#fff 50%)}
+.op input:focus-visible+.caja-op{outline:2px solid var(--rojo);outline-offset:2px}
+.ya-voto .ya{display:block}
+.listo .ya,.listo .todavia{display:none}
+body:not(.e-abierta) .aun{display:none}
+.ya-voto #g-pago,.ya-voto .saludo,.ya-voto #t-form,.ya-voto #f,.ya-voto #todavia{display:none}
+</style>
+</head>
+<body>
+
+<header class="poster">
+  <picture>
+    <source media="(max-width:760px), (max-aspect-ratio:1/1)" srcset="/comunidad/escena-vertical.webp">
+    <img src="/comunidad/escena.webp" alt="Andersson y la Moni en una mesa junto a la ventana, con una carta sellada con lacre rojo" fetchpriority="high">
+  </picture>
+  <a class="marca" href="/"><img src="/comunidad/boina-tinta.webp" alt="">Boscán &amp; La Moni</a>
+  <div class="titulo"><p class="ante">Solo para suscriptores de pago</p><h1>Tú eliges qué investigamos</h1></div>
+  <div class="bajada">
+    <p>Cada tres meses, los suscriptores de YouTube, Facebook, Instagram y TikTok eligen el tema que investigamos a fondo.</p>
+    <div class="acciones"><a class="boton" href="#carta" id="ir">Votar ↓</a><a class="aun" href="#carta" data-no>¿Todavía no eres suscriptor? Así te unes</a></div>
+  </div>
+</header>
+
+<section class="form" id="carta" aria-labelledby="t-form">
+  <div class="carta" id="caja">
+    <h2 id="t-form">La votación del trimestre</h2>
+
+    <div class="estado antes">
+      <h3 id="t-antes">La próxima votación abre pronto</h3>
+      <p>Déjanos tu contacto y te avisamos cuando abra.</p>
+      <a class="boton" href="/comunidad">Dejar mi contacto</a>
+    </div>
+
+    <div class="estado cerrada">
+      <h3>Esta votación ya cerró</h3>
+      <p>El ganador lo contamos en el programa.</p>
+      <a class="boton claro" href="https://whatsapp.com/channel/0029VbCnXlvIiRokTGV8HS3o" target="_blank" rel="noopener">Entrar al canal de WhatsApp</a>
+    </div>
+
+    <div class="estado abierta">
+      <div class="ya" id="ya">
+        <h3>Ya votaste</h3>
+        <p id="ya-texto">Tu voto está contado.</p>
+        <button class="boton claro" type="button" id="cambiar">Cambiar mi voto</button>
+      </div>
+
+      <p class="saludo" id="pregunta-arriba"></p>
+
+      <fieldset class="campo" id="g-pago">
+        <legend>¿Eres suscriptor de pago de Boscán y la Moni?</legend>
+        <div class="redes">
+          <label class="chip"><input type="radio" name="pago" value="si"><span>Sí</span></label>
+          <label class="chip"><input type="radio" name="pago" value="no"><span>Todavía no</span></label>
+        </div>
+      </fieldset>
+
+      <div class="todavia" id="todavia">
+        <h3>Así te haces suscriptor</h3>
+        <div class="unirse">
+          <a class="boton" href="https://www.youtube.com/@anderssonboscan/join" target="_blank" rel="noopener">Hazte miembro en YouTube</a>
+          <a class="boton" href="https://www.facebook.com/AnderssonBoscan/subscribe/" target="_blank" rel="noopener">Suscríbete en Facebook</a>
+          <a class="boton claro" href="https://www.instagram.com/anderssonboscan/" target="_blank" rel="noopener">Instagram</a>
+          <a class="boton claro" href="https://www.tiktok.com/@anderssonboscan" target="_blank" rel="noopener">TikTok</a>
+        </div>
+        <p class="apps">En Instagram y TikTok se hace desde la app: entra al perfil de Andersson y toca Suscribirse.</p>
+        <p>Cuando ya seas suscriptor, vuelve aquí, marca “Sí” y vota.</p>
+      </div>
+
+      <form id="f" hidden action="https://docs.google.com/forms/d/e/1FAIpQLScTgIPrk0t1G3ZaOhZen-XKogVYAoKQf7f5iqT7ovxftvnw7A/formResponse" method="POST" target="buzon" novalidate>
+        <input type="hidden" name="entry.1244226558" id="campana">
+
+        <fieldset class="campo" id="g-op">
+          <legend class="pregunta" id="pregunta"></legend>
+          <div class="opciones" id="opciones"></div>
+          <p class="error">Elige un tema.</p>
+        </fieldset>
+
+        <div class="campo">
+          <label for="nombre">Nombre y apellido</label>
+          <input type="text" id="nombre" name="entry.1247107931" autocomplete="name" required>
+          <p class="error">Escribe tu nombre.</p>
+        </div>
+
+        <fieldset class="campo" id="g-red">
+          <legend>¿En qué red eres suscriptor?</legend>
+          <div class="redes">
+            <label class="chip"><input type="radio" name="entry.1863094184" value="YouTube"><span>YouTube</span></label>
+            <label class="chip"><input type="radio" name="entry.1863094184" value="Facebook"><span>Facebook</span></label>
+            <label class="chip"><input type="radio" name="entry.1863094184" value="Instagram"><span>Instagram</span></label>
+            <label class="chip"><input type="radio" name="entry.1863094184" value="TikTok"><span>TikTok</span></label>
+          </div>
+          <p class="error">Elige una red.</p>
+        </fieldset>
+
+        <div class="campo">
+          <label for="usuario">Tu usuario o nombre en esa red</label>
+          <input type="text" id="usuario" name="entry.1661425865" required>
+          <p class="error">Lo necesitamos para saber que eres tú.</p>
+        </div>
+
+        <div class="campo">
+          <label for="comentario">¿Qué quisieras saber de ese tema? <span class="ayuda">Si quieres.</span></label>
+          <textarea id="comentario" name="entry.1290217406"></textarea>
+        </div>
+
+        <div class="enviar"><button class="boton" type="submit" id="btn">Enviar mi voto</button></div>
+        <p class="privado">Tus datos solo los vemos nosotros dos. Se cuenta un voto por persona.</p>
+      </form>
+
+      <div class="gracias" role="status" aria-live="polite">
+        <h2>Tu voto está contado</h2>
+        <p>Gracias por elegir con nosotros. El tema ganador lo contamos en el programa.</p>
+        <p><a class="boton" href="https://whatsapp.com/channel/0029VbCnXlvIiRokTGV8HS3o" target="_blank" rel="noopener">Entrar al canal de WhatsApp</a></p>
+        <p class="pasala" id="sin-contacto" hidden>¿Todavía no nos dejas tu contacto? <a href="/comunidad">Déjalo aquí</a> para la carta de cumpleaños y los sorteos.</p>
+      </div>
+    </div>
+
+    <div class="firmas" id="firmas-pie">
+      <div><img src="/comunidad/firma-andersson-tinta.webp" alt="Firma de Andersson"><small>Andersson</small></div>
+      <div><img src="/comunidad/firma-moni-tinta.webp" alt="Firma de la Moni"><small>La Moni</small></div>
+    </div>
+  </div>
+</section>
+
+<iframe name="buzon" title="envío" hidden style="display:none"></iframe>
+
+<footer><p>¿Quieres cambiar o borrar tus datos? <a href="mailto:andersson@otr.com.ec">Escríbenos</a>.</p><p><a href="/">boscanymoni.com</a></p></footer>
+
+<script>
+(function(){
+  var caja=document.getElementById('caja'),f=document.getElementById('f'),btn=document.getElementById('btn');
+  var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function fechaBonita(iso){var p=iso.split('-');return (+p[2])+' de '+MESES[+p[1]-1]}
+  function hoyEc(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Guayaquil'})}
+  function guardado(k){try{return localStorage.getItem(k)}catch(x){return null}}
+  function guardar(k,v){try{localStorage.setItem(k,v)}catch(x){}}
+
+  fetch('/comunidad/voto/votacion.json?'+Date.now()).then(function(r){return r.json()}).then(function(v){
+    var hoy=hoyEc(),ops=v.opciones||[];
+    if(!ops.length||hoy<v.abre){
+      document.getElementById('t-antes').textContent='La próxima votación abre el '+fechaBonita(v.abre);
+      document.body.classList.add('e-antes');document.getElementById('ir').textContent='Ver cuándo abre ↓';return;
+    }
+    if(hoy>v.cierra){document.body.classList.add('e-cerrada');document.getElementById('ir').textContent='Ver la votación ↓';return}
+    document.body.classList.add('e-abierta');
+    document.getElementById('campana').value=v.campana;
+    document.getElementById('pregunta').textContent=v.pregunta;
+    document.getElementById('pregunta-arriba').textContent='Votas hasta el '+fechaBonita(v.cierra)+'. Elige uno de los tres temas.';
+    var cont=document.getElementById('opciones');
+    ops.forEach(function(o){
+      var l=document.createElement('label');l.className='op';
+      var i=document.createElement('input');i.type='radio';i.name='entry.1469701211';i.value=o.titulo;
+      var c=document.createElement('span');c.className='caja-op';
+      var b=document.createElement('b');b.textContent=o.titulo;c.appendChild(b);
+      if(o.detalle){var s=document.createElement('small');s.textContent=o.detalle;c.appendChild(s)}
+      l.appendChild(i);l.appendChild(c);cont.appendChild(l);
+    });
+    var clave='bym-voto-'+v.campana,previo=guardado(clave);
+    if(previo){caja.classList.add('ya-voto');document.getElementById('ya-texto').textContent='Votaste por “'+previo+'”. ¿Quieres cambiar tu voto?'}
+    document.getElementById('cambiar').addEventListener('click',function(){caja.classList.remove('ya-voto');elegirSi()});
+    var red=(new URLSearchParams(location.search).get('red')||'').toLowerCase(),nombres={youtube:'YouTube',facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok'};
+    if(nombres[red]&&!previo){elegirSi();var c2=f.querySelector('[name="entry.1863094184"][value="'+nombres[red]+'"]');if(c2)c2.checked=true}
+    f.addEventListener('submit',function(e){
+      if(!chequear()){e.preventDefault();return}
+      var elegido=f.querySelector('[name="entry.1469701211"]:checked').value;
+      btn.disabled=true;btn.textContent='Enviando…';
+      guardar(clave,elegido);
+      if(!guardado('bym-comunidad'))document.getElementById('sin-contacto').hidden=false;
+      setTimeout(function(){caja.classList.add('listo');document.getElementById('firmas-pie').style.display='none';caja.scrollIntoView({behavior:'smooth',block:'start'})},900);
+    });
+  }).catch(function(){document.body.classList.add('e-antes')});
+
+  function elegirSi(){var r=document.querySelector('[name=pago][value=si]');r.checked=true;r.dispatchEvent(new Event('change'))}
+  function marcar(el,bien){var c=el.closest('.campo');if(c)c.classList.toggle('mal',!bien);return bien}
+  function chequear(){
+    var ok=true,primero=null;
+    function r(el,bien){if(!marcar(el,bien)){ok=false;if(!primero)primero=el}}
+    r(document.getElementById('g-op'),!!f.querySelector('[name="entry.1469701211"]:checked'));
+    r(document.getElementById('nombre'),document.getElementById('nombre').value.trim().length>1);
+    r(document.getElementById('g-red'),!!f.querySelector('[name="entry.1863094184"]:checked'));
+    r(document.getElementById('usuario'),document.getElementById('usuario').value.trim().length>0);
+    if(primero)primero.scrollIntoView({behavior:'smooth',block:'center'});
+    return ok;
+  }
+  document.querySelectorAll('[name=pago]').forEach(function(r){r.addEventListener('change',function(){var si=r.value==='si';f.hidden=!si;caja.classList.toggle('no-pago',!si)})});
+  document.querySelectorAll('[data-no]').forEach(function(a){a.addEventListener('click',function(){var r=document.querySelector('[name=pago][value=no]');if(r){r.checked=true;r.dispatchEvent(new Event('change'))}})});
+  f.addEventListener('input',function(e){var c=e.target.closest('.campo');if(c&&c.classList.contains('mal'))chequear()});
+})();
+</script>
+<script src="/visita.js" defer></script>
+</body>
+</html>
