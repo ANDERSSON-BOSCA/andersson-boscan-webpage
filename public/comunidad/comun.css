@@ -115,3 +115,15 @@ footer a{color:var(--gris)}
   .llega{padding-top:3.5rem}
   .dos{grid-template-columns:1fr;gap:0}
 }
+@media (min-aspect-ratio:6/5){
+  .poster{background:#2b1e15}
+  .poster>picture{left:auto;right:0;width:min(60%,calc(100svh*1.15))}
+  .poster picture img{object-position:50% 22%}
+  .poster>picture::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2b1e15 0%,rgba(43,30,21,.6) 14%,rgba(43,30,21,0) 34%),linear-gradient(0deg,rgba(43,30,21,.55) 0%,rgba(43,30,21,0) 22%)}
+  .poster::before{background:none}
+  .titulo{max-width:44%;display:flex;flex-direction:column;justify-content:center;padding-left:clamp(1.5rem,5vw,5rem)}
+  .titulo h1{font-size:clamp(2.6rem,min(6.4vw,12vh),7rem);line-height:1.02}
+  .bajada{flex-direction:column;align-items:flex-start;max-width:44%;padding-left:clamp(1.5rem,5vw,5rem);padding-bottom:2.5rem}
+  .marca{padding-left:clamp(1.5rem,5vw,5rem)}
+  .acciones{align-items:flex-start}
+}
